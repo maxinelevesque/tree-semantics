@@ -1,0 +1,45 @@
+\section{Types as partial equivalence relations}\label{sec:types}
+
+\begin{definition}
+A \emph{partial equivalence relation} on trees, $\PER$ (\lean{Tree.PER}), is a symmetric transitive relation; its domain is the set of trees related to themselves. Function space: $(R \to S)\,f\,g$ iff for all $R\,a\,a'$ there are $c, d$ with $\Eval\,f\,a\,c$, $\Eval\,g\,a'\,d$ and $S\,c\,d$ (\lean{Tree.PER.arrow}). Products and the numerals are as expected (\lean{Tree.PER.prod}, \lean{Tree.natPER}). The \emph{code modality}: $(\Box R)\,a\,b$ iff $a = b \wedge R\,a\,a$ (\lean{Tree.PER.box}).
+\end{definition}
+
+\begin{theorem}[Cartesian closure of behaviours]
+Identity, composition, currying and uncurrying are typed and satisfy $\beta$ and $\eta$ up to the relation (\lean{Tree.id_typed}, \lean{Tree.comp_typed}, \lean{Tree.curry_beta}, \lean{Tree.uncurry_curry}). Function extensionality holds by construction (\lean{Tree.pi_funext}).
+\end{theorem}
+This is the standard passage from a combinatory algebra to its PERs \standard, and it is where $\eta$, missing from the algebra by \cref{thm:weak}, comes from.
+
+\begin{theorem}[The modality]\label{thm:box}
+For all $R, S$: $\Box R \to R$ (\lean{Tree.box_T}), $\Box R \to \Box\Box R$ (\lean{Tree.box_4}) and $\Box(R \to S) \to \Box R \to \Box S$ (\lean{Tree.box_K}) are inhabited, the first two by $I$. $(R \to R) \to \Box(R \to R)$ is not inhabited by $I$ (\lean{Tree.id_not_quote}), and no tree is a section of $\Box R \to R$ uniformly in the sense of \cref{thm:intensional}(4). Maps out of code are maps on code: $(\Box R \to S)\,g\,g$ iff $\forall a.\ R\,a\,a \to \exists b.\ \Eval\,g\,a\,b \wedge S\,b\,b$ (\lean{Tree.box_arrow_iff}). The identity test has type $\Box R \to \Box R \to \mathrm{Bool}$ and not $(R \to R) \to (R \to R) \to \mathrm{Bool}$ (\lean{Tree.eq_typed}, \lean{Tree.eq_not_extensional}). Code is projective: $(\Box R \to S)\,g\,g \Rightarrow (\Box R \to \Box S)\,g\,g$ (\lean{Tree.box_lift}).
+\end{theorem}
+$\Box$ is an S4 necessity of the kind \citet{DaviesPfenning2001} use for staged computation, lacking, as theirs does, the rule $A \to \Box A$ whose presence would trivialize it. \citet{Kavvos2017,KavvosThesis} develop a categorical account of exactly this kind of modality, a comonadic \emph{exposure} on assemblies over an arbitrary partial combinatory algebra; \cref{sec:related} compares.
+
+\subsection{The abstraction theorem}\label{sec:abstraction}
+
+$\mathrm{Typed}\,\Gamma\,e\,A$ (\lean{Tree.Typed}) is a typing relation for expressions over contexts $\Gamma : V \to \PER$, with variables, constants in their type, application and abstraction. $\mathrm{Sem}\,\Gamma\,e\,A$ (\lean{Tree.Sem}) says that related environments evaluate $e$ to related results.
+
+\begin{theorem}[Abstraction]\label{thm:abstraction}
+$\mathrm{Typed}\,\Gamma\,e\,A \Rightarrow \mathrm{Sem}\,\Gamma\,e\,A$ (\lean{Tree.abstraction}). Hence, for $e$ typed in a context extended by a variable of type $A$, related values $A\,v\,v'$ give related results (\lean{Tree.rewrite_sound}). The total reflective test $\mathrm{probeTotal}$ is not semantically of type $(R \to R) \to \mathrm{Bool}$ for any $R$ (\lean{Tree.probe_not_sem}, \lean{Tree.probeTotal_not_extensional}).
+\end{theorem}
+The corollary is the optimizer's licence: replacing a subterm in a behaviour position by a behaviourally related one is sound, and beneath a $\Box$ only identical replacements are. The two kinds of variable cannot be merged.
+
+\subsection{A typed calculus}\label{sec:typedcalc}
+
+Types $\mathrm{Ty}$ are booleans, naturals, arrows, products and $\Box$ (\lean{Tree.Ty}), interpreted as PERs (\lean{Tree.Ty.den}); $\mathrm{HasType}$ (\lean{Tree.HasType}) is an inductive judgement whose $\Box$-introduction requires every variable in the context to be of a boxed type.
+
+\begin{theorem}\label{thm:typedcalc}
+Every rule is sound for the PER model (\lean{Tree.HasType.sound}); every closed typed expression has a value in its type (\lean{Tree.HasType.terminates}); closed booleans evaluate to $\mathtt{tt}$ or $\mathtt{ff}$ and closed naturals to numerals (\lean{Tree.HasType.canonical_bool}, \lean{Tree.HasType.canonical_nat}); rewriting in a behaviour position is sound (\lean{Tree.HasType.rewrite}).
+\end{theorem}
+
+\begin{theorem}[No runnable function type]\label{thm:runnable}
+If $d$ is total with Boolean values and decides membership in $R \to S$, then $R \to S$ is total or empty (\lean{Tree.arrow_not_decidable}, \lean{Tree.checker_not_arrow}).
+\end{theorem}
+
+\subsection{Dependent types, recursion, resources}
+
+Families $\mathrm{Fam}\,A$ over a PER assign a PER to each tree and respect $A$ (\lean{Tree.Fam}); families over $\Box A$ need no such condition (\lean{Tree.Fam.ofBox}). Dependent products, sums, identity types and refinements are PERs with introduction, elimination, extensionality and transport (\lean{Tree.PER.pi}, \lean{Tree.PER.sigma}, \lean{Tree.PER.eqv}, \lean{Tree.PER.refine}, \lean{Tree.pi_intro}, \lean{Tree.pi_elim}, \lean{Tree.eqv_transport}); a judgement with dependent function types is sound (\lean{Tree.DTyped.sound}), as are abstraction and application in contexts whose types depend on earlier values (\lean{Tree.dlam}, \lean{Tree.dapp}).
+
+\begin{theorem}[L{\"o}b]\label{thm:lob}
+There is a PER $A$ with $\Box A \to A$ inhabited and $A$ empty (\lean{Tree.lob_total_fails}). Let $\mathrm{Approx}\,B\,C\,n\,t$ say that every call of $t$ on an input in $B$ that finishes within $n$ steps returns an output in $C$ (\lean{Tree.Approx}). If $\forall n\,t.\ \mathrm{Approx}\,B\,C\,n\,t \to \exists f_t.\ \Eval\,f\,t\,f_t \wedge \mathrm{Approx}\,B\,C\,n\,f_t$, then there is $x$ with $\forall b\,r.\ B\,b \to \Eval\,x\,b\,r \to C\,r$ and $x$ a fixed point of $f$ (\lean{Tree.lob}).
+\end{theorem}
+The induction is paid for by the recursion theorem: a fixed point built by self-application costs strictly more than the call it unfolds to (\lean{Tree.second_recursion_cost}). This is step-indexing in the sense of \citet{AppelMcAllester2001} with the index derived rather than postulated; compare the guarded modality of \citet{Nakano2000}.

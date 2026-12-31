@@ -1,0 +1,28 @@
+\section{The realizability tripos and the assemblies}\label{sec:tripos}
+
+\begin{definition}
+A \emph{predicate} on a type $X$ is $\varphi : X \to \mathrm{Tree} \to \mathrm{Prop}$ (\lean{Tree.RPred}). Entailment relative to an application relation $\mathrm{App}$:
+\[
+\mathrm{Entails}_{\mathrm{App}}\,\varphi\,\psi \;:=\; \exists e.\ \forall x\,a.\ \varphi\,x\,a \to \exists b.\ \mathrm{App}\,e\,a\,b \wedge \psi\,x\,b
+\]
+(\lean{Tree.Entails}); $\Ent := \mathrm{Entails}_{\Eval}$. Conjunction pairs realizers, disjunction tags them with $\tri\tri$ or $\tri(\tri\tri)$, implication is $\mathrm{rimp}\,\varphi\,\psi\,x\,e := \forall a.\ \varphi\,x\,a \to \exists b.\ \Eval\,e\,a\,b \wedge \psi\,x\,b$, and $\exists_f$, $\forall_f$ along $f : X \to Y$ are $\mathrm{rex}\,f\,\varphi\,y\,a := \exists x.\ f\,x = y \wedge \varphi\,x\,a$ and $\mathrm{rall}\,f\,\varphi\,y\,e := \forall x.\ f\,x = y \to \forall c.\ \exists b.\ \Eval\,e\,c\,b \wedge \varphi\,x\,b$ (\lean{Tree.rand}, \lean{Tree.ror}, \lean{Tree.rimp}, \lean{Tree.rex}, \lean{Tree.rall}).
+\end{definition}
+
+\begin{theorem}[Tripos]\label{thm:tripos}
+Under $\Ent$ the predicates on each $X$ form a Heyting prealgebra with implication right adjoint to conjunction (\lean{Tree.and_intro}, \lean{Tree.or_elim}, \lean{Tree.imp_adj}); $\exists_f$ and $\forall_f$ are left and right adjoint to reindexing (\lean{Tree.ex_adj}, \lean{Tree.all_adj}) and satisfy Beck--Chevalley (\lean{Tree.ex_beck_chevalley}, \lean{Tree.all_beck_chevalley}); the predicate $\mathrm{generic}\,S\,a := S\,a$ on $\mathrm{Tree} \to \mathrm{Prop}$ is generic (\lean{Tree.generic_spec}).
+\end{theorem}
+These are the data of a tripos in the sense of \citet{HJP1980}. Realizability over the evaluator with the discard gives the same entailment (\lean{Tree.entails_evalD_iff}), and realizability over the Kleene algebra of first-order programs likewise (\lean{Tree.entails_iff_kleene}).
+
+\begin{theorem}[Logic]\label{thm:logic}
+Let $\mathrm{codeOf}\,t\,a := a = t$. For $P : \mathrm{Tree} \to \mathrm{Prop}$, $\Ent\,\mathrm{codeOf}\,(P \vee \neg P)$ iff some tree decides $P$ (\lean{Tree.lem_iff_decidable}); so excluded middle fails (\lean{Tree.lem_fails}). From a realizer that $e$ computes $f : \mathbb{N} \to \mathbb{N}$ on numerals, the logic realizes the existence of a tree computing $f$ (\lean{Tree.church_thesis}).
+\end{theorem}
+The last statement is one specific entailment, realized by the identity, not the internal axiom scheme usually called Church's thesis.
+
+\begin{definition}[Assemblies]
+An \emph{assembly} (\lean{Tree.Asm}) is a type with a relation $\mathrm{real} : X \to \mathrm{Tree} \to \mathrm{Prop}$ such that every element has a realizer; a morphism is a function $f$ with a tree $e$ that \emph{tracks} it, $\forall x\,a.\ \mathrm{real}\,x\,a \to \exists b.\ \Eval\,e\,a\,b \wedge \mathrm{real}\,(f\,x)\,b$ (\lean{Tree.Asm.Hom}). An assembly is \emph{modest} if a realizer determines its element, \emph{partitioned} if an element determines its realizer (\lean{Tree.Asm.Modest}, \lean{Tree.Asm.Partitioned}); a morphism is a \emph{cover} if a tree lifts realizers along it (\lean{Tree.Asm.IsCover}).
+\end{definition}
+
+\begin{theorem}\label{thm:asm}
+Assemblies have finite limits, exponentials and a natural numbers object (\lean{Tree.Asm.pair_unique}, \lean{Tree.Asm.eqzLift_unique}, \lean{Tree.Asm.curry_unique}, \lean{Tree.Asm.natRec_unique}); the endomorphisms of the natural numbers object are computed by first-order programs (\lean{Tree.Asm.nno_hom_computable}) and not every function is tracked (\lean{Tree.Asm.not_all_tracked}). PERs are the modest assemblies: $(R \to S)\,e\,e'$ iff $e$ and $e'$ track a common morphism between the assemblies of $R$ and $S$ (\lean{Tree.Asm.per_hom_iff}), and every modest assembly is isomorphic to the assembly of a PER (\lean{Tree.Asm.modest_iso}). For every PER $R$ the assembly of $\Box R$ is partitioned and covers that of $R$ (\lean{Tree.Asm.box_cover}); partitioned assemblies are projective, cover every assembly, and are closed under products and equalizers (\lean{Tree.Asm.partitioned_projective}, \lean{Tree.Asm.covMap_cover}, \lean{Tree.Asm.prod_partitioned}, \lean{Tree.Asm.eqz_partitioned}). Modest assemblies are the discrete ones (\lean{Tree.Asm.modest_iff_discrete}).
+\end{theorem}
+Projectivity is the form the axiom of choice takes over a partitioned assembly: a total relation has a tracked choice function because the realizer is the element. So $\Box$ is not an extra feature: it is the projective cover, a construction every category of this kind possesses. In the bridge, assemblies form a Mathlib category and their inclusion into the topos of \cref{sec:topos} is full and faithful (\lean{RObj.inclusion}, with anonymous \texttt{Full} and \texttt{Faithful} instances).

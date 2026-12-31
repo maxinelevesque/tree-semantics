@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------------------
+% Lean names. \lean{Tree.rice} typesets the name and, when leanindex.tex knows
+% it, links to the source line at a fixed commit of the public repository.
+\newcommand{\leancommit}{research-preview}
+\newcommand{\leanbase}{https://github.com/maxinelevesque/tree-semantics/blob/\leancommit}
+\IfFileExists{leanindex.tex}{\input{leanindex.tex}}{\newcommand{\leanindextable}{(Run \texttt{make} to generate the index.)}}
+\makeatletter
+% Long names may break after a dot or an underscore.
+\g@addto@macro\UrlBreaks{\do\_}
+\newcommand{\leanname}[1]{{\urlstyle{tt}\nolinkurl{#1}}}
+\newcommand{\lean}[1]{%
+  \ifcsname leanfile@#1\endcsname
+    \href{\leanbase/\csname leanfile@#1\endcsname\#L\csname leanline@#1\endcsname}{\leanname{#1}}%
+  \else\leanname{#1}\fi}
+\makeatother
+\newcommand{\standard}{\textsc{[standard]}}
+\newcommand{\argued}{\textsc{[argued]}}
+\newcommand{\observed}{\textsc{[observed]}}
+
+\newcommand{\tri}{\triangle}
+\renewcommand{\Box}{\square}
+\newcommand{\later}{\mathord{\triangleright}}
+\newcommand{\Eval}{\mathsf{Eval}}
+\newcommand{\EvalC}{\mathsf{EvalC}}
+\newcommand{\EvalD}{\mathsf{EvalD}}
+\newcommand{\EvalDisp}{\mathsf{EvalDisp}}
+\DeclareMathOperator{\Ent}{Ent}
+\DeclareMathOperator{\work}{work}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\forks}{forks}
+\DeclareMathOperator{\rounds}{rounds}
+\newcommand{\fixT}{\mathsf{fix}}
+\newcommand{\kc}{\mathsf{kc}}
+\newcommand{\Tm}{\mathrm{Tm}}
+\newcommand{\PER}{\mathrm{PER}}
+\newcommand{\RT}{\mathbf{RT}}
+\newcommand{\Eff}{\mathbf{Eff}}
+\newcommand{\lift}[1]{{#1}_{\bot}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Tree calculus: meaning and cost,\\ formalized in Lean}
+\author{Maxine Levesque\thanks{Independent Researcher. The Lean development and this text were produced with Claude, an AI model made by Anthropic; see the statement on the use of AI at the end.}}
+\date{10 October 2026}
+
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tree calculus is a combinatory calculus with one operator in which a program can examine the structure of another program by case analysis on its shape. I give an account of the calculus in two parts, formalized in Lean~4, with the categorical constructions restated against Mathlib. The first part concerns meaning. Every nontrivial model of the five rules is rigid and non-extensional and has elements that are not trees; reduction is confluent; the theory of the lazy-tree model is the largest sensible consistent theory; trees compute the partial recursive functions; types are partial equivalence relations carrying a modality that separates code from behaviour; and theories closed under substitution correspond to varieties, although convertibility is not the theory of any tree-reflexive object, the obstruction being exactly the strictness of $\bot$. Realizability over trees gives an exact topos, presented by its projective partitioned assemblies, whose tripos is the tripos of Kleene's first algebra, so that, by the standard tripos-to-topos construction, the topos is the effective topos. That topos records whether a realizer exists, not what it costs. The second part concerns cost, over a model of the evaluator of the language disp whose step count agreed with disp's implementation on every vector tried. I prove four rules for recursion through a fixed-point combinator, the axioms of the provability logic GL for the later modality, and a parametricity theorem for sealed evaluation. The copying rule is the only rule with independent premises; consequently work is at most one more than the number of copies times the span, and is bounded exponentially in the copies and linearly in the input. On this basis I prove Brent's bound for schedules of evaluator runs, usage soundness for a graded language with closures, the correctness of a speculation certificate derived from usage grades, and the soundness of one typing judgement that combines them with both recursion rules; a typing discipline affine at function type makes programs that inspect code run in linear time. The Lean development has no unproved step and no added axiom; results used without proof are marked. It was produced by an AI model working with the author and has not been reviewed by a specialist.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\input{sec-intro}
+\input{sec-calculus}
+
+\part{Meaning}\label{part:meaning}
+\input{sec-algebra}
+\input{sec-meaning}
+\input{sec-programs}
+\input{sec-types}
+\input{sec-realizability}
+
+\part{Cost}\label{part:cost}
+\input{sec-cost}
+\input{sec-recursion}
+\input{sec-guarded}
+\input{sec-sealing}
+\input{sec-parallel}
+\input{sec-usage}
+\input{sec-copies}
+\input{sec-strictness}
+
+\part{Discussion}\label{part:discussion}
+\input{sec-readings}
+\input{sec-formalization}
+\input{sec-related}
+\input{sec-limits}
+\input{sec-ack}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sec-arity}
+\section{Index of Lean names}\label{app:index}
+Every Lean name cited in this paper, with its fully qualified name and the module and line of its declaration at release tag \texttt{\leancommit}. Modules prefixed \texttt{bridge/} are in the Mathlib bridge (\texttt{mathlib/TreeCalculusMathlib/}); the others are in the core library (\texttt{TreeCalculus/}). The table is generated from the sources by \texttt{gen\_leanindex.py}.
+
+\leanindextable
+
+\end{document}

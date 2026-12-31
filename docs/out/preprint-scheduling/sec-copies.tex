@@ -1,0 +1,23 @@
+\section{Copies in the substrate}\label{sec:copies}
+
+\Cref{thm:worklecopies} counts every S step as a copy. That count cannot measure linearity. A closure compiled by bracket abstraction fires the S rule at every application node of its body, whatever the body does with its argument (\lean{Expr.lam_copies}): a tree that computes anything without inspecting its argument has nothing but S to pass it on with. Most of these copies route: one branch never looks at its copy. Only a copy whose two branches both depend on the argument duplicates data.
+
+\begin{definition}[\lean{Ignores}, \lean{EvalE}]
+A tree ignores its argument if its result and cost are the same for every argument. An \emph{essential copy} is an S step $\tri\,(\tri x)\,y\,z$ in which neither $x$ nor $y$ ignores $z$.
+\end{definition}
+
+Essential copies are among the copies (\lean{EvalE.le_copies}). Let \lean{Expr.lamA} be bracket abstraction with the bound variable compiled to the triage identity $\tri\,(\tri\,\tri\,\tri)\,\tri$, which uses no S step, in place of the usual S-based identity; the compiled closure computes its body (\lean{Expr.lamA_spec}).
+
+\begin{theorem}[\lean{Expr.lamA_ecopies}, \lean{Expr.ecopies_affine}]
+Running a closure compiled by \lean{Expr.lamA} makes the essential copies of its body plus one for each application node that uses the variable on both sides. A closure that uses its variable at most once adds none.
+\end{theorem}
+
+\paragraph{The compiler.}
+The graded language of \cref{sec:usage} compiles to tree expressions by a function \lean{Usage.tr} that sends $\lambda$ to \lean{Expr.lamA}. It is correct: whatever a source program computes on its heap, the compiled expression computes on trees, with corresponding values (\lean{Usage.tr_sim}). A variable's grade bounds its occurrences (\lean{Usage.UTyped.occ_le}), so:
+
+\begin{theorem}[\lean{Usage.lam_routes_only}, \lean{Usage.graded_closure}]
+A $\lambda$ whose binder has grade at most one compiles to a closure that adds no essential copy: calling it makes exactly the essential copies its body makes.
+\end{theorem}
+
+The body $\lambda x.\,\tri\,x\,x$, which uses its variable on both sides of an application, makes one (\lean{Usage.twoUses_copies}). The two results of this section and of \cref{sec:usage} fit together: a closure's own copies route when its grade is at most one, and copies of a closure made elsewhere happen at the binder of a variable of grade $\omega$, which \lean{Usage.inputs_bounded} rules out for an input of grade one. \paragraph{The cost of duplication.}
+In an interaction net, copying a value of size $s$ takes about $s$ interactions, and a duplicator one of whose outputs is erased can be simplified to a wire \argued. Take that as a cost model: charge each essential copy the size of the value it copies, and routing copies nothing (\lean{EvalW}). A compiled closure then pays its body's duplication cost plus the size of its argument once for each application node that uses its variable on both sides (\lean{Expr.lamA_dupcost}); a binder of grade at most one pays nothing (\lean{Usage.graded_dupcost}). The model is a cost model of a net, not a formalization of one.

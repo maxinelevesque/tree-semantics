@@ -1,0 +1,51 @@
+\section{The guarded logic}\label{sec:guarded}
+
+\subsection{The later modality and provability logic}
+
+Give step-indexed types over trees the Kripke implication $(A \Rightarrow B)_n = \{ t \mid \forall m \leq n.\ t \in A_m \to t \in B_m\}$ (\lean{SType.imp}), and call a type \emph{valid} if it holds at every index of every tree (\lean{Tree.Valid}).
+
+\begin{theorem}\label{thm:gl}
+The later modality satisfies the axioms of Gödel--Löb provability logic: $\later(A \Rightarrow B) \Rightarrow \later A \Rightarrow \later B$ and $\later A \Rightarrow \later\later A$ are valid, validity is closed under necessitation, and the Löb axiom is valid both in the form $(\later A \Rightarrow A) \Rightarrow A$ and in the form $\later(\later A \Rightarrow A) \Rightarrow \later A$, each as an internal formula. The modality is not reflexive: $\later\bot \Rightarrow \bot$ is not valid (\lean{valid_K}, \lean{valid_4}, \lean{valid_nec}, \lean{valid_lob}, \lean{valid_lob_GL}, \lean{not_valid_refl}).
+\end{theorem}
+
+In its formalized form, Löb's theorem \citep{Loeb1955} states that $\mathrm{Prov}(\mathrm{Prov}(A) \to A) \to \mathrm{Prov}(A)$ for provability in arithmetic. The same formula is valid in the step-indexed model when $\mathrm{Prov}$ is read as $\later$ \citep{Nakano2000,BirkedalEtAl2012}.
+
+\subsection{Unique fixed points}
+
+A transformer $F$ of indexed predicates is \emph{contractive} if its value at $n$ depends only on the values of its argument below $n$ (\lean{Contractive}).
+
+\begin{theorem}[\lean{gfix_eq}, \lean{gfix_unique}]
+Every contractive transformer has a fixed point, and any two of its fixed points agree at every index.
+\end{theorem}
+
+This is the guarded form of Banach's fixed-point theorem, and guarded recursive types are instances of it.
+
+\subsection{Streams}\label{sec:streams}
+
+For function types the later modality is redundant (\lean{slob_now_le}), but not for data. Under eager evaluation an infinite stream must be a thunk that answers $\tri$ with a pair of a head and a tail. Let $s \in \mathsf{Str}_A(n)$ hold when $s$ produces at least $n$ elements of $A$ (\lean{StrT}). This family is the unique fixed point of a contractive transformer (\lean{StrT_gfix}): stage $0$ is unrestricted, and stage $n+1$ consists of the thunks that answer a head in $A$ and a tail in stage $n$. It is the guarded recursive type $\mathsf{Str}\,A \cong A \times \later\,\mathsf{Str}\,A$, with this boundary convention and with the later modality counted in elements rather than in steps. A stream is \emph{productive} if it lies in $\mathsf{Str}_A(n)$ for every $n$; a productive stream answers with a head in $A$ and a productive tail (\lean{Productive.unfold}).
+
+\begin{theorem}[\lean{stream_lob}, \lean{unguarded_fails}]
+If a generator $f$ turns every stream good for $n$ elements into one good for $n + 1$, then $X_f$ is productive. The guard cannot be removed: the identity turns a stream good for $n$ elements into one good for $n$ elements, and its fixed point produces nothing.
+\end{theorem}
+
+The stream of ones, $X_f$ for $f = \lambda X.\,\tri\,\tri\,(\tri\,\overline{1}\,X)$, is productive (\lean{ones_productive}), and the kernel checks that its first answer is the pair of $\overline{1}$ and the stream itself (\lean{ones_unfolds}).
+
+\subsection{A guarded tripos}\label{sec:gtripos}
+
+\Cref{thm:gl} concerns validity for predicates on trees. The same logic is internal to a tripos that extends the realizability tripos of \cref{sec:tripos} by a step index. A predicate on a set $X$ assigns to each point and each index $n$ a set of trees, closed downwards in $n$ (\lean{Tree.GPred}). One predicate entails another when a single tree turns realizers of the first into realizers of the second at every point and every index (\lean{Tree.GEnt}). Implication is Kripke implication, quantifying over smaller indices, and the quantifiers are those of \cref{sec:tripos}, taken index by index.
+
+\begin{theorem}
+These predicates form a tripos: each fibre is a Heyting prealgebra, reindexing has both adjoints, which satisfy the Beck--Chevalley condition, and the step-indexed types form a generic predicate. The tripos of \cref{sec:tripos} embeds as the constant predicates, preserving and reflecting entailment; the embedding has evaluation at index $0$ as left adjoint and the limit over indices as right adjoint (\lean{Tree.GPred.imp_adj}, \lean{Tree.GPred.ex_adj}, \lean{Tree.GPred.all_adj}, \lean{Tree.GPred.ex_beck_chevalley}, \lean{Tree.GPred.all_beck_chevalley}, \lean{Tree.GPred.generic_spec}, \lean{Tree.GPred.ofR_ent_iff}).
+\end{theorem}
+
+That a tripos presents a topos is \standard; which topos this one presents, and in particular whether it is the topos of presheaves on the natural numbers over the effective topos, I have not determined.
+
+The later modality cannot simply shift the index. Realizers are evaluated eagerly, and every tree realizes a shifted predicate at index $0$. A tree mediating between two shifted predicates must therefore terminate on every tree, and one index up it must use its argument; no tree does both (\lean{Tree.GPred.no_total_force}), so the bare shift is not monotone for uniform entailment (\lean{Tree.GPred.shift_not_mono}), and it admits no uniform Löb realizer, although it admits one at each index separately (\lean{Tree.GPred.shift_lob_fails}, \lean{Tree.GPred.shift_lob_pointwise}). Let $\later\varphi$ instead be the shift of the suspension of $\varphi$: at index $n$ its realizers are the trees that, applied to $\tri$, return realizers of $\varphi$ at every index below $n$ (\lean{Tree.GPred.later}).
+
+\begin{theorem}
+The modality $\later$ is monotone and preserves conjunction, and $\varphi \vdash \later\varphi$, $\later(\varphi \Rightarrow \psi) \wedge \later\varphi \vdash \later\psi$ and $\later\varphi \vdash \later\later\varphi$ hold; $\later\bot \vdash \bot$ does not. The Löb rule $(\later\varphi \Rightarrow \varphi) \vdash \varphi$ is an entailment of the tripos, realized for every $\varphi$ by the one tree $\lambda e.\, e\,(\fixT\,(\lambda x.\,\lambda v.\, e\,x))$, and so is $\later(\later\varphi \Rightarrow \varphi) \vdash \later\varphi$ (\lean{Tree.GPred.next}, \lean{Tree.GPred.later_mono}, \lean{Tree.GPred.later_K}, \lean{Tree.GPred.later_four}, \lean{Tree.GPred.not_later_bot}, \lean{Tree.GPred.lob}, \lean{Tree.GPred.lob_GL}).
+\end{theorem}
+
+For function types the suspension is unnecessary, because a step count serves as the clock. With the index read as a budget of evaluation steps, the bare shift satisfies the Löb rule on the function types of \cref{sec:recursion}, realized by $\fixT$ itself (\lean{Tree.GPred.lob_pi}), and likewise with disp's count on the function types of \lean{SType.piD} (\lean{Tree.GPred.lob_piD}). For predicates on data it fails, by the example above. Constructions of this kind are probably known in the literature on step-indexed realizability and the topos of trees; I have not determined which.
+
+A second order on the same predicates lets the realizer depend on the stage (\lean{Tree.GEntPt}): entailment is then the entailment of the realizability tripos at each stage separately (\lean{Tree.gentPt_iff}). This order also gives a tripos, with an implication that receives the stage as a numeral (\lean{Tree.GPred.impPt_adj}; the Kripke implication is not right adjoint to conjunction for it, \lean{Tree.GPred.imp_not_adj_pt}). In it the bare shift is the later modality, monotone and with the Löb rule, and the suspended later is equivalent to it (\lean{Tree.GPred.shift_mono_pt}, \lean{Tree.GPred.lob_pt}, \lean{Tree.GPred.later_iff_shift_pt}); uniform entailment implies stagewise entailment and not conversely (\lean{Tree.GPred.pt_not_uniform}). The stagewise order is the order of $\omega^{op}$-indexed families of realizability predicates with stagewise realized restrictions (\lean{Tree.PPred}, \lean{Tree.gentPt_iff_pent}, \lean{Tree.PPred.strict_equiv}), and the uniform order that of predicates on $X \times \mathbb{N}$ with uniformly realized restriction (\lean{Tree.UPred}, \lean{Tree.gent_iff_uent}). Reading these as subobjects of constant presheaves, the stagewise tripos has the fibres of $[\omega^{op}, \RT]$ and the uniform one those of presheaves on the internal poset $\nabla\omega$ \argued; neither topos is constructed, and I have not checked the literature for the identification.

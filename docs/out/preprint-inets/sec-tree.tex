@@ -1,0 +1,84 @@
+\section{Eager tree calculus on nets}\label{sec:tree}
+
+\subsection{The source calculus}
+
+Values are finite trees, built as leaf $\tri$, stem $\tri\,u$ and fork $\tri\,u\,v$ (\lean{Tree}). Application associates to the left. The five contraction rules in the triage presentation are \citep{TreeCalcSpec,JayBlog2024}
+\begin{equation}\label{eq:tc}
+\begin{aligned}
+\tri\,\tri\,y\,z&\longrightarrow y, &\qquad&\text{K},\\
+\tri\,(\tri\,x)\,y\,z&\longrightarrow x\,z\,(y\,z), &&\text{S},\\
+\tri\,(\tri\,w\,x)\,y\,\tri&\longrightarrow w, &&\text{leaf triage},\\
+\tri\,(\tri\,w\,x)\,y\,(\tri\,u)&\longrightarrow x\,u, &&\text{stem triage},\\
+\tri\,(\tri\,w\,x)\,y\,(\tri\,u\,v)&\longrightarrow y\,u\,v, &&\text{fork triage}.
+\end{aligned}
+\end{equation}
+Applying a leaf or stem only builds the next constructor. The relation $\Eval(f,x,v)$ is strict big-step evaluation on tree values; the S case includes the three evaluations $x\,z$, $y\,z$ and their resulting application (\lean{Tree.Eval}). It is deterministic (\lean{Tree.Eval.det}). A closed expression may also contain applications; its strict semantics evaluates both operands before applying their values (\lean{Ix.TC.EvalTm}). This distinction between a tree value and an expression is needed when a discarded expression diverges.
+
+In the cost examples, $\cK\,a:=\tri\,\tri\,a$ and $\cS\,a\,b:=\tri\,(\tri\,a)\,b$ abbreviate already constructed values. Writing $\cS\,a\,b\,x$ means one application of that value to $x$; no evaluation of a separate closed S combinator is included. This convention fixes the source programs whose counts are compared.
+
+\subsection{Fifteen interactions}
+
+The signature \lean{Ix.TC.treeSig} has three producer kinds $L,S,F$ and five consumers $A,T,\mathit{Sel},D,E$. The first consumer applies; $T$ inspects the left child of a function fork; $\mathit{Sel}$ inspects an argument when triage is selected; $D$ duplicates; $E$ erases. The table \lean{Ix.TC.eagerTable} has every consumer/producer combination, summarized in \cref{tab:eager}. Here $S$ as a kind denotes a stem, whereas rule S denotes duplication in \cref{eq:tc}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lp{0.78\linewidth}@{}}
+\toprule
+consumer & interaction with $L$, $S$, $F$, respectively \\
+\midrule
+$A$ & build a stem; build a fork; enter $T$ with the function's left child \\
+$T$ & K: retain the selected value and erase the argument; S: copy the argument and construct three applications; enter $\mathit{Sel}$ for argument triage \\
+$\mathit{Sel}$ & return the leaf arm; apply the stem arm to the child; apply the fork arm to the two children, erasing the two unchosen arms in each case \\
+$D$ & produce two leaves; produce two stems with one child copier; produce two forks with two child copiers \\
+$E$ & remove the leaf; erase the stem child; erase both fork children \\
+\bottomrule
+\end{tabular}
+\caption{The independently designed eager table. Each row has three rules.}\label{tab:eager}
+\end{table}
+
+The table's linear interface coverage, determinism, kind polarity and pair coverage are checked by kernel decisions (\lean{Ix.TC.eagerTable_wellFormed}, \lean{Ix.TC.eagerTable_deterministic}, \lean{Ix.TC.eagerTable_polarized}, \lean{Ix.TC.eagerTable_covered}). No suspension is present. The compiler \lean{Ix.TC.compile} places an application between disjoint producer regions for two input trees, with its output at free port zero. The closed-expression compiler is \lean{Ix.TC.compileTm}. Both operate in the general substrate, rather than in a separate term-net notation.
+
+A region describes the exact constructor representation of a value at an attachment port. The local simulation contracts also record exact support replacement and preservation of every external wire. Copying and erasing a value $t$ each take exactly $\sz{t}$ interactions in such a frame \checked{} (\lean{Ix.TC.copy_local}, \lean{Ix.TC.erase_local}). These contracts allow S to evaluate and copy inside a larger circuit without assuming the rest of the net is absent.
+
+\subsection{Soundness in every order}
+
+The predicate $\Out(G,v)$ requires an actual constructor region for $v$ at free port zero, every live cell belonging to that region, and zero closed loops (\lean{Ix.TC.Output}). Thus it excludes both unreduced garbage and an invisible scalar remainder. It implies normality and sufficiently fueled readback (\lean{Ix.TC.output_normal}, \lean{Ix.TC.output_readback}). Compilation itself satisfies the substrate invariant (\lean{Ix.TC.compile_wf}).
+
+\begin{theorem}[Eager soundness; \checked]\label{thm:eager}
+If $\Eval(f,x,v)$, there are $n,G$ such that
+\[
+\comp{f,x}\longrightarrow^n G,\qquad \Out(G,v),\qquad G\text{ normal}.
+\]
+Every prefix of length $k$ extends to this same named $G$ in $n-k$ steps; every finishing run has endpoint $G$ and length $n$, and no run is infinite (\lean{Ix.TC.eager_sound}, \lean{Ix.TC.eager_every_run}). The corresponding statements hold for closed strict expressions (\lean{Ix.TC.eagerTm_sound}, \lean{Ix.TC.eagerTm_every_run}).
+\end{theorem}
+
+The construction follows the evaluation derivation. Leaf and stem are single local firings. K installs an eraser on the discarded tree. S first copies its already evaluated argument and composes three context-local application simulations. Triage erases the unchosen arms and evaluates the chosen one. Exact framing is needed at each composition. Once this one complete run exists, the general diamond gives all the scheduling consequences. The proof does not simulate each possible interleaving separately.
+
+Coverage needs a reachability invariant, since a checked finite table is not by itself a proof about every reachable net. In the eager compilation that invariant is port polarity. A reachable net is normal exactly when it has no active pair \checked{} (\lean{Ix.TC.compile_reachable_normal_iff}). This is a statement about compiled sources; uncovered kinds in an arbitrary unrelated net are not ruled out by it.
+
+\subsection{Adequacy and strict divergence}
+
+\begin{theorem}[Unconditional adequacy; \checked]\label{thm:adequate}
+If $\comp{f,x}\to^n G$ and $\Out(G,v)$, then $\Eval(f,x,v)$. If only final normality is given, there is a $v$ with both $\Eval(f,x,v)$ and $\Out(G,v)$. Consequently
+\[
+\begin{aligned}
+\comp{f,x}\text{ has a normal form}
+&\quad\Longleftrightarrow\quad\exists v\;\Eval(f,x,v)\\
+&\quad\Longleftrightarrow\quad\comp{f,x}\text{ is strongly normalizing}.
+\end{aligned}
+\]
+These are \lean{Ix.TC.Adequate.adequate}, \lean{Ix.TC.Adequate.normal_output}, \lean{Ix.TC.Adequate.finishes_iff_eval} and \lean{Ix.TC.Adequate.stronglyNormalizing_iff_eval}.
+\end{theorem}
+
+The converse uses partial simulation, not an assumption that a finishing net already represents an evaluation. If a fuel-bounded strict evaluator has not returned, a context-general construction produces a net prefix long enough to contradict the bound supplied by any finishing witness. The construction handles stopping inside each of S's three recursive evaluations (\lean{Ix.TC.Adequate.partial_apply}). With a value recovered, soundness and uniqueness identify the normal endpoint with the exact output region. Thus the earlier conditional fuel-progress interfaces have been discharged.
+
+If strict evaluation has no value, the compiled net admits an infinite reduction \checked{} (\lean{Ix.TC.Adequate.divergent_infinite}). The construction uses classical successor selection; it does not assert a computable divergence detector or a fairness property of a physical scheduler. The adequacy theorem also implies reduction in the original term calculus (\lean{Ix.TC.Adequate.adequate_red}). Its scope is strict evaluation: normalizability by some non-strict source reduction is a different property.
+
+\subsection{Application and realizability}
+
+Define $f\cdot_N x\downarrow v$ by a finite finishing compiled run with output $v$ (\lean{AsmGen.Net.netApp}). Soundness and adequacy prove
+\[
+f\cdot_N x\downarrow v\quad\Longleftrightarrow\quad\Eval(f,x,v)
+\qquad\text{\checked{} (\lean{AsmGen.Net.netApp_iff_eval}).}
+\]
+The carrier remains the set of trees. The resulting PCA equals the tree PCA, rather than merely simulating it (\lean{AsmGen.Net.pk1Net_eq_tree}); the associated assembly categories are equivalent (\lean{AsmGen.Net.assemblies_equiv_tree}). This conclusion concerns trees whose application is implemented by eager nets. It says nothing about a PCA of arbitrary net normal forms, nor about contextual full abstraction against arbitrary net contexts. The compilation changes the operational account of cost without changing this application relation.

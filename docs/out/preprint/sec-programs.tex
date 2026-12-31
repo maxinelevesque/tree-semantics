@@ -1,0 +1,51 @@
+\section{Programming inside the calculus}\label{sec:programs}
+
+Expressions $\mathrm{Expr}\,V$ are built from variables in $V$, constant trees and application (\lean{Tree.Expr}); $\mathrm{Ev}_\rho\,e\,r$ evaluates $e$ in the environment $\rho$ to the tree $r$ (\lean{Tree.Expr.Ev}). Bracket abstraction of the newest variable, $\mathrm{abs}$ (\lean{Tree.Expr.abs}), and its value $\mathrm{lam}_\rho\,e$ (\lean{Tree.Expr.lam}), give call-by-value closures.
+
+\begin{theorem}[Abstraction and recursion]\label{thm:abs}
+$\mathrm{Ev}_\rho(\mathrm{abs}\,e)\,f \wedge \mathrm{Ev}_{\rho,v}\,e\,r \Rightarrow \Eval\,f\,v\,r$, and conversely (\lean{Tree.Expr.abs_spec}, \lean{Tree.Expr.abs_spec_conv}). For every tree $f$ there is a tree $x$ with $\Eval\,f\,x\,f_x \Rightarrow (\forall v\,r.\ \Eval\,x\,v\,r \leftrightarrow \Eval\,f_x\,v\,r)$ (\lean{Tree.second_recursion}): Kleene's second recursion theorem, in which the recursive program receives its own code. Structural recursion over trees and iteration over numerals are trees (\lean{Tree.cata}, \lean{Tree.nat_iter}).
+\end{theorem}
+
+\subsection{Intensionality}\label{sec:intensional}
+
+Let $\mathrm{BehEq}\,t\,s := \forall v\,r.\ \Eval\,t\,v\,r \leftrightarrow \Eval\,s\,v\,r$ (\lean{Tree.BehEq}), equality of eager graphs.
+
+\begin{theorem}\label{thm:intensional}
+\begin{enumerate}
+\item There is a tree $\mathrm{eq}$ with $\Eval\,\mathrm{eq}\,t\,p$ and $\Eval\,p\,s\,\mathtt{tt}$ if $t = s$, $\Eval\,p\,s\,\mathtt{ff}$ otherwise (\lean{Tree.exists_eq}).
+\item $I$ and $I'$ both compute the identity and a tree $\mathrm{probe}$ returns $\mathtt{tt}$ on one and $\mathtt{ff}$ on the other (\lean{Tree.intensional_observation}).
+\item (Rice) If $d$ is total with Boolean values and $\mathrm{BehEq}\,t\,s$ implies $(\Eval\,d\,t\,\mathtt{tt} \leftrightarrow \Eval\,d\,s\,\mathtt{tt})$, then $d$ is constant (\lean{Tree.rice}).
+\item There is no tree $q$ that sends each $t$ to some $c$ with $\mathrm{BehEq}\,c\,t$ and sends behaviourally equal inputs to equal outputs (\lean{Tree.no_canonical_code}).
+\end{enumerate}
+\end{theorem}
+The proof of (3) is the classical one \citep{Rice1953} by the recursion theorem; (4) follows since a canonical-code map composed with $\mathrm{eq}$ would decide behavioural equality. Identity of trees is decidable and the finest relation there is; behavioural equality is undecidable and cannot be reduced to identity by any normalisation.
+
+\subsection{The first-order core}\label{sec:fo}
+
+$\mathrm{FO}$ is a first-order language with de Bruijn variables, the three constructors, a \texttt{case} on the shape of a tree binding the components, and calls to a list $P$ of top-level mutually recursive one-argument functions (\lean{Tree.FO}); $\mathrm{Run}_P\,\mathit{env}\,e\,r$ is its big-step semantics (\lean{Tree.Run}). A program is well-formed, $\mathrm{WFP}\,P$, when every variable is bound and every call is in range (\lean{Tree.WFP}).
+
+\begin{theorem}[Application is a first-order program]\label{thm:appdef}
+There is a body $\mathrm{appBody}$ such that for any program $P$ with $P_0 = \mathrm{appBody}$, $\mathrm{Run}_P\,[\tri a b]\,\mathrm{appBody}\,r \leftrightarrow \Eval\,a\,b\,r$ (\lean{Tree.app_definable}). Likewise for the evaluator with the discard (\lean{Tree.appD_definable}).
+\end{theorem}
+
+\begin{theorem}[Exact correspondence]\label{thm:exact}
+Every program compiles to a tree that represents it (\lean{Tree.fo_representable}); for a well-formed program the compiled tree computes nothing the program does not (\lean{Tree.comp_exact}, \lean{Tree.fo_exact}). Hence a relation $g$ on trees is the graph of a tree iff it is the graph of the function at index $1$ of some well-formed program:
+\[
+(\exists t.\ \forall v\,r.\ g\,v\,r \leftrightarrow \Eval\,t\,v\,r) \;\leftrightarrow\; \exists P\,\mathit{main}.\ \mathrm{WFP}\,P \wedge P_1 = \mathit{main} \wedge \forall v\,r.\ g\,v\,r \leftrightarrow \mathrm{Run}_P\,[v]\,\mathit{main}\,r
+\]
+(\lean{Tree.exact_correspondence}). Trees are the initial algebra of $X \mapsto 1 + X + X^2$ (\lean{Tree.fold_unique}).
+\end{theorem}
+Of the two directions of exactness the second is the harder: it is proved by induction on the cost of the evaluation, each compiled construct running its parts at strictly smaller cost. This is defunctionalization \citep{Reynolds1972,DanvyNielsen2001} read backwards: a higher-order program over trees is a first-order program together with one \texttt{apply}, and tree calculus is the language in which \texttt{apply} is primitive. In the bridge, the two classes of unary partial maps are literally equal as predicates, and both contain the identity and are closed under composition, with exact composition (\lean{UnaryPartialMap.unary_correspondence}, \lean{UnaryPartialMap.compT_eval_iff}).
+
+\subsection{Computability}\label{sec:computability}
+
+$\mathrm{PRec}$ is a syntax of partial recursive functions on lists of numbers with zero, successor, projection, composition, primitive recursion and minimization, and $\mathrm{Ev}$ its graph (\lean{PRec}, \lean{PRec.Ev}); $\mathrm{code} : \mathrm{Tree} \to \mathbb{N}$ is a bijective coding (\lean{Tree.code}, \lean{Tree.code_injective}, \lean{Tree.code_surjective}).
+
+\begin{theorem}\label{thm:churchturing}
+Every partial recursive function is represented by a tree on numerals (\lean{Tree.prec_representable}). Tree application is partial recursive on codes: there is $\mathrm{evalP} : \mathrm{PRec}$ with $\mathrm{evalP}\,[\mathrm{code}\,a, \mathrm{code}\,b] \Downarrow n \leftrightarrow \exists r.\ n = \mathrm{code}\,r \wedge \Eval\,a\,b\,r$ (\lean{Tree.app_partrec_iff}). Hence
+\[
+(\forall c : \mathrm{PRec}.\ \exists t.\ \forall m\,r.\ c\,[m] \Downarrow r \to \Eval\,t\,\overline{m}\,\overline{r}) \wedge (\forall t.\ \exists c.\ \forall m\,r.\ \Eval\,t\,\overline{m}\,\overline{r} \to c\,[m] \Downarrow r)
+\]
+(\lean{Tree.church_turing}). Coding and decoding are themselves trees (\lean{Tree.exists_quote}, \lean{Tree.exists_unquote}); there is a universal tree for first-order programs (\lean{Tree.exists_universal}); trees, first-order programs and such codes represent the same maps (\lean{Tree.computable_iff}).
+\end{theorem}
+The partial recursiveness of application is shown by an abstract machine with an explicit stack that simulates evaluation (\lean{Tree.Eval.machine}, \lean{Tree.machine_sound}) and whose single step is primitive recursive on a numerical code of its state. In the bridge, the development's $\mathrm{PRec}$ and Mathlib's \texttt{Nat.Partrec} define the same unary and binary partial functions, as exact graph equivalences (\lean{Bridge.prec_partrec_unary}, \lean{Bridge.prec_of_partrec}, and the binary versions).

@@ -1,0 +1,84 @@
+\section{LTC and comparisons with disp}\label{sec:disp}
+
+\dispnote
+
+Everything in this section concerning disp's calculus, source or design is marked \disp. The sources are the repository's survey \code{disp-ic.md}, especially Sections 2.2--2.4, 3.1, 3.5--3.6 and 4, read there at commit \code{26e2509}, and the independently written Lean modules cited below. I did not run disp's compiler, reducer or lattice. A checked theorem below establishes a fact about its explicitly stated formal model, rather than conformance of an implementation.
+
+\subsection{Design precedents and what is independent}
+
+The surveyed production design has a suspended application and distinguishes forcing consumers from an eraser that discards stored syntax. Its duplicator forces before copying \disp{} \citep{disp}. The eager table of \cref{sec:tree} instead has fifteen direct-auxiliary rules without suspensions, pair or unpair agents. The frozen lazy extension and new need dispatcher use the forcing/erasure distinction as a precedent; their tables and simulations are independently designed. The survey records generic confluence and equal-length results in disp's own Lean development \disp. This paper claims neither those results first nor a port of that code.
+
+The history design likewise has precedents in disp's history ports and residuals \disp{} (survey Sections 2.5 and 3.3). Its ordered cap and the input-label preservation proofs are this development's construction. This attribution is not a claim that the two history mechanisms are equivalent.
+
+\subsection{LTC V5 as a separate calculus}
+
+LTC V5 is Zya Swift's linear tree calculus \disp{} (survey Section 3.1). It has one node and application, as tree calculus does, but different rules. Only K drops an argument, only W copies one, and triage hands the unchosen arms to the selected computation. Its source presentation is \lean{Ltc.Tm}; the nine root rules are \lean{Ltc.Root}. To make the difference explicit, the rules are:
+\begin{equation}\label{eq:ltc}
+\begin{aligned}
+\tri\,\tri\,\tri\,x&\longrightarrow x &&\mathrm I,\\
+\tri\,\tri\,(\tri\,q)\,x&\longrightarrow q &&\mathrm K,\\
+\tri\,\tri\,(\tri\,q\,r)\,x&\longrightarrow q\,x\,r &&\mathrm C,\\
+\tri\,(\tri\,\tri)\,b\,x&\longrightarrow b\,x\,x &&\mathrm W,\\
+\tri\,(\tri\,(\tri\,f))\,b\,x&\longrightarrow f\,(b\,x) &&\mathrm B,\\
+\tri\,(\tri\,(\tri\,f\,g))\,b\,x&\longrightarrow f\,(g\,(b\,x)) &&\mathrm B',\\
+\tri\,(\tri\,c\,d)\,b\,\tri&\longrightarrow c\,d\,b &&\text{leaf},\\
+\tri\,(\tri\,c\,d)\,b\,(\tri\,u)&\longrightarrow d\,c\,b\,u &&\text{stem},\\
+\tri\,(\tri\,c\,d)\,b\,(\tri\,u\,v)&\longrightarrow b\,c\,d\,u\,v &&\text{fork}.
+\end{aligned}
+\end{equation}
+
+Progress, characterization of normal forms and confluence are checked (\lean{Ltc.progress}, \lean{Ltc.normal_iff_nf}, \lean{Ltc.red_confluent}). Size counts node occurrences, not applications as extra nodes. For a contextual run from $a$ to $b$ with $s$ source contractions, copied node volume $c$ and dropped node volume $d$, the size law is
+\begin{equation}\label{eq:ltcsource}
+c-d=3s+\sz b-\sz a
+\qquad\text{\checked{} \disp{} (\lean{Ltc.Run.size_law}).}
+\end{equation}
+Each root rule consumes a three-node skeleton, after accounting for copied and dropped arguments. The contextual and run laws telescope this local equation. Copy-free, drop-free runs between the same endpoints have the same length (\lean{Ltc.Run.linear_length}). This restriction is on fired K/W rules, not a syntactic test for their absence in the initial term.
+
+\subsection{Strict compiled soundness and the net law}
+
+The independent LTC table has checked wiring (\lean{Ltc.Interaction.table_wellFormed}), unique dispatch (\lean{Ltc.Interaction.table_deterministic}) and coverage (\lean{Ltc.Interaction.table_covered}). Its intended semantics evaluates both application operands before dispatch and then evaluates the contracted result (\lean{Ltc.Interaction.StrictEval}). It is sound for contextual source reduction, without a claim that it normalizes every term having some unrestricted normal form.
+
+Generic constructor regions and frame lemmas supply the context-local simulations of all nine rules. A charged strict derivation records source contractions $s$, copied volume $c$, dropped volume $d$ and a surcharge $q$; each root contraction contributes two plus the number of application nodes in its right-hand-side pattern to $q$ (\lean{Ltc.Interaction.StrictCharges}). These are source counts, built independently of a net trace.
+
+\begin{theorem}[Strict LTC on nets; \checked{} \disp]\label{thm:ltc}
+If $\mathsf{StrictEval}(t,v)$, there are $s,c,d,q$ and a finishing compiled run with exact length
+\begin{equation}\label{eq:ltccost}
+I_{\mathrm{LTC}}=\sz t-1+q+c+d.
+\end{equation}
+Its output is exactly the constructor region of $v$, with correct readback and no garbage or loops. Every prefix extends to the same named result; all finishing lengths agree and no run is infinite (\lean{Ltc.Interaction.strict_sound}, \lean{Ltc.Interaction.strict_every_run}).
+\end{theorem}
+
+The firing-derived ledger is independent of the source charging relation: its balance fields are constructed from actual checked firings (\lean{Ltc.Interaction.AccountedStep.of_fireChecked}). For any completed compiled rule trace, let $C_N,E_N$ be the actual copy/erase pulse totals and $F_N$ the number of application/fork events that start source dispatch. Pending-dispatch weights show the total constructor burn is $3F_N$. Therefore
+\begin{equation}\label{eq:ltcnet}
+C_N-E_N=3F_N+\sz v-\sz t
+\qquad\text{(\lean{Ltc.Interaction.compiled_size_law}).}
+\end{equation}
+Comparison with \cref{eq:ltcsource} gives the checked signed identity
+(\lean{Ltc.Interaction.StrictCharges.dispatch_comparison})
+\[
+(C_N-E_N)-(c-d)=3(F_N-s).
+\]
+The individual equalities $F_N=s$, $C_N=c$ and $E_N=d$ remain \openproblem. They do not follow from the two ledgers or from equal total lengths. LTC adequacy, unrestricted normalization and TC-to-LTC compiler correctness are also not claimed by \cref{thm:ltc}.
+
+\subsection{The dispatch conjecture and evaluator conventions}
+
+The source model \lean{Tree.EvalDisp} uses disp's evaluator convention \disp: constructor builds count zero, fork dispatches are charged, and K fast paths and an S shortcut can omit work. It differs from the all-rule strict $\EvalC$. For a common terminating application with eager count $I$ and this dispatch count $k$, the checked corrected formula is
+\begin{equation}\label{eq:dispcost}
+I=k+g+r+t+c+e,\qquad d=k+g,
+\end{equation}
+for strict charges $(r,d,t,c,e)$ and a nonnegative gap $g$ (\lean{Ix.TC.Cost.comparison_evalDisp}). The gap is an arithmetic residual; no per-shortcut structural decomposition is proved.
+
+There are no natural-number coefficients $a,b,b'$ giving $I=ak+bc+b'e$ for every such application (\lean{Ix.TC.Cost.no_dispatch_only_formula}). A leaf application has $I=1$ but $k=c=e=0$. This refutes the dispatch-only conjecture in the original design note in its stated form. Adding all-rule construction work is necessary. The result concerns this formal evaluator, not a benchmark or a measurement of disp's reducer.
+
+Similarly, the reversible evaluator can skip an S branch which the eager table evaluates. It has exact cost comparison on a no-skipping fragment, but that comparison does not extend unchanged to all traces (\lean{Ix.TC.Cost.evalT_cost_of_skipFree}, \lean{Ix.TC.Cost.skip_example}). Its copied and erased volumes must not be substituted for the strict charges of \cref{eq:charges}.
+
+\subsection{Footprint and the abstract substrate}
+
+The footprint proposal in the survey, Section 3.6, is Zya's \disp. Let $\Phi$ sum auxiliary arity minus one over cells. For a well-formed rule $r$, let $\Delta\Phi$ be its signed change. The rule graph has the RHS cells and boundary slots as vertices, and the RHS links as undirected edges; port-free scalar loops are excluded. If $h$ is this graph's component count, then
+\begin{equation}\label{eq:footprint}
+\Delta\Phi\ge-2(h-1)
+\qquad\text{\checked{} (\lean{Ix.Rev.footprint_bound}).}
+\end{equation}
+If $r$ is also connected, it consequently does not lower footprint (\lean{Ix.Rev.connected_nondecreasing}). The proof counts the matched ports and applies a finite spanning-forest bound. This is a signed structural constraint, not a history-size lower bound by itself. Deriving a universal lower bound on residual storage requires a specified history representation and a specified shrinkage measure \openproblem. The one-record-per-interaction law of \cref{sec:history} is a different, concrete count.
+
+For a physical implementation, the abstract \lean{Ix.Rounds.Substrate} contract projects each transport micro-step to equality and each rewrite micro-step to one actual labelled interaction. Under fairness, a trajectory above a finishing well-formed net reaches a normal projection with the intrinsic result and work (\lean{Ix.Rounds.fair_finishes}). The survey discusses disp's lattice in this connection \disp{} (Section 4), but neither its projection contract nor its fairness is verified here. Normal projection need not mean that transport stops. No liveness or physical-time claim about that lattice follows without those missing hypotheses.

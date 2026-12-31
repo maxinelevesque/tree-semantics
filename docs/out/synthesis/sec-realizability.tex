@@ -1,0 +1,133 @@
+\section{Realizability}\label{sec:realizability}
+
+\subsection{The tripos}\label{sec:tripos}
+
+\begin{definition}
+A \emph{predicate} on a type $X$ is a map $\varphi : X \to \mathrm{Tree} \to \mathrm{Prop}$ (\lean{Tree.RPred}). Entailment relative to an application relation $\mathrm{App}$ is
+\[
+\mathrm{Entails}_{\mathrm{App}}\,\varphi\,\psi \;:=\; \exists e.\ \forall x\,a.\ \varphi\,x\,a \to \exists b.\ \mathrm{App}\,e\,a\,b \wedge \psi\,x\,b
+\]
+(\lean{Tree.Entails}), and $\Ent := \mathrm{Entails}_{\Eval}$. Conjunction pairs realizers and disjunction tags them with $\tri\tri$ or $\tri(\tri\tri)$. Implication is $\mathrm{rimp}\,\varphi\,\psi\,x\,e := \forall a.\ \varphi\,x\,a \to \exists b.\ \Eval\,e\,a\,b \wedge \psi\,x\,b$, and the quantifiers along $f : X \to Y$ are $\mathrm{rex}\,f\,\varphi\,y\,a := \exists x.\ f\,x = y \wedge \varphi\,x\,a$ and $\mathrm{rall}\,f\,\varphi\,y\,e := \forall x.\ f\,x = y \to \forall c.\ \exists b.\ \Eval\,e\,c\,b \wedge \varphi\,x\,b$ (\lean{Tree.rand}, \lean{Tree.ror}, \lean{Tree.rimp}, \lean{Tree.rex}, \lean{Tree.rall}).
+\end{definition}
+
+\begin{theorem}[Tripos]\label{thm:tripos}
+Under $\Ent$ the predicates on each $X$ form a Heyting prealgebra, with implication right adjoint to conjunction (\lean{Tree.and_intro}, \lean{Tree.or_elim}, \lean{Tree.imp_adj}). The quantifiers $\exists_f$ and $\forall_f$ are left and right adjoint to reindexing (\lean{Tree.ex_adj}, \lean{Tree.all_adj}) and satisfy the Beck--Chevalley condition (\lean{Tree.ex_beck_chevalley}, \lean{Tree.all_beck_chevalley}). The predicate $\mathrm{generic}\,S\,a := S\,a$ on $\mathrm{Tree} \to \mathrm{Prop}$ is generic (\lean{Tree.generic_spec}).
+\end{theorem}
+
+These are the data of a tripos in the sense of \citet{HJP1980}. Realizability over the evaluator with the K-discard gives the same entailment (\lean{Tree.entails_evalD_iff}), and so does realizability over the Kleene algebra of first-order programs (\lean{Tree.entails_iff_kleene}).
+
+\begin{theorem}[Logic]\label{thm:logic}
+Let $\mathrm{codeOf}\,t\,a := (a = t)$. For $P : \mathrm{Tree} \to \mathrm{Prop}$, $\Ent\,\mathrm{codeOf}\,(P \vee \neg P)$ holds if and only if some tree decides $P$ (\lean{Tree.lem_iff_decidable}); in particular excluded middle fails (\lean{Tree.lem_fails}). From a realizer that $e$ computes $f : \mathbb{N} \to \mathbb{N}$ on numerals, the logic realizes the existence of a tree computing $f$ (\lean{Tree.church_thesis}).
+\end{theorem}
+
+The last statement is one particular entailment, realized by the identity; it is not the internal axiom scheme usually called Church's thesis.
+
+\subsection{Assemblies}
+
+\begin{definition}[Assemblies]
+An \emph{assembly} (\lean{Tree.Asm}) is a type $X$ with a relation $\mathrm{real} : X \to \mathrm{Tree} \to \mathrm{Prop}$ such that every element has a realizer. A morphism is a function $f$ together with a tree $e$ that \emph{tracks} it: $\mathrm{real}\,x\,a$ implies that there is $b$ with $\Eval\,e\,a\,b$ and $\mathrm{real}\,(f\,x)\,b$ (\lean{Tree.Asm.Hom}). An assembly is \emph{modest} if a realizer determines its element and \emph{partitioned} if an element determines its realizer (\lean{Tree.Asm.Modest}, \lean{Tree.Asm.Partitioned}). A morphism is a \emph{cover} if some tree lifts realizers along it (\lean{Tree.Asm.IsCover}).
+\end{definition}
+
+\begin{theorem}\label{thm:asm}
+Assemblies have finite limits, exponentials and a natural numbers object (\lean{Tree.Asm.pair_unique}, \lean{Tree.Asm.eqzLift_unique}, \lean{Tree.Asm.curry_unique}, \lean{Tree.Asm.natRec_unique}). The endomorphisms of the natural numbers object are computed by first-order programs (\lean{Tree.Asm.nno_hom_computable}), and not every function is tracked (\lean{Tree.Asm.not_all_tracked}). Partial equivalence relations are the modest assemblies: $(R \to S)\,e\,e'$ holds if and only if $e$ and $e'$ track a common morphism between the assemblies of $R$ and $S$ (\lean{Tree.Asm.per_hom_iff}), and every modest assembly is isomorphic to the assembly of a partial equivalence relation (\lean{Tree.Asm.modest_iso}). For every $R$ the assembly of $\Box R$ is partitioned and covers that of $R$ (\lean{Tree.Asm.box_cover}). Partitioned assemblies are projective, cover every assembly, and are closed under products and equalizers (\lean{Tree.Asm.partitioned_projective}, \lean{Tree.Asm.covMap_cover}, \lean{Tree.Asm.prod_partitioned}, \lean{Tree.Asm.eqz_partitioned}). The modest assemblies are the discrete ones (\lean{Tree.Asm.modest_iff_discrete}).
+\end{theorem}
+
+Projectivity is the form the axiom of choice takes over a partitioned assembly: a total relation has a tracked choice function because each element has a unique realizer, so the choices made pointwise are tracked. The assembly of $\Box R$ is thus a partitioned, hence projective, cover of the assembly of $R$; every realizability topos has such covers, and over trees they are given by the modality of \cref{sec:types}. In the bridge, assemblies form a Mathlib category, and their inclusion into the topos of the next subsection is full and faithful (\lean{RObj.inclusion}, with anonymous \texttt{Full} and \texttt{Faithful} instances).
+
+\subsection{The topos}\label{sec:topos}
+
+\begin{definition}[Objects and morphisms]\label{def:robj}
+An \emph{object} (\lean{Tree.RObj}) is a type $X$ with a relation $E : X \to X \to \mathrm{Tree} \to \mathrm{Prop}$ and realizers for symmetry and transitivity:
+\begin{gather*}
+\exists s.\ \forall x\,y\,a.\ E\,x\,y\,a \to \exists b.\ \Eval\,s\,a\,b \wedge E\,y\,x\,b,\\
+\exists t.\ \forall x\,y\,z\,a\,b.\ E\,x\,y\,a \to E\,y\,z\,b \to \exists c.\ \Eval\,t\,(\tri a b)\,c \wedge E\,x\,z\,c .
+\end{gather*}
+A \emph{functional relation} $F : X \to Y$ (\lean{Tree.RObj.FRel}) is a relation $F : X \to Y \to \mathrm{Tree} \to \mathrm{Prop}$ with realizers for strictness ($F\,x\,y\,a$ yields realizers of $E\,x\,x$ and $E\,y\,y$), relationality (transport along $E_X$ and $E_Y$), single-valuedness ($F\,x\,y\,a$ and $F\,x\,y'\,b$ yield $E\,y\,y'$) and totality ($E\,x\,x\,a$ yields some $y$ and $F\,x\,y\,b$). Two functional relations are equivalent when each entails the other uniformly (\lean{Tree.RObj.FRel.Equiv}), and morphisms are equivalence classes (\lean{Tree.RObj.Mor}).
+\end{definition}
+
+This is the tripos-to-topos construction of \citet{HJP1980}, written out for the tripos of \cref{sec:tripos} \standard.
+
+\begin{theorem}[Category and finite limits]\label{thm:category}
+Identity and composition respect equivalence and satisfy the category laws as equalities on the quotient (\lean{Tree.RObj.Mor.id_comp}, \lean{Tree.RObj.Mor.comp_id}, \lean{Tree.RObj.Mor.assoc}), so the resulting category $\RT$ is a Mathlib \texttt{Category}. It has a terminal object, binary products and equalizers (\lean{Tree.RObj.toOne_unique}, \lean{Tree.RObj.pair_unique}, \lean{Tree.RObj.eqz_universal}), and in the bridge it has an instance of \texttt{HasFiniteLimits} (\lean{RObj.productIsLimit}, \lean{RObj.equalizerIsLimit}).
+\end{theorem}
+
+\begin{theorem}[Subobject classifier]\label{thm:classifier}
+The object $\Omega$ of sets of trees, with mutual implication as equality (\lean{Tree.RObj.omega}), classifies strict predicates: for every strict predicate $P$ on $X$ (\lean{Tree.RObj.SPred}) the inclusion of the subobject it cuts out is the pullback of $\mathrm{true}$ along a unique $\chi_P$ (\lean{Tree.RObj.classifier_pullback}, \lean{Tree.RObj.chi_unique}), and every monomorphism is such an inclusion up to isomorphism (\lean{Tree.RObj.mono_is_subobject}). In the bridge, the monomorphisms of $\RT$ coincide with Mathlib's (\lean{RObj.isMono_iff_mono}) and $\Omega$ is a \texttt{Subobject.Classifier} (\lean{RObj.subobjectClassifier}), so that \texttt{HasSubobjectClassifier RObj} holds.
+\end{theorem}
+
+\begin{theorem}[Power objects]\label{thm:power}
+$P(X)$ is the object of families $X \to \mathrm{Tree} \to \mathrm{Prop}$ whose equality relates $R$ and $S$ when $R$ is a strict relational family and $R$ and $S$ entail each other (\lean{Tree.RObj.power}). Membership is a strict predicate on $X \times P(X)$ (\lean{Tree.RObj.mem}), and every strict predicate on $X \times Y$ is represented by a unique morphism $Y \to P(X)$ (\lean{Tree.RObj.power_object}). In the bridge, representation is the categorical evaluation equation, and every morphism $X \times Y \to \Omega$ has a unique transpose (\lean{RObj.represents_iff_eval}, \lean{RObj.power_transpose_unique}).
+\end{theorem}
+
+\begin{theorem}[Exponentials]\label{thm:exp}
+$Y^X$ is the subobject of $P(X \times Y)$ cut out by the strict predicate ``single-valued and total'' (\lean{Tree.RObj.funcPred}, \lean{Tree.RObj.exp}). There is an evaluation $\mathrm{ev} : Y^X \times X \to Y$ (\lean{Tree.RObj.evR}), and for every $H : Z \times X \to Y$ a transpose $\Lambda H : Z \to Y^X$ (\lean{Tree.RObj.curryR}) with $\mathrm{ev} \circ (\Lambda H \times \mathrm{id}) \equiv H$ (\lean{Tree.RObj.exp_beta}); and $G \equiv \Lambda H$ for every $G$ with $\mathrm{ev} \circ (G \times \mathrm{id}) \equiv H$ (\lean{Tree.RObj.exp_unique}, packaged as \lean{Tree.RObj.exponential}).
+\end{theorem}
+
+\begin{theorem}[Elementary topos, in Mathlib's vocabulary]\label{thm:topos}
+The chosen terminal object and products make $\RT$ a \texttt{CartesianMonoidalCategory} (\lean{RObj.cartesianMonoidal}); the transpose satisfies $\beta$ and uniqueness on the quotient (\lean{RObj.curryM_beta}, \lean{RObj.curryM_unique}); every object is \texttt{Closed}, and $\RT$ is \texttt{MonoidalClosed} (\lean{RObj.monoidalClosed}), which at the Mathlib revision used is the official form of cartesian closure. With \cref{thm:category,thm:classifier} this gives an instance of \texttt{ElementaryTopos} (\lean{ElementaryTopos}, \lean{RObj.elementaryTopos}, \lean{RObj.is_elementary_topos}). Mathlib has no such class, and the bridge states it as finite limits, monoidal closure and a subobject classifier. The characterization by power objects is also packaged (\lean{RObj.elementary_topos}).
+\end{theorem}
+
+\subsection{Presentation by partitioned assemblies}\label{sec:presentation}
+
+\begin{theorem}\label{thm:presentation}
+Every object is covered by a partitioned assembly (\lean{Tree.RObj.covRel_cover}), and partitioned assemblies are projective in $\RT$ (\lean{Tree.RObj.partitioned_projective}). Every morphism is induced by a tracked function between canonical covers (\lean{Tree.RObj.mor_lift}), uniquely up to the equality of the codomain (\lean{Tree.RObj.mor_lift_unique}), and every tracked function that respects equality induces a morphism (\lean{Tree.RObj.mor_of_tracked}). In the bridge, covers are the epimorphisms of Mathlib (\lean{RObj.isCoverR_iff_epi}); partitioned assemblies are \texttt{Projective} and $\RT$ has \texttt{EnoughProjectives} (\lean{RObj.partitioned_isProjective}, \lean{RObj.projectivePresentation}); and the category of partitioned assemblies equipped with a realized equivalence relation, with tracked functions modulo realized equality as morphisms, is equivalent to $\RT$ (\lean{PartitionedRelation.equivalence}, \lean{PartitionedRelation.partitioned_presentation}).
+\end{theorem}
+
+The quotient of an object by a realized equivalence relation has the same points, with the relation as its equality (\lean{Tree.RObj.ERel}, \lean{Tree.RObj.ERel.quot}). The projection onto it is a cover, the relation is its kernel pair, and it is the coequalizer of the relation (\lean{Tree.RObj.ERel.proj_coeq}, \lean{Tree.RObj.ERel.lands_of_proj}, \lean{Tree.RObj.ERel.desc_spec}). Every cover is, up to isomorphism, the quotient by its kernel (\lean{Tree.RObj.kerTo_proj}), because a cover that is injective is an isomorphism whose inverse is its converse (\lean{Tree.RObj.FRel.conv_left}, \lean{Tree.RObj.FRel.conv_right}). Collapsing the natural numbers to a point gives a cover that is not a monomorphism (\lean{Tree.RObj.collapseNat_proj}).
+
+\begin{theorem}\label{thm:exactness}
+$\RT$ is balanced, and every epimorphism in it is regular. It is a regular category, an instance of Mathlib's \texttt{Regular}, and every equivalence relation in it is universally effective: the relation is the kernel pair of a quotient map, its square over that map is a pushout, and every pullback of the map is an effective epimorphism (an instance of \texttt{IsUniversallyEffectiveEquivalenceRelationCategory}). The projective objects are exactly the objects isomorphic to partitioned assemblies, and they are closed under the terminal object, binary products and equalizers (\lean{RObj.balanced}, \lean{RObj.isRegularEpiCategory}, \lean{RObj.regular}, \lean{RObj.universallyExact}, \lean{RObj.projective_iff}, \lean{RObj.projective_closed}).
+\end{theorem}
+
+So $\RT$ is exact, has enough projectives (\cref{thm:presentation}), and its projectives are closed under finite limits. These are the hypotheses of the characterization of ex/lex completions by \citet{CarboniVitale1998}, from which $\RT$ is the exact completion of its partitioned assemblies \standard. This is the abstract form of \cref{thm:presentation}: the free exact category on a left exact category is due to \citet{CarboniCeliaMagno1982}, its application to realizability to \citet{RobinsonRosolini1990} and \citet{Carboni1995}, \citet{Menni2003} treats the question of when such completions are toposes, and \citet{Frey2019} characterizes partitioned assemblies. The characterization theorem and the universal property of the completion are not formalized, because Mathlib has no construction of the exact completion.
+
+\subsection{Discrete objects}
+
+Let $\nabla 2$ be the two-element assembly in which every tree realizes both elements (\lean{Tree.RObj.nabla2}). An object $X$ is \emph{discrete} (\lean{Tree.RObj.Discrete}) when for every object $K$ and every $F : \nabla 2 \times K \to X$ there is a tree $e$ such that $F\,(\mathrm{true},k)\,x\,a$ and $F\,(\mathrm{false},k)\,x'\,b$ imply $\Eval\,e\,(\tri a b)\,c$ with $E\,x\,x'\,c$.
+
+\begin{theorem}\label{thm:discrete}
+An object is discrete if and only if it is covered by an assembly that is both partitioned and modest (\lean{Tree.RObj.discrete_iff}). Every partial equivalence relation is discrete (\lean{Tree.RObj.per_discrete}), and $\nabla 2$ is not (\lean{Tree.RObj.nabla2_not_discrete}).
+\end{theorem}
+
+The parameter object $K$ is essential to the proof. Applying discreteness with the collection of all pairs of points sharing a witness as parameter yields a single tree proving any two such points equal, and that uniformity makes the cover single-valued. The definition is the internal, parametrized form of orthogonality to $\nabla 2$; the classical treatment is \citet{HRR1990}. Three classes of objects are related as follows. A predicate on trees, regarded as the assembly in which each tree in it realizes itself, is the partial equivalence relation relating each of its trees to itself, which is a type of the form $\Box A$; these are the code objects. Partial equivalence relations, the behaviours, are discrete. And by \cref{thm:discrete} every discrete object is a quotient of a code object. The lower panel of \cref{fig:layers} shows the inclusions and the quotient.
+
+\begin{figure}[t]
+\centering
+\input{fig-layers}
+\caption{From five rules to a topos. Each layer is built from the one above. Inside the topos, code objects are behaviours, behaviours are discrete, and every discrete object is a quotient of a code object.}\label{fig:layers}
+\end{figure}
+
+\subsection{The effective topos}\label{sec:effective}
+
+\begin{definition}
+A \emph{Kleene algebra on the numbers} (\lean{Tree.KleeneAlg}) is an application relation $\mathrm{app} : \mathbb{N} \to \mathbb{N} \to \mathbb{N} \to \mathrm{Prop}$ with a code $\mathrm{univ} : \mathrm{PRec}$ such that $\mathrm{app}\,n\,m\,r \leftrightarrow \mathrm{univ}\,[n,m] \Downarrow r$, satisfying the parametrization (s-m-n) property: for every $c : \mathrm{PRec}$ there is $n$ such that for every $i$ there is $k$ with $\mathrm{app}\,n\,i\,k$ and $c\,[i,m] \Downarrow r \to \mathrm{app}\,k\,m\,r$ for all $m, r$. Entailment over such an algebra, $\mathrm{EntK}_K$, is defined as in \cref{sec:tripos} with $\mathrm{app}$ in place of $\Eval$ (\lean{Tree.EntK}).
+\end{definition}
+
+\begin{theorem}\label{thm:knat}
+Transporting $\Eval$ along $\mathrm{code}$ gives $\mathrm{KNat}\,n\,m\,r := \mathrm{evalP}\,[n,m] \Downarrow r$ (\lean{Tree.KNat}), with $\mathrm{KNat}\,(\mathrm{code}\,a)\,(\mathrm{code}\,b)\,n \leftrightarrow \exists r.\ n = \mathrm{code}\,r \wedge \Eval\,a\,b\,r$ (\lean{Tree.knat_code}). It is a Kleene algebra (\lean{Tree.knat_universal}, \lean{Tree.knat_smn}, \lean{Tree.knatAlg}) and a partial combinatory algebra (\lean{Tree.knat_pca}), and its tripos is the tripos over trees: writing $\mathrm{EntN}$ for entailment over $\mathrm{KNat}$, $\mathrm{EntN}\,\varphi\,\psi \leftrightarrow \Ent\,(\varphi \circ \mathrm{code})\,(\psi \circ \mathrm{code})$ (\lean{Tree.entN_iff}).
+\end{theorem}
+
+\begin{theorem}[Independence of the enumeration]\label{thm:indep}
+For any two Kleene algebras $K$ and $K'$ there is $t$ such that for every $a$ there is $m$ with $K'.\mathrm{app}\,t\,a\,m$ and $K.\mathrm{app}\,a\,b\,c \to K'.\mathrm{app}\,m\,b\,c$ for all $b, c$ (\lean{Tree.kleene_translate}). Hence $\mathrm{EntK}_K\,\varphi\,\psi \leftrightarrow \mathrm{EntK}_{K'}\,\varphi\,\psi$ (\lean{Tree.entK_indep}), and every Kleene algebra has the tripos of tree calculus (\lean{Tree.entK_iff_trees}).
+\end{theorem}
+\begin{proof}[Sketch]
+Apply the parametrization property of $K'$ to the universal function of $K$.
+\end{proof}
+
+The translation is an applicative morphism in the sense of \citet{Longley1995,Longley2014}. Translations in both directions are needed, because realizability toposes over different algebras can be inequivalent \citep{JohnstoneRobinson1989}. The inclusions suffice for the comparison of triposes, but exact forms hold as well: every partial recursive function of one argument has an index whose graph is exactly its graph, and parametrization holds exactly (\lean{Tree.knat_universal_exact}, \lean{Tree.knat_smn_exact}), while the inclusion form admits a total index for a nowhere-defined function (\lean{Tree.knat_universal_inclusion_loose}). Call a Kleene algebra exact if its parametrization is exact (\lean{Tree.KleeneAlgExact}); both the algebra of trees and Mathlib's enumeration are exact (\lean{Tree.knatAlgExact}, \lean{Bridge.kleeneFirstExact}), between exact algebras the translation preserves partial functions exactly (\lean{Tree.kleene_translate_exact}), and coding and decoding are mutually inverse bijections, each an exact applicative morphism between tree application and Kleene's first algebra (\lean{Tree.trees_iso_kleene}, \lean{Bridge.trees_iso_kleeneFirst}). That the two are therefore isomorphic in Longley's category is \argued, since that category is not formalized.
+
+\begin{theorem}[The effective tripos]\label{thm:effective}
+Mathlib's enumeration of the partial recursive functions, \texttt{Nat.Partrec.Code}, is a Kleene algebra $\mathrm{kleeneFirst}$ (\lean{Bridge.kleeneFirst}), with application $r \in n \cdot m$ if and only if $r \in \mathrm{eval}\,(\mathrm{ofNat}\,n)\,m$, a universal $\mathrm{PRec}$ code obtained from Mathlib's \texttt{Nat.Partrec.Code.eval\_part} (\lean{Bridge.universal_partrec}, with \lean{Bridge.prec_of_partrec} and its binary version), and the s-m-n property from \texttt{Nat.Partrec.Code.curry}. Therefore
+\[
+\mathrm{EntK}_{\mathrm{kleeneFirst}}\,\varphi\,\psi \;\leftrightarrow\; \Ent\,(\lambda x\,t.\ \varphi\,x\,(\mathrm{code}\,t))\,(\lambda x\,t.\ \psi\,x\,(\mathrm{code}\,t))
+\]
+for all $X$ and all $\varphi, \psi : X \to \mathbb{N} \to \mathrm{Prop}$ (\lean{Bridge.effective_tripos}).
+\end{theorem}
+
+The tripos of tree calculus is thus the tripos of Kleene's first algebra, the effective tripos of \citet{Hyland1982}. Since a realizability topos is determined by its tripos, $\RT$ is the effective topos $\Eff$ \standard; the tripos-to-topos construction and its functoriality are not formalized.
+
+\subsection{What the topos does not see}
+
+Up to equivalence, then, tree calculus has the semantics of any reasonable enumeration of the computable functions; the partitioned assemblies over trees and over Kleene's first algebra are equivalent, since $\mathrm{code}$ is a bijection and the triposes agree. What is particular to tree calculus is therefore not a categorical invariant. It is that the realizers are trees, which programs can inspect, so that the cover of a type by its code, and the identity test on code, are constructions within the calculus (\cref{sec:types}).
+
+The topos is equally indifferent to how evaluation proceeds. $\Eval$ and $\EvalD$ have the same tripos (\cref{thm:evald}), although they differ in which programs terminate and in how many steps they take. A realizer is required to exist; how long it runs, how much it copies, and which of its steps could run at the same time are not part of the structure. These are the subject of Part~\ref{part:cost}.

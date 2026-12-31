@@ -1,0 +1,78 @@
+\section{FairBot as a tree}\label{sec:fairbot}
+
+FairBot with budget $k$ cooperates with an opponent $Y$ when it finds a proof, within $k$, that $Y$ cooperates with FairBot. With the search tree of \cref{thm:checker} this is a program of the calculus. What remains is to let the system know, cheaply, what FairBot does: its \emph{defining fact}, ``if I can prove within $k$ that you cooperate with me, I cooperate with you''. In Critch's setting it is a theorem of the theory with a short proof, because FairBot is a program whose code the theory can read \citep{Critch2019}. Here too it is a theorem, proved by reading FairBot's tree. The material is in \texttt{GatFairBot} and \texttt{GatFairBotGames}.
+
+\subsection{The axiom scheme}
+
+The checker is unchanged, and the system's axiom-scheme parameter is fixed to one tree $\Ax_F$ (\lean{Gat.gfbAx}). Its outputs, on the three shapes of input, are
+\begin{align*}
+&\text{(R1, search reflection)} && \bx{k_N}\varphi \imp \evc{\Search}{(\tri\,\Ax_F\,(\tri\,k_N\,\varphi))}{\tru},\\
+&\text{(R2, the S step)} && \evc{x}{z}{u} \imp \evc{y}{z}{v} \imp \evc{u}{v}{r} \imp \evc{(\tri\,(\tri\,x)\,y)}{z}{r},
+\end{align*}
+on a stem $\tri\,(\tri\,k_N\,\varphi)$ and on a fork that lists $x, y, z, u, v, r$ respectively, and $\bot \imp \bot$ on the leaf (\lean{Gat.gfbR1}, \lean{Gat.gfbR2}, \lean{Gat.gfbAx_eval}). R1 mentions $\Ax_F$ itself, since the search is run with the scheme as an argument; the tree is the fixed point $\mathrm{self}(W)$ of \cref{sec:calculus}, so that $W$ receives its own code and rebuilds $\Ax_F$ from it. Each instance is used in proofs through the rule \rl{axiom}, with the fuel of the scheme's run written in the proof (\lean{Gat.gfbAx_R1_ap}, \lean{Gat.gfbAx_R2_ap}; the fuels are in \cref{app:constants}).
+
+\begin{theorem}[The scheme is sound; \lean{Gat.gfbAx_true}, \lean{Gat.gfbConsistent}]\label{thm:axsound}
+Every output of $\Ax_F$ is true. Hence everything the system with scheme $\Ax_F$ proves is true, and it proves no $\bot$.
+\end{theorem}
+
+R1 is true because the box is read as the system's own bounded provability and the search tree finds every proof (\cref{thm:checker}). R2 is the rule (S) of evaluation. Neither proof assumes the soundness of the system, so the argument is not circular. R2 states rule (S) with its three sub-runs as hypotheses. It describes a run in which those sub-runs are \emph{sealed}: treated as calls whose answers are assumed rather than computed. R1 then supplies one of those answers, the search's, from a box. \Cref{sec:sealed} gives plain tree calculus a general sealed evaluation of which R2 is an instance, in a variant of the system.
+
+\subsection{FairBot}
+
+FairBot is the tree
+\[
+\FB_k \;=\; \tri\,(\tri\,(\cK\,\Search))\,Q_k
+\]
+(\lean{Gat.gfbF}, \lean{Gat.gfbFOf}), an S node. Applied to $Y$, it runs $Q_k\,Y$, which builds the query $\tri\,\Ax_F\,(\tri\,\quo{k}\,(\evc{Y}{\FB_k}{\tru}))$ (\lean{Gat.gfbQuery}), and hands it to $\Search$. The query builder is itself a fixed point $\mathrm{self}(V)$, so that $V$ rebuilds $\FB_k$ from its own code to write the sentence ``$Y$ applied to me evaluates to $\tru$''. It runs in at most $220$ steps (\lean{Gat.gfbNQ_le}).
+
+\begin{example}[FairBot's first two steps]\label{ex:fbstep}
+By rule (S) with $x = \cK\,\Search$, $y = Q_k$ and $z = Y$, and then rule (K),
+\[
+\FB_k\,Y \;=\; \tri\,(\tri\,(\cK\,\Search))\,Q_k\,Y \;\to\; \cK\,\Search\,Y\,(Q_k\,Y) \;\to\; \Search\,(Q_k\,Y).
+\]
+So FairBot answers what the search answers on the query $Q_k\,Y$. The defining fact below is proved by exactly these steps, with the run of $Q_k$ on $Y$ written into the proof and the search's answer read off a box.
+\end{example}
+
+\begin{theorem}[FairBot, exactly; \lean{Gat.gfbF_coop_iff}, \lean{Gat.gfbF_defect_iff}, \lean{Gat.gfbF_total}, \lean{Gat.gfbF_size}]\label{thm:fbexact}
+For every budget $k$ and every tree $Y$,
+\[
+\Eval(\FB_k, Y, \tru) \iff \prv{\Ax_F}{k}\; \evc{Y}{\FB_k}{\tru},
+\]
+$\Eval(\FB_k, Y, \fls)$ in the other case, and FairBot always answers one of the two. Its size is $\sz{\FB_k} = c_F + 2\sz{\quo{k}}$ for a constant $c_F$ (\lean{Gat.gfbFc}).
+\end{theorem}
+
+FairBot contains the search tree three times and the axiom scheme twice, so seven copies of the search tree in all. For scale, evaluated outside the proofs, $\Ax_F$ has $462{,}402$ nodes and $c_F = 1{,}606{,}019$ \observed.
+
+\subsection{The defining fact, inside the system}
+
+\begin{theorem}[The defining fact; \lean{Gat.gfbDef}]\label{thm:fbdef}
+For every budget $k$ and every tree $Y$,
+\[
+\prv{\Ax_F}{16\sz{\FB_k} + 12\sz{Y} + 3600}\;\; \bx{k}(\evc{Y}{\FB_k}{\tru}) \imp \evc{\FB_k}{Y}{\tru}.
+\]
+\end{theorem}
+
+The proof does not run FairBot and does not run the search. It runs the two cheap parts on $Y$, the constant $\cK\,\Search$ (one step) and the query builder $Q_k$ (at most $220$ steps), by the rule \rl{run}. It takes the search's answer from the box by R1, and puts the three sub-runs together by R2. So the cost is linear in the sizes of FairBot and of the opponent, and does not depend on the running time of the search. No bound on that running time is proved. The search walks an enumeration of doubly exponential length (\cref{sec:system}), so it takes at least doubly exponential time in $k$ \argued. The bound of the theorem is not tight; the proof's coefficients are $13$ and $11$.
+
+\subsection{The games}
+
+With bounded L\"ob (\cref{thm:lobtree,thm:robust}) and soundness (\cref{thm:axsound}), the games become facts about runs. None is checked by running FairBot: each is a Lean proof that the run exists. DefectBot is $\DB = \cK\,\fls$ and CooperateBot $\CB = \cK\,\tru$ (\lean{Gat.gfbDB}, \lean{Gat.gfbCB}); each answers its constant on every input in one step. The thresholds below are explicit closed expressions, linear in $c_F$ (and, for the logarithmic conditions, in $B(k)$); \cref{app:constants} gives them in full.
+
+\begin{theorem}[FairBot's games; \lean{Gat.gfbSelfCoop_of}, \lean{Gat.gfbSelfCoop}, \lean{Gat.gfbF_DB}, \lean{Gat.gfbF_CB}, \lean{Gat.gfbRobust_of}, \lean{Gat.gfbRobust}]\label{thm:fbgames}
+\leavevmode
+\begin{enumerate}
+\item \emph{Self-cooperation.} If $k$ exceeds an explicit linear function of $\sz{\FB_k}$ and $B(k)$, in particular if $k \ge T_{\mathrm{self}}$, then $\Eval(\FB_k, \FB_k, \tru)$.
+\item \emph{DefectBot.} For every $k$, $\Eval(\FB_k, \DB, \fls)$.
+\item \emph{CooperateBot.} If $k \ge 2c_F + 282$, then $\Eval(\FB_k, \CB, \tru)$.
+\item \emph{Robust cooperation.} If both $k$ and $l$ exceed an explicit linear function of $c_F$ and $B(k) + B(l)$, then $\FB_k$ and $\FB_l$ cooperate with each other; in particular for $T_{\mathrm{rob}} \le k \le l \le 2k$.
+\end{enumerate}
+\end{theorem}
+
+\noindent
+The self-cooperation is the argument of the introduction: the system proves $\evc{\FB_k}{\FB_k}{\tru}$ by bounded L\"ob from the defining fact with $Y = \FB_k$ (\lean{Gat.gfbSelfCoop_prv}), and soundness makes it true. Defection against DefectBot needs no L\"ob: by soundness the system proves no false claim $\evc{\DB}{\FB_k}{\tru}$, so the search answers $\fls$. Cooperation with CooperateBot is a proof by one run of $\CB$, of cost $\sz{\FB_k} + 13$.
+
+\paragraph{Which facts are theorems of which system.} Theorems of the system: the defining fact, the sentences $\evc{\FB_k}{\FB_k}{\tru}$ and $\evc{\FB_k}{\FB_l}{\tru}$ (by bounded L\"ob, inside the system), and $\evc{\CB}{\FB_k}{\tru}$ (by running $\CB$). Lean metatheorems: the evaluation facts themselves, obtained from those by soundness; the defection against DefectBot, by soundness; and FairBot's behaviour, \cref{thm:fbexact}.
+
+\paragraph{The size of the thresholds.} Evaluated outside the proofs, $T_{\mathrm{self}} \approx 1.6 \times 10^{10}$, $2c_F + 282 \approx 3.2\times 10^{6}$ and $T_{\mathrm{rob}} \approx 4.5 \times 10^{10}$ \observed{} (exact values in \cref{app:constants}). These are what the proofs give, with the crude bound $B(k)^2 \le 16k+16$ and the fuel bounds of the defining fact. They are far larger than any budget at which FairBot could be run, since its search walks an enumeration of doubly exponential length. Nothing is said about smaller budgets: the least budget at which FairBot cooperates with itself is not known. The constant $c_F$ is a definition, the size of $\FB_0$ less its numeral, and its value above is evaluated, not proved.
+
+\paragraph{Unexploitability.} FairBot cooperates only on a proof that its opponent cooperates, and the system is sound. So for every tree $Y$ and every budget $k$, if $\FB_k$ cooperates with $Y$ then $Y$ cooperates with $\FB_k$ (\lean{Gat.gpbF_unexploitable}). In particular $Y$ never gets cooperation while defecting (\lean{Gat.gpbF_never_exploited}), and FairBots of any two budgets never exploit each other (\lean{Gat.gpbF_unexploitable_FF}). The theorem quantifies over every opponent tree, including ones that never answer.

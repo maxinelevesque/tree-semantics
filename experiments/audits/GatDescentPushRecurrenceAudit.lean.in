@@ -1,0 +1,8 @@
+import TreeCalculus.GatDescentPushRecurrence
+
+#print axioms TreeCalculus.Gat.n3pQuoteW_bounds
+#print axioms TreeCalculus.Gat.n3pTranslate_recurrence
+#print axioms TreeCalculus.Gat.n3pTranslate_evalC_recurrence
+#print axioms TreeCalculus.Gat.n3pTranslate_components
+#print axioms TreeCalculus.Gat.n3pTranslate_lower
+#print axioms TreeCalculus.Gat.n3pTranslateQuote_upper

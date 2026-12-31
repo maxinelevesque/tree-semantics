@@ -1,0 +1,60 @@
+\section{Tree calculus and disp's evaluator}\label{sec:calculus}
+
+\subsection{The calculus}
+
+Tree calculus has one operator $\tri$ and application, written by juxtaposition and associating to the left. Its values are the finite binary trees, with three constructors: the \emph{leaf} $\tri$, the \emph{stem} $\tri\,u$ and the \emph{fork} $\tri\,u\,v$ (\lean{Tree}). I use the five rules of the triage form \citep{TreeCalcSpec,JayBlog2024}:
+\begin{equation}\label{eq:rules}
+\begin{aligned}
+\tri\,\tri\, y\, z &\to y && \text{(K)}\\
+\tri\,(\tri\, x)\, y\, z &\to x\, z\, (y\, z) && \text{(S)}\\
+\tri\,(\tri\, w\, x)\, y\, \tri &\to w && \text{(triage: leaf)}\\
+\tri\,(\tri\, w\, x)\, y\, (\tri\, u) &\to x\, u && \text{(triage: stem)}\\
+\tri\,(\tri\, w\, x)\, y\, (\tri\, u\, v) &\to y\, u\, v && \text{(triage: fork)}
+\end{aligned}
+\end{equation}
+A fork applied to an argument dispatches on its left child, the \emph{head}: a leaf head discards the argument (K), a stem head shares it between two computations (S), and a fork head examines the argument's shape (triage). A leaf or a stem applied to an argument only builds a larger tree. So two positions read the shape of a value: the head of a fork that is applied, and the argument of a triage. Both recur throughout.
+
+A tree $\tri\,\tri\,w$ is a \emph{constant function}. disp encodes the naturals as $\zero = \tri$ and $\succT\,n = \tri\,\tri\,n$, so that a successor is a constant function, and writes $1 = \tri\,\tri\,\tri$ and $2 = \tri\,\tri\,(\tri\,\tri\,\tri)$. Functions written with a bound variable are compiled to trees by bracket abstraction (\lean{Tree.Expr.lam}). disp's own compiler eta-reduces and uses a different identity, so its trees differ; for disp's own compilation of the function $f$ of \cref{sec:machine}, disp's evaluator answers $2$ on $\zero$ in two steps and $\zero$ on $1$ in five, where the compilation here takes four and seven (\lean{SymM.disp_compiled_examples}, \lean{machine_twoT}, \lean{SymM.twoT_symbolic}); that disp's trees for the examples are smaller, with the same answers on the inputs tried, was found by evaluation \observed. In general the two compilations need not give the same trees as answers. Where a count below depends on the compiler I say which.
+
+\subsection{The evaluator with the K-discard, and disp's count}
+
+disp evaluates eagerly, with one shortcut in the S rule. Having computed $x\,z$, if the result is a constant function $\tri\,\tri\,w$, it answers $w$ without evaluating $y\,z$: since $\tri\,\tri\,w\,(y\,z) \to w$, the value of $y\,z$ is not needed. I call this test the \emph{K-discard}. disp's eager reference evaluator performs it, and its type checker depends on it \citep{LevesqueSynthesis}; its \code{naive} backend, kept for conformance testing, evaluates both branches of an S step and so does not \observed. I have not inspected the Rust backends on this point.
+
+disp counts one step for each K, S or triage dispatch on a fork; a leaf or stem head only builds and costs nothing. Its S rule has two further shortcuts: when the first branch $x$ is written as a constant function $\tri\,\tri\,v$, its value is read off without an application, and when the second branch $y$ is written as $\tri\,\tri\,u$, its value $u$ is used without an application (the \emph{C fast-path}). Let $\kc(x, n)$ be $0$ if $x$ has the form $\tri\,\tri\,v$ and $n$ otherwise (\lean{Tree.kc}).
+
+\begin{definition}[\lean{EvalDisp}]\label{def:evaldisp}
+$\EvalDisp(a, b, r, n)$ says that disp's evaluator applies $a$ to $b$ with result $r$ at count $n$. It is the least relation closed under the rules
+\begin{align*}
+&\EvalDisp(\tri, z, \tri\,z, 0) \qquad \EvalDisp(\tri\,u, z, \tri\,u\,z, 0) \qquad \EvalDisp(\tri\,\tri\,y, z, y, 1)\\
+&\EvalDisp(x, z, \tri\,\tri\,w, n) \Rightarrow \EvalDisp(\tri\,(\tri\,x)\,y,\ z,\ w,\ \kc(x,n)+1)\\
+&\EvalDisp(x, z, x', n_1) \wedge (\forall w.\ x' \neq \tri\,\tri\,w) \wedge \EvalDisp(y, z, y', n_2) \wedge \EvalDisp(x', y', r, n_3)\\
+&\qquad \Rightarrow \EvalDisp(\tri\,(\tri\,x)\,y,\ z,\ r,\ \kc(x,n_1) + \kc(y,n_2) + n_3 + 1)\\
+&\EvalDisp(\tri\,(\tri\,w\,x)\,y,\ \tri,\ w,\ 1) \qquad \EvalDisp(x, u, r, n) \Rightarrow \EvalDisp(\tri\,(\tri\,w\,x)\,y,\ \tri\,u,\ r,\ n+1)\\
+&\EvalDisp(y, u, y', n_1) \wedge \EvalDisp(y', v, r, n_2) \Rightarrow \EvalDisp(\tri\,(\tri\,w\,x)\,y,\ \tri\,u\,v,\ r,\ n_1+n_2+1).
+\end{align*}
+\end{definition}
+
+The result and the count are determined by the two trees (\lean{EvalDisp.det}). The function \lean{runDisp} evaluates with a fuel bound and returns a result and a count; it is sound and complete.
+
+\begin{theorem}[\lean{evalDisp_iff_run}]\label{thm:run}
+$\EvalDisp(a, b, r, k)$ holds if and only if $\mathsf{runDisp}\;n\;a\;b = (r, k)$ for some fuel $n$.
+\end{theorem}
+
+\begin{observation}\observed
+In the companion paper, ten conformance vectors for $\EvalDisp$, each checked by Lean's kernel, and 6{,}132 pseudo-random pairs of trees evaluated by \lean{runDisp} agreed in result and count with disp's TypeScript evaluator at commit \texttt{d57cfcf}, with its memo off \citep{LevesqueSynthesis}.
+\end{observation}
+
+This is evidence that $\EvalDisp$ is disp's count and not a proof of it. It does not cover disp's memo, its native intercepts, or its Rust evaluators. The native intercepts, for tree equality and for the paused machine's step \code{m\_advance} of \cref{sec:machinecore}, answer a registered function natively and return without counting the dispatches they replace \observed; random trees do not meet them. So the evaluator $\EvalDisp$ models is disp's eager evaluator with the memo and the native intercepts off. Every count in this paper is a count of $\EvalDisp$.
+
+\subsection{The paused machine}\label{sec:machinecore}
+
+disp also writes its evaluator as a value, in \code{lib/machine.disp}: a pending application $f\,x$ together with a stack of frames saying what to do with its value, so that a run can be advanced a bounded number of steps, kept, and resumed. A frame is one of three (\lean{MFrame}): apply the value to an argument, apply a function to the value, or the tail of an S step, which holds the second branch $b$ and the argument $x$ and waits for the value of the first branch. Delivering a value $v$ to an S frame (\lean{mDeliver}) performs the K-discard: if $v$ is $\tri\,\tri\,w$, it delivers $w$ and drops the second branch; otherwise, if $b$ is written $\tri\,\tri\,u$, it applies $v$ to $u$ (the C fast-path); otherwise it schedules $b\,x$ under a frame that will apply $v$ to its value. Settling (\lean{mSettle}) runs leaf and stem heads, which only build, and delivers values until a fork head is pending or the stack is empty; one step (\lean{mStep}) settles and then dispatches one K, S or triage rule. I transliterated the machine from disp's source and write $\mathsf{MReach}(m, n, m')$ when $n$ steps from $m$ reach $m'$ up to settling and no fewer steps finish (\lean{MReach}).
+
+\begin{theorem}[\lean{evalDisp_iff_reach}, \lean{machine_iff}]\label{thm:reach}
+$\EvalDisp(f, x, r, k)$ holds if and only if the machine started on $f\,x$ with the empty stack finishes with $r$ after exactly $k$ steps and is not finished before. Consequently the machine reaches the finished state $r$ for some number of steps if and only if disp's evaluator answers $f\,x$ with $r$.
+\end{theorem}
+\begin{proof}[Sketch]
+Forward, by induction on the evaluation, under an arbitrary stack (\lean{EvalDisp.reach}): each rule of \cref{def:evaldisp} is matched by the machine's dispatch and the frames it pushes, and the shortcuts of the count are deliveries that cost nothing (\lean{dispatch_kc}). Backward, by strong induction on the number of steps: a machine run that finishes is an evaluation whose count is at most the steps taken (\lean{reach_back}), and the count is then exact because the forward direction says the machine is not finished earlier.
+\end{proof}
+
+The theorem is about the text of \code{lib/machine.disp}, not about disp's TypeScript loop, which disp's own tests compare with the machine. Settling is general recursion in disp and is defined here with fuel, its defining equations then proved (\lean{mSettle_fork}). \Cref{sec:machine} runs the same machine over values that are partly unknown.

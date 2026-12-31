@@ -1,0 +1,328 @@
+\begin{thebibliography}{46}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abramsky and Ong(1993)]{AbramskyOng1993}
+Samson Abramsky and C.-H.~Luke Ong.
+\newblock Full abstraction in the lazy lambda calculus.
+\newblock \emph{Information and Computation}, 105\penalty0 (2):\penalty0
+  159--267, 1993.
+\newblock \doi{10.1006/inco.1993.1044}.
+
+\bibitem[Appel and McAllester(2001)]{AppelMcAllester2001}
+Andrew~W. Appel and David McAllester.
+\newblock An indexed model of recursive types for foundational proof-carrying
+  code.
+\newblock \emph{ACM Transactions on Programming Languages and Systems},
+  23\penalty0 (5):\penalty0 657--683, 2001.
+\newblock \doi{10.1145/504709.504712}.
+
+\bibitem[Bader()]{TreeCalcSpec}
+Johannes Bader.
+\newblock Tree calculus: Specification.
+\newblock \url{https://treecalcul.us/specification/}.
+\newblock Accessed 9 October 2026.
+
+\bibitem[Barendregt(1984)]{Barendregt1984}
+H.~P. Barendregt.
+\newblock \emph{The Lambda Calculus: Its Syntax and Semantics}, volume 103 of
+  \emph{Studies in Logic and the Foundations of Mathematics}.
+\newblock North-Holland, revised edition, 1984.
+
+\bibitem[Carboni(1995)]{Carboni1995}
+A.~Carboni.
+\newblock Some free constructions in realizability and proof theory.
+\newblock \emph{Journal of Pure and Applied Algebra}, 103\penalty0
+  (2):\penalty0 117--148, 1995.
+\newblock \doi{10.1016/0022-4049(94)00103-P}.
+
+\bibitem[Carboni and Magno(1982)]{CarboniCeliaMagno1982}
+A.~Carboni and R.~Celia Magno.
+\newblock The free exact category on a left exact one.
+\newblock \emph{Journal of the Australian Mathematical Society. Series A},
+  33\penalty0 (3):\penalty0 295--301, 1982.
+\newblock \doi{10.1017/S1446788700018735}.
+
+\bibitem[Carboni and Vitale(1998)]{CarboniVitale1998}
+A.~Carboni and E.~M. Vitale.
+\newblock Regular and exact completions.
+\newblock \emph{Journal of Pure and Applied Algebra}, 125\penalty0
+  (1--3):\penalty0 79--116, 1998.
+\newblock \doi{10.1016/S0022-4049(96)00115-6}.
+
+\bibitem[Carboni et~al.(1988)Carboni, Freyd, and Scedrov]{CFS1988}
+A.~Carboni, P.~J. Freyd, and A.~Scedrov.
+\newblock A categorical approach to realizability and polymorphic types.
+\newblock In \emph{Mathematical Foundations of Programming Language Semantics},
+  volume 298 of \emph{Lecture Notes in Computer Science}, pages 23--42.
+  Springer, 1988.
+\newblock \doi{10.1007/3-540-19020-1_2}.
+
+\bibitem[Chhabra(2024)]{Chhabra2024}
+Rahul Chhabra.
+\newblock Modest sets are equivalent to {PER}s.
+\newblock arXiv:2411.08421; library
+  \url{https://github.com/rahulc29/realizability}, 2024.
+
+\bibitem[Cockett and Hofstra(2008)]{CockettHofstra2008}
+J.~R.~B. Cockett and P.~J.~W. Hofstra.
+\newblock Introduction to {T}uring categories.
+\newblock \emph{Annals of Pure and Applied Logic}, 156\penalty0
+  (2--3):\penalty0 183--209, 2008.
+\newblock \doi{10.1016/j.apal.2008.04.005}.
+
+\bibitem[Danvy and Nielsen(2001)]{DanvyNielsen2001}
+Olivier Danvy and Lasse~R. Nielsen.
+\newblock Defunctionalization at work.
+\newblock In \emph{Proceedings of the 3rd ACM SIGPLAN International Conference
+  on Principles and Practice of Declarative Programming (PPDP 2001)}, pages
+  162--174, 2001.
+\newblock \doi{10.1145/773184.773202}.
+
+\bibitem[Davies and Pfenning(2001)]{DaviesPfenning2001}
+Rowan Davies and Frank Pfenning.
+\newblock A modal analysis of staged computation.
+\newblock \emph{Journal of the ACM}, 48\penalty0 (3):\penalty0 555--604, 2001.
+\newblock \doi{10.1145/382780.382785}.
+
+\bibitem[Frey(2019)]{Frey2019}
+Jonas Frey.
+\newblock Characterizing partitioned assemblies and realizability toposes.
+\newblock \emph{Journal of Pure and Applied Algebra}, 223\penalty0
+  (5):\penalty0 2000--2014, 2019.
+\newblock \doi{10.1016/j.jpaa.2018.08.012}.
+
+\bibitem[Girard(1987)]{Girard1987}
+Jean-Yves Girard.
+\newblock Linear logic.
+\newblock \emph{Theoretical Computer Science}, 50\penalty0 (1):\penalty0
+  1--101, 1987.
+\newblock \doi{10.1016/0304-3975(87)90045-4}.
+
+\bibitem[Hayashi(1985)]{Hayashi1985}
+Susumu Hayashi.
+\newblock Adjunction of semifunctors: categorical structures in nonextensional
+  lambda calculus.
+\newblock \emph{Theoretical Computer Science}, 41:\penalty0 95--104, 1985.
+\newblock \doi{10.1016/0304-3975(85)90062-3}.
+
+\bibitem[Hofstra(2006)]{Hofstra2006}
+Pieter J.~W. Hofstra.
+\newblock All realizability is relative.
+\newblock \emph{Mathematical Proceedings of the Cambridge Philosophical
+  Society}, 141\penalty0 (2):\penalty0 239--264, 2006.
+\newblock \doi{10.1017/S0305004106009352}.
+
+\bibitem[Hyland(1982)]{Hyland1982}
+J.~M.~E. Hyland.
+\newblock The effective topos.
+\newblock In \emph{The L. E. J. Brouwer Centenary Symposium}, volume 110 of
+  \emph{Studies in Logic and the Foundations of Mathematics}, pages 165--216.
+  North-Holland, 1982.
+\newblock \doi{10.1016/S0049-237X(09)70129-6}.
+
+\bibitem[Hyland et~al.(1980)Hyland, Johnstone, and Pitts]{HJP1980}
+J.~M.~E. Hyland, P.~T. Johnstone, and A.~M. Pitts.
+\newblock Tripos theory.
+\newblock \emph{Mathematical Proceedings of the Cambridge Philosophical
+  Society}, 88\penalty0 (2):\penalty0 205--232, 1980.
+\newblock \doi{10.1017/S0305004100057534}.
+
+\bibitem[Hyland et~al.(1990)Hyland, Robinson, and Rosolini]{HRR1990}
+J.~M.~E. Hyland, E.~P. Robinson, and G.~Rosolini.
+\newblock The discrete objects in the effective topos.
+\newblock \emph{Proceedings of the London Mathematical Society}, s3-60\penalty0
+  (1):\penalty0 1--36, 1990.
+\newblock \doi{10.1112/plms/s3-60.1.1}.
+
+\bibitem[Jay(2019)]{Jay2019}
+Barry Jay.
+\newblock Intensional computation with higher-order functions.
+\newblock \emph{Theoretical Computer Science}, 768:\penalty0 76--90, 2019.
+\newblock \doi{10.1016/j.tcs.2019.02.016}.
+
+\bibitem[Jay(2021)]{Jay2021}
+Barry Jay.
+\newblock \emph{Reflective Programs in Tree Calculus}.
+\newblock 2021.
+\newblock Draft monograph with Coq proofs,
+  \url{https://github.com/barry-jay-personal/tree-calculus}.
+
+\bibitem[Jay(2024)]{JayBlog2024}
+Barry Jay.
+\newblock Calculus or calculi.
+\newblock Blog post,
+  \url{https://github.com/barry-jay-personal/blog/blob/main/2024-12-12-calculus-calculi.md},
+  December 2024.
+
+\bibitem[Jay(2025{\natexlab{a}})]{Jay2025}
+Barry Jay.
+\newblock Typed program analysis without encodings.
+\newblock In \emph{Proceedings of the 2025 ACM SIGPLAN International Workshop
+  on Partial Evaluation and Program Manipulation (PEPM 2025)}, pages 54--65,
+  2025{\natexlab{a}}.
+\newblock \doi{10.1145/3704253.3706138}.
+
+\bibitem[Jay(2025{\natexlab{b}})]{JayBlog2025}
+Barry Jay.
+\newblock Semantics.
+\newblock Blog post,
+  \url{https://github.com/barry-jay-personal/blog/blob/main/2025-01-02-semantics.md},
+  January 2025{\natexlab{b}}.
+
+\bibitem[Jay and Bader(2026)]{JayBader2026}
+Barry Jay and Johannes Bader.
+\newblock Simple types for polymorphic functions.
+\newblock arXiv:2604.12194, 2026.
+
+\bibitem[Jay and Given-Wilson(2011)]{JayGivenWilson2011}
+Barry Jay and Thomas Given-Wilson.
+\newblock A combinatory account of internal structure.
+\newblock \emph{The Journal of Symbolic Logic}, 76\penalty0 (3):\penalty0
+  807--826, 2011.
+\newblock \doi{10.2178/jsl/1309952521}.
+
+\bibitem[Jay and Vergara(2014)]{JayVergara2014}
+Barry Jay and Jose Vergara.
+\newblock Confusion in the church-turing thesis.
+\newblock arXiv:1410.7103, 2014.
+
+\bibitem[Jay and Vergara(2017)]{JayVergara2017}
+Barry Jay and Jose Vergara.
+\newblock Conflicting accounts of {$\lambda$}-definability.
+\newblock \emph{Journal of Logical and Algebraic Methods in Programming},
+  87:\penalty0 1--3, 2017.
+\newblock \doi{10.1016/j.jlamp.2016.11.001}.
+
+\bibitem[Johnstone and Robinson(1989)]{JohnstoneRobinson1989}
+P.~T. Johnstone and E.~P. Robinson.
+\newblock A note on inequivalence of realizability toposes.
+\newblock \emph{Mathematical Proceedings of the Cambridge Philosophical
+  Society}, 105\penalty0 (1):\penalty0 1--3, 1989.
+\newblock \doi{10.1017/S0305004100001304}.
+
+\bibitem[Kavvos(2017{\natexlab{a}})]{Kavvos2017}
+G.~A. Kavvos.
+\newblock On the semantics of intensionality.
+\newblock In \emph{Foundations of Software Science and Computation Structures
+  (FoSSaCS 2017)}, volume 10203 of \emph{Lecture Notes in Computer Science},
+  pages 550--566, 2017{\natexlab{a}}.
+\newblock \doi{10.1007/978-3-662-54458-7_32}.
+
+\bibitem[Kavvos(2017{\natexlab{b}})]{KavvosThesis}
+G.~A. Kavvos.
+\newblock \emph{On the Semantics of Intensionality and Intensional Recursion}.
+\newblock PhD thesis, University of Oxford, 2017{\natexlab{b}}.
+\newblock arXiv:1712.09302.
+
+\bibitem[Longley(2014)]{Longley2014}
+John Longley.
+\newblock Computability structures, simulations and realizability.
+\newblock \emph{Mathematical Structures in Computer Science}, 24\penalty0 (2),
+  2014.
+\newblock \doi{10.1017/S0960129513000182}.
+
+\bibitem[Longley and Normann(2015)]{LongleyNormann2015}
+John Longley and Dag Normann.
+\newblock \emph{Higher-Order Computability}.
+\newblock Theory and Applications of Computability. Springer, 2015.
+\newblock \doi{10.1007/978-3-662-47992-6}.
+
+\bibitem[Longley(1995)]{Longley1995}
+John~R. Longley.
+\newblock \emph{Realizability Toposes and Language Semantics}.
+\newblock PhD thesis, University of Edinburgh, 1995.
+\newblock Report ECS-LFCS-95-332.
+
+\bibitem[Martini(1992)]{Martini1992}
+Simone Martini.
+\newblock Categorical models for non-extensional {$\lambda$}-calculi and
+  combinatory logic.
+\newblock \emph{Mathematical Structures in Computer Science}, 2\penalty0
+  (3):\penalty0 327--357, 1992.
+\newblock \doi{10.1017/S096012950000150X}.
+
+\bibitem[Menni(2003)]{Menni2003}
+Mat{\'\i}as Menni.
+\newblock A characterization of the left exact categories whose exact
+  completions are toposes.
+\newblock \emph{Journal of Pure and Applied Algebra}, 177\penalty0
+  (3):\penalty0 287--301, 2003.
+\newblock \doi{10.1016/S0022-4049(02)00261-X}.
+
+\bibitem[Nakano(2000)]{Nakano2000}
+Hiroshi Nakano.
+\newblock A modality for recursion.
+\newblock In \emph{Proceedings of the 15th Annual IEEE Symposium on Logic in
+  Computer Science (LICS 2000)}, pages 255--266, 2000.
+\newblock \doi{10.1109/LICS.2000.855774}.
+
+\bibitem[Pitts(2002)]{Pitts2002}
+Andrew~M. Pitts.
+\newblock Tripos theory in retrospect.
+\newblock \emph{Mathematical Structures in Computer Science}, 12\penalty0
+  (3):\penalty0 265--279, 2002.
+\newblock \doi{10.1017/S096012950200364X}.
+
+\bibitem[Reynolds(1972)]{Reynolds1972}
+John~C. Reynolds.
+\newblock Definitional interpreters for higher-order programming languages.
+\newblock In \emph{Proceedings of the ACM Annual Conference}, volume~2, pages
+  717--740, 1972.
+\newblock \doi{10.1145/800194.805852}.
+\newblock Reprinted in Higher-Order and Symbolic Computation 11(4):363--397,
+  1998, doi:10.1023/A:1010027404223.
+
+\bibitem[Rice(1953)]{Rice1953}
+H.~G. Rice.
+\newblock Classes of recursively enumerable sets and their decision problems.
+\newblock \emph{Transactions of the American Mathematical Society}, 74\penalty0
+  (2):\penalty0 358--366, 1953.
+\newblock \doi{10.1090/S0002-9947-1953-0053041-6}.
+
+\bibitem[Robinson and Rosolini(1990)]{RobinsonRosolini1990}
+Edmund Robinson and Giuseppe Rosolini.
+\newblock Colimit completions and the effective topos.
+\newblock \emph{The Journal of Symbolic Logic}, 55\penalty0 (2):\penalty0
+  678--699, 1990.
+\newblock \doi{10.2307/2274658}.
+
+\bibitem[Rowe(2015)]{Rowe2015}
+Reuben N.~S. Rowe.
+\newblock Encoding the factorisation calculus.
+\newblock \emph{Electronic Proceedings in Theoretical Computer Science},
+  190:\penalty0 76--90, 2015.
+\newblock \doi{10.4204/EPTCS.190.6}.
+
+\bibitem[Takahashi(1995)]{Takahashi1995}
+Masako Takahashi.
+\newblock Parallel reductions in {$\lambda$}-calculus.
+\newblock \emph{Information and Computation}, 118\penalty0 (1):\penalty0
+  120--127, 1995.
+\newblock \doi{10.1006/inco.1995.1057}.
+
+\bibitem[Tian and Norrish(2025)]{TianNorrish2025}
+Chun Tian and Michael Norrish.
+\newblock Mechanising {B}{\"o}hm trees and {$\lambda\eta$}-completeness.
+\newblock In \emph{16th International Conference on Interactive Theorem Proving
+  (ITP 2025)}, volume 352 of \emph{LIPIcs}, pages 28:1--28:18, 2025.
+\newblock \doi{10.4230/LIPIcs.ITP.2025.28}.
+
+\bibitem[van Oosten(1999)]{vanOosten1999}
+Jaap van Oosten.
+\newblock A combinatory algebra for sequential functionals of finite type.
+\newblock In \emph{Models and Computability}, pages 389--406. Cambridge
+  University Press, 1999.
+\newblock \doi{10.1017/CBO9780511565670.019}.
+
+\bibitem[van Oosten(2008)]{vanOosten2008}
+Jaap van Oosten.
+\newblock \emph{Realizability: An Introduction to its Categorical Side}, volume
+  152 of \emph{Studies in Logic and the Foundations of Mathematics}.
+\newblock Elsevier, 2008.
+\newblock \doi{10.1016/S0049-237X(08)X8001-2}.
+
+\end{thebibliography}

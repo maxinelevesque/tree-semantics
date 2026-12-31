@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Tree calculus: a machine-checked semantics"
+abstract: >-
+  A Lean 4 development of the categorical semantics of tree calculus (models,
+  realizability, the effective topos), with results on evaluation, cost,
+  recursion and parallelism read back for the disp language, and a bridge to
+  Mathlib.
+authors:
+  - family-names: Levesque
+    given-names: Maxine
+    affiliation: Independent Researcher
+repository-code: "https://github.com/maxinelevesque/tree-semantics"
+license: Apache-2.0
+type: software
+keywords:
+  - tree calculus
+  - realizability
+  - effective topos
+  - Lean 4
+  - disp

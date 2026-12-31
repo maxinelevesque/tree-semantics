@@ -1,0 +1,36 @@
+\section{Parallelism is paid for in copies}\label{sec:parallel}
+
+\paragraph{Work, span and copies.}
+Give strict evaluation a cost with three parts (\lean{EvalP}): work counts every step; span counts the longest chain of steps that must run one after another, with the two premises $x\,z$ and $y\,z$ of the S rule running side by side; copies count the S steps. The premises of the triage-on-fork rule run in sequence, since the second applies the result of the first.
+
+\begin{theorem}\label{thm:worklecopies}
+Work is exactly the cost of strict evaluation and copies are exactly the S steps (\lean{EvalP.evalC}, \lean{EvalP.evalS}); all three are determined by the trees (\lean{EvalP.det}); span never exceeds work (\lean{EvalP.span_le_work}); and
+\[ \work \leq (\mathit{copies} + 1) \cdot \spn \qquad (\text{\lean{EvalP.work_le}}). \]
+With no copies, span equals work (\lean{EvalP.span_eq_work}).
+\end{theorem}
+
+The theorem is a property of the five rules. A tree applied to an argument can build a value (leaf, stem), discard the argument (K), copy it (S) or inspect it (triage); only S has two premises that do not depend on each other, and S is also the only rule that copies. So the parallelism an evaluation offers, $\work/\spn$, is bounded by one more than its copies. At the source, compilation by bracket abstraction keeps the span of a function body up to the static height of the body (\lean{Expr.lam_span}), so compilation does not serialize a program.
+
+\paragraph{Cost graphs and Brent's bound.}
+A series-parallel graph of unit steps (\lean{SP}) has a work, a span and a number of parallel forks; for any such graph $\work \leq (\forks + 1)\cdot \spn$ (\lean{SP.work_le_pars}). One round of a greedy scheduler with $p$ cores runs $\min(p, \mathit{ready})$ of the steps whose predecessors have all run (\lean{SP.round}, \lean{SP.work_round}); a round that runs every ready step shortens the critical path (\lean{SP.span_round_lt}).
+
+\begin{theorem}[\lean{SP.brent}, \lean{SP.span_le_greedy}, \lean{SP.work_le_greedy}]
+A greedy scheduler with $p+1$ cores finishes any graph in $\rounds$ rounds, where
+\[ \max\Bigl(\spn,\ \frac{\work}{p+1}\Bigr) \;\leq\; \rounds \;\leq\; \frac{\work}{p+1} + \spn. \]
+With one core it takes exactly the work (\lean{SP.greedy_one}).
+\end{theorem}
+
+The upper bound is Brent's \citep{Brent1974}, here for series-parallel graphs and greedy list scheduling \standard. The lower bounds hold for every schedule. A schedule is any sequence of rounds, each running at most $p$ steps whose predecessors have all run (\lean{SP.Exec}, \lean{SP.Sched}); a round shortens the critical path by at most one, so every schedule takes at least $\spn$ and at least $\work/p$ rounds (\lean{SP.Sched.lower}). Greedy scheduling is a schedule (\lean{SP.greedy_sched}), and it is never more than twice as long as any schedule (\lean{SP.greedy_two_competitive}).
+
+\paragraph{Scheduling a run of disp's evaluator.}
+A speculation certificate $c$ marks the S nodes, met with a given argument, at which a scheduler starts $y\,z$ together with $x\,z$ (\cref{sec:strictness}). The relation \lean{EvalG} evaluates as $\EvalD$ does and builds the run's cost graph in disp's units: an S step is one unit followed by its branches, in parallel where $c$ marks the node and in sequence where it does not, with a branch written as a constant function costing nothing.
+
+\begin{theorem}[\lean{disp_schedule}]
+For every run of disp's evaluator costing $n$ steps and every correct certificate, there is a cost graph whose work is exactly $n$ (\lean{evalG_of_evalDisp}, \lean{EvalG.evalDisp}) and on which a greedy scheduler with $p + 1$ cores satisfies
+\[ \max\Bigl(\spn,\ \frac{n}{p+1}\Bigr) \;\leq\; \rounds \;\leq\; \frac{n}{p+1} + \spn, \qquad n \leq (\forks+1)\cdot\spn. \]
+\end{theorem}
+
+Without a certificate a disp run is one chain: no forks, and span equals work (\lean{EvalG.never_sequential}). So every unit of parallelism available to a scheduler of disp's evaluator is opened by a certificate. \Cref{sec:strictness} says which certificates are correct and how to get one from types (\lean{typed_schedule}).
+
+\paragraph{The memo.}
+disp's evaluator can cache the results of applications and count only cache misses. A memoized run with a correct cache computes what disp computes, and some run without the cache gives the same result at a cost at least as large (\lean{EvalM.le_disp}); every run without the cache is a memoized run (\lean{EvalDisp.evalM}). So every bound of this paper stated in the count without the memo remains an upper bound with it.

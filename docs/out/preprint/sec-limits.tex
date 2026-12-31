@@ -1,0 +1,12 @@
+\section{Limitations and open problems}\label{sec:limits}
+
+\begin{enumerate}
+\item \emph{A Lambek-style theorem.} Convertibility is validity in all tree algebras and the term model is free (\cref{thm:termmodel}); it is open whether every tree theory arises from a tree-reflexive object once categories are taken up to a PER on morphisms, and whether a syntactic category of first-order programs is initial among distributive categories with partiality, iteration and a tree object. The function-level correspondence (\cref{thm:exact}) is proved; the version with equations between programs is not stated.
+\item \emph{The exact completion as a universal property.} \Cref{thm:presentation} is an equivalence with an explicit category. Mathlib has no exact-completion construction; stating and proving the lex-to-exact universal property would be a new development.
+\item \emph{From tripos to topos.} \Cref{thm:effective} identifies triposes. The construction of a topos from a tripos and the fact that equivalent triposes give equivalent toposes are used as \standard.
+\item \emph{A linear type system.} The resource theorems of \cref{thm:cost} are proved; no judgement certifies copy-freedom, and compiled closures always copy (\lean{Tree.Expr.lam_copies}), so a different notion of abstraction would be needed.
+\item \emph{One judgement.} Dependent types, $\Box$ and the L{\"o}b rule are each proved sound semantically; they are not folded into one inductive typing judgement.
+\item \emph{A second realizability world.} The lazy-tree model is a total combinatory algebra whose elements may be infinite; whether it is equivalent to van Oosten's algebra of sequential functionals \citep{vanOosten1999} is open.
+\item \emph{The family of arities.} \Cref{sec:arity} is unformalized.
+\item \emph{Review.} No specialist has read the definitions. The ones most exposed are those not tied to Mathlib (\cref{sec:formalization}).
+\end{enumerate}

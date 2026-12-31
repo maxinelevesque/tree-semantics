@@ -1,0 +1,121 @@
+\section{Reduction and the lazy-tree model}\label{sec:meaning}
+
+\begin{theorem}[Confluence]\label{thm:confluence}
+Parallel reduction has the diamond property (\lean{Tm.par_diamond}). Hence reduction is confluent (\lean{Tm.red_confluent}) and convertible terms have a common reduct (\lean{Tm.church_rosser}). The calculus is consistent: $\tri$ and $\tri\tri$ are not convertible (\lean{Tm.consistent}).
+\end{theorem}
+
+The proof is the Tait--Martin-L{\"o}f method in the form given by \citet{Takahashi1995}. It applies because the rules are left-linear and no two left-hand sides overlap.
+
+\begin{proposition}[Variables are generic]\label{prop:generic}
+Triage does not fire on a variable: a parallel reduct of $\tri(\tri w x) y\, v$, for a variable $v$, has the same shape with reduced components (\lean{Tm.par_triage_var}), and in the term model no variable is factorable (\lean{Tm.var_not_factorable}). Reduction commutes with substitution (\lean{Tm.Par.subst}), so if $t$ reduces to a tree $c$, then so does every substitution instance of $t$ (\lean{Tree.uniform}).
+\end{proposition}
+
+A free variable is the semantic content of a hypothesis $x : A$ during type checking. \Cref{prop:generic} says that open terms represent hypotheses faithfully: a variable is stuck under triage, and whatever a checker observes of an open term holds of each of its instances. \Cref{sec:sealing} returns to this with costs.
+
+\subsection{The lazy-tree model}\label{sec:lazy}
+
+A \emph{partial tree} (\lean{PT}) is a tree in which some subtrees are replaced by $\bot$. The $n$-th approximant $\mathrm{sem}_n\,t$ of a term runs $n$ units of fuel and reports $\bot$ where the fuel ran out (\lean{Tm.sem}); $d \sqsubseteq t$ says that reduction can expose the partial tree $d$ in $t$ (\lean{Tm.Approx}). Two terms are \emph{lazy-tree equal}, $\mathrm{BTeq}\,t\,s$, when they have the same approximants (\lean{Tm.BTeq}). A term has a \emph{head normal form} when it reduces to a leaf, a stem or a fork (\lean{Tm.HNF}).
+
+\begin{theorem}[Adequacy]\label{thm:adequacy}
+Every approximant of a term approximates it (\lean{Tm.sem_approx}), and every approximation is below some approximant (\lean{Tm.sem_complete}). A term has an approximant other than $\bot$ if and only if it has a head normal form (\lean{Tm.sem_ne_bot_iff}).
+\end{theorem}
+
+The model is the set $\mathrm{Lazy}$ of ideals of partial trees (\lean{Lazy}). It is a total tree algebra (an anonymous instance in the module \texttt{Meaning}) in which the structure map $c : \mathrm{Shape}\,\mathrm{Lazy} \to \mathrm{Lazy}$ is a bijection (\lean{Lazy.shape}, \lean{Lazy.c_injective}, \lean{Lazy.c_surjective}) and application is the recursion of \cref{def:treereflexive} (\lean{Lazy.treeReflexive}). The denotation $\mathrm{den}\,t$ interprets variables as $\bot$ (\lean{Tm.den}).
+
+\begin{theorem}\label{thm:den}
+$\mathrm{den}\,t = \mathrm{den}\,s$ if and only if $\mathrm{BTeq}\,t\,s$ (\lean{Tm.den_eq_iff}); $\mathrm{den}\,t = \bot$ if and only if $t$ has no head normal form (\lean{Tm.den_eq_bot_iff}); and $\mathrm{den}\,t = \mathrm{den}\,r$ for a tree $r$ if and only if $t$ reduces to $r$ (\lean{Tm.den_eq_tree_iff}).
+\end{theorem}
+
+\subsection{The theory of the model is forced}
+
+A \emph{theory} (\lean{Tm.Theory}) is a congruence on terms containing convertibility. It is \emph{sensible} if it identifies all terms without head normal form, and \emph{consistent} if it does not identify all terms.
+
+\begin{theorem}[Maximality]\label{thm:maximal}
+Lazy-tree equality is a theory (\lean{Tm.btTheory}); it is consistent (\lean{Tm.bt_consistent}) and sensible (\lean{Tm.bteq_of_not_hnf}), and strictly larger than convertibility, since a variable and a divergent closed term are lazy-tree equal but not convertible (\lean{Tm.conv_ne_bteq}). It is maximal: a theory containing $\mathrm{BTeq}$ that relates two terms that are not lazy-tree equal relates all terms (\lean{Tm.bt_maximal}). And it is the largest sensible consistent theory: every sensible theory that leaves two terms unrelated is contained in $\mathrm{BTeq}$ (\lean{Tm.sensible_le_bt}).
+\end{theorem}
+\begin{proof}[Sketch]
+Two terms with different lazy trees differ at some finite position, and a program built from triage can walk to that position. What it finds there is either two distinct shapes identified, which collapses the theory by rigidity, or a divergent term identified with a shape, which collapses it by forced partiality (\cref{thm:rigid}).
+\end{proof}
+
+In the lambda calculus the sensible theories form an interval, and B{\"o}hm-tree equality lies strictly below the maximal sensible theory $\mathcal{H}^*$ \standard. In tree calculus the separating work done there by B{\"o}hm-out is done by triage, and lazy-tree equality is already the top. Consequently an equation between untyped programs that holds in some sensible consistent theory holds for lazy-tree equality.
+
+\subsection{Theories and their models}\label{sec:theories}
+
+\Cref{thm:termmodel} says that convertibility is the theory of all tree algebras. The correspondence extends to every theory closed under substitution, the \emph{invariant} theories. On closed terms every theory is invariant; lazy-tree equality on open terms, which reads variables as $\bot$, is not (\lean{Tm.bt_not_invariant}). Write $\mathrm{Th}(A)$ for the equations valid in a tree algebra $A$ under every assignment.
+
+\begin{theorem}\label{thm:theories}
+For an invariant theory $T$, terms modulo $T$ form a tree algebra that satisfies $T$ and is free among the tree algebras satisfying $T$. A theory is the theory of its own term model if and only if it is invariant. Given a countable supply of variables, a class of tree algebras closed under homomorphic images, subalgebras and products is the class of models of its equations, and invariant theories and such classes correspond by mutually inverse order-reversing maps (\lean{Tm.Theory.free}, \lean{Tm.Theory.thy_model_iff}, \lean{Tm.birkhoff}, \lean{Tm.theories_varieties}).
+\end{theorem}
+
+The third statement is Birkhoff's theorem \citep{Birkhoff1935} for tree algebras. Tree-reflexive objects, by contrast, do not give a complete semantics.
+
+\begin{theorem}[\lean{TreeReflexive.d_fix_swap}, \lean{Tm.tr_incomplete}, \lean{Tm.termModel_not_tr}]\label{thm:trincomplete}
+Let $\Omega$ be the closed term, built from K and S, that denotes the fixed point of the shape-swapping map of \cref{thm:rigid}. In every tree-reflexive object $\Omega$ has shape $\bot$, so $\Omega\,a = \Omega\,b$ holds in every tree-reflexive object for all terms $a$ and $b$. There are closed terms that are not convertible and are equal in every tree-reflexive object; in particular convertibility is not the theory of any tree-reflexive object, and the free tree algebra carries no tree-reflexive structure.
+\end{theorem}
+
+Call a tree-reflexive object \emph{honest} when every element whose shape is not $\bot$ is the structure map applied to its shape. Honest tree-reflexive objects are the tree algebras with a \emph{bottom}: a non-factorable element onto which every non-factorable element collapses in function position, in the position of a fork, and as the argument of a triage (\lean{TreeReflexive.isBottom}, \lean{TreeReflexive.ofBottom}). A theory of closed terms is the theory of an honest tree-reflexive object exactly when its term model has a bottom, and the theory of one with bijective structure map exactly when that bottom is its only non-factorable element (\lean{Tm.closed_honest_iff}, \lean{Tm.closed_bijective_iff}). Lazy-tree equality is of the second kind (\lean{Tm.bt_closed_lazy}).
+
+It is not the only one, and such a theory need not be sensible. A tree-reflexive object requires a fixed point of the evaluator, not the least one. On the lazy trees, with the same structure maps, take the least fixed point of the evaluator extended by one clause, that $S\,I\,I$ applied to itself is a leaf; the clause is consistent with the evaluator, which sends $S\,I\,I\,(S\,I\,I)$ to itself, and the approximants remain monotone (\lean{PT.pappE_mono}). The result is a tree-reflexive object with bijective structure map, \lean{Lazy.easyReflexive}, whose application differs from that of \lean{Lazy.treeReflexive} (\lean{Lazy.appE_ne_app}). In it $S\,I\,I\,(S\,I\,I)$, which has no head normal form, is a leaf, while $\Omega$ is $\bot$ (\lean{Tm.easy_not_sensible}); so the equation $S\,I\,I\,(S\,I\,I) = \tri$ lies in a consistent theory whose term model has a bottom (\lean{Tm.sii_consistent}). By \cref{thm:maximal} that theory is not sensible. \Cref{sec:trtheories} examines these phenomena further.
+
+\subsection{Strictness, least models and easy terms}\label{sec:trtheories}
+
+The incompleteness of \cref{thm:trincomplete} comes from one feature of the definition. Call an object \emph{lax tree-reflexive} when it has the structure maps $c$ and $d$ of a tree-reflexive object and its application satisfies the evaluator's equation only where every shape the evaluator inspects is a leaf, a stem or a fork, so that the three clauses returning $c\,\bot$ are dropped (\lean{LaxTreeReflexive}). The strict objects are exactly the lax objects satisfying those clauses (\lean{LaxTreeReflexive.strict_iff}), and the proof that a tree-reflexive object is a tree algebra never uses them (\lean{LaxTreeReflexive.toTreeAlgebra}).
+
+\begin{theorem}\label{thm:lax}
+The theories of lax tree-reflexive objects are exactly the consistent invariant theories, on any type of variables; in particular, two terms are convertible if and only if they are equal in every lax tree-reflexive object. On a tree algebra $A$, the lax structure that reads each element's shape and sends $\bot$ to a non-factorable element $b$ is strict if and only if $b$ is a bottom of $A$ (\lean{Tm.lax_theory_iff}, \lean{Tm.conv_iff_lax}, \lean{LaxTreeReflexive.ofNontrivial_strict_iff}).
+\end{theorem}
+
+Strictness is therefore the only obstruction to completeness: convertibility is the theory of a lax object and of no strict one (\lean{Tm.conv_sharp}), and the invariance hypothesis cannot be dropped (\lean{Tm.bt_open_not_lax}).
+
+\paragraph{Least objects.}
+The non-sensible theory of \lean{Lazy.easyReflexive} comes from its application not being the least fixed point of the evaluator. Call a tree-reflexive object on an $\omega$-complete partial order \emph{least} when $c\,\bot$ is the least element, $c$ and $d$ are monotone and preserve least upper bounds of increasing sequences, and the application is the supremum of the Kleene approximants of the evaluator (\lean{TreeReflexive.IsLeast}); for objects whose structure maps are continuous, this is the same as having the least application among all tree-reflexive structures with the same $c$ and $d$ (\lean{TreeReflexive.Cont.isLeast_iff}).
+
+\begin{theorem}\label{thm:least}
+In every least tree-reflexive object a closed term without head normal form denotes $c\,\bot$, and the closed theory is lazy-tree equality. The lazy trees are the final coalgebra of $\mathrm{Shape}$; in a least object the unfolding into them preserves application, and the lazy trees are final among least objects for all morphisms and initial among them for morphisms preserving suprema (\lean{Tm.least_not_hnf}, \lean{Tm.least_closed_iff}, \lean{Coalg.unfold_unique}, \lean{TreeReflexive.IsLeast.unfold_app}, \lean{TreeReflexive.IsLeast.final}, \lean{TreeReflexive.IsLeast.initial}).
+\end{theorem}
+
+The lazy trees are least (\lean{Lazy.treeReflexive_isLeast}), and \lean{Lazy.easyReflexive}, whose structure maps are continuous, is least for no order (\lean{Lazy.easyReflexive_not_least}). Among all tree-reflexive objects there is no weakly final one, since none receives homomorphisms both from the lazy trees and from \lean{Lazy.easyReflexive} (\lean{Tm.no_weakly_final}). Not every least object is isomorphic to the lazy trees. The labelled lazy trees of the dishonest object below, ordered by inclusion of trees and pointwise on labels, carry a least object (\lean{Lazy.junkReflexive_isLeast}) with elements of shape $\bot$ other than $c\,\bot$; its unfolding is not injective and it is isomorphic to the lazy trees in neither direction, not even as a tree algebra, although its closed theory is lazy-tree equality (\lean{Lazy.exists_least_not_iso}, \lean{Lazy.junk_no_injective_treeHom}). A least object is isomorphic to the lazy trees exactly when every element is the supremum of its finite truncations, a condition on the structure maps and the order alone (\lean{TreeReflexive.IsLeast.iso_iff}, \lean{TreeReflexive.IsLeast.unfold_injective_iff}); then $c$ is a bijection (\lean{TreeReflexive.IsLeast.c_surjective_of_truncSup}). Whether a bijective $c$ suffices I do not know.
+
+\paragraph{Easy terms.}
+In the $\lambda$-calculus the self-application $\Omega$ can consistently be equated with any closed term \standard. In tree calculus the answer depends on the term. Write $\mathrm{Cons}(t = s)$ when the least theory containing $t = s$ is consistent (\lean{Tm.Cons}). If a closed $f$ sends every element of shape $\sigma$ to an element of another shape, in every tree algebra, then a fixed point of $f$ has shape $\sigma$ in no nontrivial algebra (\lean{TreeAlgebra.not_hasShape_of_moves}).
+
+\begin{theorem}\label{thm:easy}
+If $f$ moves every shape and $x$ is convertible to $f\,x$, then $\mathrm{Cons}(x = v)$ holds exactly when $v$ has no head normal form; in particular $\Omega = v$ is consistent exactly for such $v$. On the other hand $\mathrm{Cons}(S\,I\,I\,(S\,I\,I) = v)$ holds for every closed term $v$, witnessed by a tree-reflexive object with bijective structure map in which the equation holds (\lean{Tm.cons_fixed_iff}, \lean{Tm.cons_omega_iff}, \lean{Tm.sii_easy_model}, \lean{Tm.sii_easy}).
+\end{theorem}
+
+The witnesses generalize \lean{Lazy.easyReflexive}: application on the lazy trees is the least fixed point of the evaluator with one extra clause $Z\,Z \mapsto V$ for a total finite closure $Z$ and a suitable ideal $V$ (\lean{Lazy.clauseReflexive}). The set of shapes a closed term can consistently have separates the cases: it is empty for $\Omega$, contains all three for $S\,I\,I\,(S\,I\,I)$, and is $\{\mathrm{stem}\}$ for the fixed point of $\mathsf{triage}\,(\tri\tri)\,\tri\,(K\,(K\,(\tri\tri)))$, which has no head normal form (\lean{Tm.shapeCons_omega}, \lean{Tm.shapeCons_sii}, \lean{Tm.shapeCons_fixTm_fT}). Every set of shapes occurs: the fixed point of the triage $\mathit{keep}_S$, which returns its argument when its shape is in $S$ and moves it otherwise, has no head normal form and can consistently have exactly the shapes in $S$ (\lean{Tm.shapeCons_keepFix}, \lean{Tm.every_shape_set}). Self-applications whose clause conditions hold for every value are easy, which covers the fixed points of $I$ and of $\mathsf{triage}\,\tri\,\tri\,\tri$ (\lean{Tm.easy_of_loop}, \lean{Tm.easy_fixTm_I}, \lean{Tm.easy_keepFix_all}). Easiness is invariant under convertibility and preserved by application on the right, not on the left, and it is not a property of lazy trees: $\Omega$ and $S\,I\,I\,(S\,I\,I)$ have the same lazy tree and only the second is easy (\lean{Tm.Easy.app}, \lean{Tm.easy_not_left_closed}, \lean{Tm.easy_not_bt_invariant}). The converse of the moves criterion holds for terms with a head normal form and for the fixed points of $\mathit{keep}_S$ (\lean{Tm.shapeCons_iff_of_hnf}, \lean{Tm.shapeCons_iff_keepFix}); whether it holds in general, and whether consistent shape sets are decidable, I do not know.
+
+\paragraph{The theory of all tree-reflexive objects.}
+A fixed point of a map that moves a shape in every tree algebra does not have that shape in any tree-reflexive object, honest or not (\lean{Tm.kind_ne_of_moves}); so fixed points of maps that move every shape have shape $\bot$, and absorb application, in every one (\lean{Tm.forcedBot_of_moves}). Strictness forces more: the fixed point of $\mathsf{triage}\,(\Omega\,\tri)\,(K\,\tri)\,(K\,(K\,\tri))$ has shape $\bot$ everywhere although its map sends a leaf to a term without shape (\lean{Tm.forcedBot_fixTm_fzT}). On least objects, shape $\bot$ is exactly the absence of a head normal form (\lean{Tm.least_dC_bot_iff}).
+
+\begin{theorem}\label{thm:trtheory}
+A closed theory is the theory of a tree-reflexive object if and only if its term model carries a tree-reflexive structure with its own leaf and application. Some tree-reflexive object has a closed theory that is the theory of no honest one, and whose term model has no bottom. The theory common to all tree-reflexive objects contains convertibility and the absorption equations for terms of forced shape $\bot$, is contained in lazy-tree equality, and contains the non-convertible equation $\mathsf{triage}\,\tri\,\tri\,\tri\,x_0 = \mathsf{triage}\,\tri\,\tri\,(\tri\tri)\,x_0$ for the fixed point $x_0$ above. On open terms every tree-reflexive object validates the law $\mathsf{triage}\,\tri\,\tri\,\tri\,z\,a = z\,a$, which is not convertible (\lean{Tm.closed_tr_iff}, \lean{Tm.exists_tr_not_honest}, \lean{Tm.exists_tr_theory_no_bottom}, \lean{Tm.Str.sound}, \lean{Tm.trTheory_le_bt}, \lean{Tm.caseT_valid}, \lean{Tm.caseT_not_conv}, \lean{Tm.holds_shape_eta}, \lean{Tm.shape_eta_not_conv}).
+\end{theorem}
+
+The dishonest object is built from any tree-reflexive object by attaching Boolean labels to paths, which shapes forget and which application traces through the evaluator (\lean{TreeReflexive.labelled}). Three questions remain: whether the moves criterion is necessary for forced shape $\bot$, whether the equation above lies outside the theory generated by the absorption equations \argued, and a syntactic axiomatization of the common theory.
+
+\subsection{A partial version}\label{sec:turing}
+
+In partial-map semantics strictness is automatic, since an undefined argument makes an application undefined, and the natural equality is Kleene equality. Restriction categories axiomatize categories of partial maps, and Turing categories are the categorical setting of partial combinatory algebras \citep{CockettHofstra2008}. I state the definitions in the forms I recall and have not checked them against the sources \standard. A \emph{tree object} in a cartesian restriction category is an object $D$ with total maps $\mathsf{lf}$, $\mathsf{st}$ and $\mathsf{fk}$ through which $D \times X$ is a coproduct $X + D \times X + D \times (D \times X)$ for every $X$ (\lean{Restriction.TreeCat}).
+
+\begin{theorem}\label{thm:turing}
+The partial maps on trees computed by trees under $\Eval$ form a cartesian restriction category with a tree object, in which two trees give the same map exactly when they are Kleene equal, and in which the trees are a Turing object. First-order programs are interpreted in every cartesian restriction category with a tree object, soundly for their evaluation, and least solutions of their recursion equations are unique. In the tree model least solutions exist, the interpretation of a well-formed program is exactly its evaluation relation, and every map $D \rightharpoonup D$ is the interpretation of a program (\lean{Restriction.Par.ofTree_eq_iff}, \lean{Restriction.Par.tree_isTuringObject}, \lean{Restriction.TreeCat.interp_sound}, \lean{Restriction.TreeCat.IsLeastSol.unique}, \lean{Restriction.Par.tree_interp_iff}, \lean{Restriction.Par.tree_full}).
+\end{theorem}
+
+The tree model is not initial among such categories with least solutions. In the category of partial maps on finite trees extended by a symbol $\omega = \mathsf{st}\,\omega$ (so that its carrier also contains trees with $\omega$ beneath forks), which also has least solutions, the identity and the program that copies a tree by structural recursion have different least solutions, while in the tree model they coincide (\lean{Restriction.Par.tree_not_initial}). The missing ingredient is an induction principle for $D$. I give it in two forms: every restriction idempotent on $D$ whose domain contains $\mathsf{lf}$ and is closed under $\mathsf{st}$ and $\mathsf{fk}$ is the identity; and two maps out of $D$ that are homomorphisms to the same algebra are equal (\lean{Restriction.TreeCat.Induction}, \lean{Restriction.TreeCat.AlgUnique}). In every model a family solves the equations of the copying program exactly when its function is an algebra endomorphism of $D$ (\lean{Restriction.TreeCat.copy_isSol_iff}); under either axiom its least solution is the identity, so copying and the identity agree in every model (\lean{Restriction.TreeCat.copy_eq_id}). Both axioms hold in the tree model and fail in the model with $\omega$, where uniqueness fails already for total homomorphisms (\lean{Restriction.Par.tree_induction}, \lean{Restriction.Par.tree_algUnique}, \lean{Restriction.Par.nt_not_induction}, \lean{Restriction.Par.nt_not_algUniqueTotal}).
+
+\begin{theorem}\label{thm:initial}
+A map out of the tree model that sends least solutions of well-formed programs to least solutions is unique if it exists, and it exists exactly when the target satisfies every equation between programs that holds in the tree model. For a category of partial maps on a tree-shaped carrier that admits the run graphs of programs, each of the two induction axioms, the tree model's equations, and initiality are equivalent to the carrier having no junk, that is, to every element of $D$ being a finite tree (\lean{Restriction.Par.leastSolMap_unique}, \lean{Restriction.Par.leastSolMap_iff}, \lean{Restriction.Par.concrete_initial_iff}).
+\end{theorem}
+
+For abstract models no recursively enumerable set of first-order axioms true in the tree model suffices \argued: with the category axioms and the existence of least solutions they form a recursively enumerable theory of which the tree model is a model, and if every model satisfied the tree model's equations these would be provable, hence recursively enumerable, whereas Kleene equality of programs is $\Pi^0_2$-complete. I have not constructed such a model.
+
+Disp's evaluator gives the same category. The compiler of first-order programs into trees is exact under $\EvalD$ as well, with the same compiled trees: in compiled code every S node either has a function part whose value is never a constant function, or an argument that is evaluated anyway (\lean{Tree.fo_exactD}). So every tree $t$ has a tree computing, under $\EvalD$ and under $\Eval$ alike, exactly the graph of $t$ under $\Eval$ (\lean{Tree.eval_interpreterD}); a relation is tracked under $\EvalD$ exactly when it is tracked under $\Eval$ (\lean{Restriction.Par.trackedBy_evalD_iff}); and the construction applied to $\EvalD$ yields literally the same tracking structure, hence the same cartesian restriction category, Turing object, least solutions and fullness (\lean{Restriction.Par.treeTD_eq}, \lean{Restriction.Par.treeD_isTuringObject}, \lean{Restriction.Par.treeD_full}). What differs is which trees compute the operations: the composition tree discards a divergent first factor under $\EvalD$ and the restriction tree becomes the identity (\lean{Restriction.Par.compT_evalD_not_strict}, \lean{Tree.rstT_evalD}); replacements exact under $\EvalD$ exist (\lean{Tree.compTD_iff}, \lean{Tree.rstTD_iff}). Nothing is proved about the cost of passing from $t$ to its $\EvalD$ counterpart.
+
+\subsection{Eager evaluation and lazy meaning}\label{sec:eagerlazy}
+
+\begin{theorem}\label{thm:eagerlazy}
+If $\Eval\,a\,b\,r$ then $\mathrm{den}\,(a\,b) = \mathrm{den}\,r$ (\lean{Tree.Eval.den}), and two expressions with the same lazy meaning that both have eager values have the same value (\lean{Tree.same_meaning_same_value}). The converse fails: some application has the lazy meaning of a tree and no eager value (\lean{Tree.lazy_value_no_eager_value}, \lean{Tree.eager_incomplete}). In the typed calculus of \cref{sec:typedcalc} every closed program has an eager value, and that value is its meaning (\lean{Tree.typed_den}, \lean{Tree.typed_same_meaning}).
+\end{theorem}
+
+The witness to incompleteness is an S step whose first branch returns a constant function and whose second branch diverges. The K-discard of \cref{thm:evald} removes this witness, and item (4) of that theorem exhibits a gap of the same kind that remains: a constant function that is not syntactically a K-closure.

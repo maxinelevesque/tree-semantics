@@ -1,0 +1,38 @@
+\section{Checking by running on a placeholder}\label{sec:sealing}
+
+\subsection{Two ways to represent a hypothesis}
+
+There are two ways to run a function on an unknown argument. The first evaluates an open term. A variable is generic for reduction: a parallel reduct of a triage applied to a variable has the same shape with reduced components (\lean{Tm.par_triage_var}), so no rule fires on the variable, and if an open term reduces to a tree, so does each of its substitution instances (\lean{Tree.uniform}). The soundness of checking by running is then substitutivity.
+
+The second, which disp uses, applies the function, a closed tree, to a \emph{sealed} value and evaluates on trees, with the evaluator modified so that it does not inspect the sealed value. In a logic, a derivation from a fresh eigenvariable $h : A$ of $f\,h : B$ gives $f : A \to B$ because the derivation can be instantiated at every member of $A$. The sealed run should play the role of that derivation, and its soundness statement should be the corresponding instantiation lemma \argued. This section proves it for disp's evaluator, with the count.
+
+\subsection{Evaluation on trees with holes}
+
+Trees with holes (\lean{HTree}) have a fourth constructor, a hole $\langle v\rangle$ for a sealed hypothesis named $v$. Filling the holes by a map $\sigma$ from names to trees gives a tree $t\sigma$ (\lean{HTree.fill}). The relation $\EvalH(a, b, r, n)$ (\lean{EvalH}) has the rules of \cref{def:evaldisp}, read on trees with holes, with three differences that are all omissions: no rule has a hole as the function, no triage rule has a hole as its argument, and the S rule that continues past the K-discard requires the first branch's value to be \emph{certainly not a constant function}, whatever fills its holes. A value is certainly not a constant function when it is a leaf, a stem, or a fork whose head is neither a leaf nor a hole (\lean{HTree.NotK}); a hole, and a fork with a hole at its head, are excluded. A hole may still be copied by S, discarded by K, passed to a function and built into the result.
+
+\begin{theorem}[\lean{EvalH.fill}]\label{thm:fill}
+If $\EvalH(a, b, r, n)$, then for every filling $\sigma$ of the holes by trees, $\EvalDisp(a\sigma, b\sigma, r\sigma, n)$.
+\end{theorem}
+\begin{proof}[Sketch]
+Induction on the run. Tree terms have no binders, so filling commutes with every rule that $\EvalH$ contains. The two places where disp's count depends on the shape of a tree, $\kc$ and the K-discard, are evaluated only on values that are not holes and whose head is not a hole, so their outcome is the same before and after filling (\lean{EvalH.kc_fill}, \lean{HTree.NotK.fill}).
+\end{proof}
+
+The count is part of the conclusion: a function whose sealed run succeeds takes the same number of steps on every argument. The function \lean{runH} evaluates on trees with holes with a fuel bound and returns nothing where $\EvalH$ has no rule. It is sound (\lean{runH_sound}), so a sealed run it finds stands for every run (\lean{runH_fill}), and a checker can find such runs by evaluation. For example, the identity $\tri\,(\tri\,(\tri\,\tri))\,\tri$ applied to a hole answers the hole after one step, its first branch $\tri\,\tri$ returning the constant function $\tri\,\tri\,\langle\ast\rangle$ that the K-discard reads off (\lean{idS_sealed}).
+
+\subsection{Parametricity}
+
+For a relation $R$ on trees, two trees are related by the \emph{skeleton relation} of $R$ when they are the fillings of one tree with holes by two fillings related pointwise by $R$ (\lean{Skel}).
+
+\begin{theorem}[\lean{sealed_free_theorem}]\label{thm:sealed}
+Let $f$ be a closed tree and suppose $\EvalH(f, \langle\ast\rangle, t, n)$. For every relation $R$ on trees and all $a, a'$ with $R\,a\,a'$, disp's evaluator answers $f\,a$ with $t[a]$ and $f\,a'$ with $t[a']$, both at count $n$, where $t[a]$ is $t$ with every hole filled by $a$, and $t[a]$ and $t[a']$ are related by the skeleton relation of $R$.
+\end{theorem}
+
+This is analogous to a free theorem \citep{Wadler1989}, with the step count included; where Wadler derives a relation from a polymorphic type, here it is derived from a successful sealed run, and the skeleton relation plays the part of the type. It is proved without a logical relation: tree terms have no binders, so the sealed hypothesis is an atom and a simulation of the evaluator on trees with holes suffices. The same run makes $f$ related to itself, at every step index, by the approximation relation of relational Löb induction, from $R$ to the skeleton relation of $R$ (\lean{sealed_related}); the companion paper uses this to compute, by one sealed run, the exact cost of unfolding a fixed point \citep{LevesqueSynthesis}.
+
+\subsection{The K-discard inspects its argument}\label{sec:kdiscard}
+
+The refusal of the K-discard test on a value with a hole at its head is not a convenience. The test asks whether $x\,z$ is of the form $\tri\,\tri\,w$, which reads the head of $x\,z$. With $x = \lambda z.\,\tri\,z\,\tri$, compiled by bracket abstraction, the S step $\tri\,(\tri\,x)\,\tri$ answers $\tri$ at once on the argument $\tri$, because $x\,\tri = \tri\,\tri\,\tri$ is a constant function; on the argument $\tri\,\tri$ it goes on to apply $x\,(\tri\,\tri)$, and the bounded evaluator does not answer $\tri$ (\lean{kdiscard_inspects}); by evaluation it answers a different tree \observed. The same theorem records that $\tri\,\langle\ast\rangle\,\tri$ is not certainly a non-constant function. A sealed evaluator that keeps disp's K-discard must therefore refuse at this test, or branch on its outcome as \cref{sec:kbranch} does. An evaluator that drops the K-discard and evaluates both branches of every S step avoids the test, at the price of not finishing where disp's evaluator finishes, and of counts that are not disp's \argued.
+
+\subsection{What a sealed run refuses}
+
+To summarize, a sealed run refuses at four places: a hole applied as a function, a hole as the argument of a triage, a hole at the head of a fork that is applied, and the K-discard test on a hole or on a fork with a hole at its head. The first is lifted in \cref{sec:calls}, which records calls instead, and the last in \cref{sec:kbranch}, which branches. The second and third read the shape of the hypothesis, and \cref{sec:encodings} shows that no choice of tree for the hypothesis makes reading its shape at those positions safe in every context. \Cref{sec:split} replaces those refusals, for hypotheses of a data type, by a case analysis.

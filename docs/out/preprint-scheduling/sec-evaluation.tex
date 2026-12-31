@@ -1,0 +1,33 @@
+\section{Evaluation and its cost}\label{sec:evaluation}
+
+\paragraph{Trees and the five rules.}
+Trees are $\tri$ (a leaf), $\tri\,u$ (a stem) and $\tri\,u\,v$ (a fork). Application is determined by the shape of the function: a leaf builds a stem, $\tri\,z = \tri z$; a stem builds a fork, $(\tri u)\,z = \tri\,u\,z$; and on a fork $\tri\,w\,y$ the shape of $w$ selects one of three rules,
+\[
+  \tri\,\tri\,y\,z = y \;(\mathrm{K}), \qquad
+  \tri\,(\tri x)\,y\,z = x\,z\,(y\,z) \;(\mathrm{S}), \qquad
+  \tri\,(\tri\,w\,x)\,y\,z = \begin{cases} w & z = \tri \\ x\,u & z = \tri u \\ y\,u\,v & z = \tri\,u\,v\end{cases} \;(\text{triage}).
+\]
+These are the rules of the companion paper \citep{Levesque2026}, which also gives the original three-rule form; I use the five-rule form throughout, as disp does.
+
+\paragraph{The K-discard.}
+disp's eager evaluators do not evaluate both premises of the S rule. In $\tri\,(\tri x)\,y\,z$ they evaluate $x\,z$ first; if the result is a constant function $\tri\,\tri\,w$, they answer $w$ and never evaluate $y\,z$. The companion paper formalizes this evaluation as $\EvalD$ and proves it deterministic, correct for the lazy meaning of trees, and strictly more defined than strict evaluation \citep[\S on eager evaluation]{Levesque2026}. Everything in this paper that concerns disp is stated over $\EvalD$.
+
+\paragraph{disp's step count.}
+disp's evaluator counts one step for each K, S or triage dispatch on a fork head; leaf and stem heads only build and are free. Reading its S rule (in \texttt{src/core/tree.ts} at the commit I read) shows two further shortcuts: when the first branch $x$ is written as a constant function $\tri\,\tri\,v$, its value $v$ is read off without an application, and when the second branch $y$ is written as $\tri\,\tri\,u$, its value $u$ is used without an application. Let $\kc(x, n)$ be $0$ if $x$ has the form $\tri\,\tri\,v$ and $n$ otherwise.
+
+\begin{definition}[\lean{EvalDisp}]
+$\EvalDisp(a, b, r, n)$ holds when $\EvalD(a,b,r)$ and $n$ is disp's count, defined by: leaf and stem cost $0$; K costs $1$; an S step whose first branch returns a constant function costs $\kc(x, n_1) + 1$; any other S step costs $\kc(x, n_1) + \kc(y, n_2) + n_3 + 1$, where $n_1, n_2, n_3$ are the costs of $x\,z$, $y\,z$ and the final application; triage costs one more than its premises.
+\end{definition}
+
+\begin{theorem}
+The count is determined (\lean{EvalDisp.det}); every $\EvalD$ run has one (\lean{EvalD.disp}); and it never exceeds the count in which every rule costs one (\lean{EvalDisp.le_evalDC}).
+\end{theorem}
+
+\paragraph{A verified evaluator, and the test against disp.}
+The function \lean{runDisp} evaluates with a fuel bound and returns a result and a count. It is sound and, with enough fuel, complete: $\EvalDisp(a,b,r,n)$ holds exactly when $\mathsf{runDisp}\;k\;a\;b = (r, n)$ for some fuel $k$ (\lean{evalDisp_iff_run}). Ten conformance vectors (\lean{vectors}) exercise the K rule, the S rule with and without the K-discard, triage, both shortcuts, a divergent branch that the K-discard must never run, and a recursive count-down through the fixed point of \cref{sec:total}. Lean's kernel has checked each vector's result and count (\lean{vectors_ok}), so each is a theorem about $\EvalDisp$ (\lean{vectors_sound}).
+
+\begin{observation}\observed
+On 10 October 2026 a harness in the repository loaded disp's \texttt{src/core/tree.ts} at commit \texttt{d57cfcf}, turned its memo off, and ran each vector. All ten vectors agree in result and step count, and so do 6{,}132 pseudo-random pairs of trees evaluated by \lean{runDisp}, 132 of them runs of 20 to 62 steps. Fed two deliberately wrong vectors, the harness reports exactly those two.
+\end{observation}
+
+The observation is evidence that $\EvalDisp$ is disp's count; it is not a proof, and it does not cover the memo, disp's native fast path for tree equality, or its Rust evaluators. Every cost bound below that is stated in disp's units is stated for $\EvalDisp$.

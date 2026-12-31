@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------------------
+% Lean names. \lean{Gat.gpwLob} typesets the name and, when leanindex.tex knows
+% it, links to the source line at a fixed commit of the repository.
+\newcommand{\leancommit}{research-preview}
+\newcommand{\leanbase}{https://github.com/maxinelevesque/tree-semantics/blob/\leancommit}
+\IfFileExists{leanindex.tex}{\input{leanindex.tex}}{\newcommand{\leanindextable}{(Run \texttt{make} to generate the index.)}}
+\makeatletter
+% Long names may break after a dot or an underscore.
+\g@addto@macro\UrlBreaks{\do\_}
+\newcommand{\leanname}[1]{{\urlstyle{tt}\nolinkurl{#1}}}
+\newcommand{\lean}[1]{%
+  \ifcsname leanfile@#1\endcsname
+    \href{\leanbase/\csname leanfile@#1\endcsname\#L\csname leanline@#1\endcsname}{\leanname{#1}}%
+  \else\leanname{#1}\fi}
+\makeatother
+\newcommand{\standard}{\textsc{[standard]}}
+\newcommand{\argued}{\textsc{[argued]}}
+\newcommand{\observed}{\textsc{[observed]}}
+
+% Results still being proved. Each renders as a coloured box, so that a reader
+% of the draft sees at once what is not yet a theorem of the development.
+\definecolor{pendingframe}{rgb}{0.80,0.33,0.00}
+\newcommand{\pending}[1]{\par\smallskip\noindent\fcolorbox{pendingframe}{pendingframe!7}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textcolor{pendingframe}{\textbf{Pending.}} #1}}\par\smallskip}
+% Historical scope of the observations.
+\newcommand{\dispnote}{\par\smallskip\noindent\textbf{Historical scope.} These lens definitions come from disp at fe53c8a (2 November 2026). These observations apply to those revisions only.\par\smallskip}
+
+\newcommand{\tri}{\triangle}
+\newcommand{\EvalC}{\mathsf{EvalC}}
+\newcommand{\Eval}{\mathsf{Eval}}
+\newcommand{\EvalD}{\mathsf{EvalD}}
+\newcommand{\tru}{\mathsf{tt}}
+\newcommand{\fls}{\mathsf{ff}}
+\newcommand{\imp}{\Rightarrow}
+\newcommand{\evc}[3]{#1\,#2\Downarrow#3}
+\newcommand{\bx}[1]{\Box_{#1}}
+% Numerals: \quo{k} is the binary numeral of k, a tree.
+\newcommand{\quo}[1]{\underline{#1}}
+\newcommand{\sz}[1]{\lvert #1\rvert}
+% Bounded provability, one notation throughout: \prv{X}{n} = "provable within
+% cost n in system X"; X is omitted for the abstract structure of Section 4.
+\newcommand{\prv}[2]{\vdash^{#1}_{#2}}
+\newcommand{\Ax}{\mathit{Ax}}
+\newcommand{\Con}{\mathrm{Con}}
+\newcommand{\FB}{\mathit{FB}}
+\newcommand{\PB}{\mathit{PB}}
+\newcommand{\DB}{\mathit{DB}}
+\newcommand{\CB}{\mathit{CB}}
+\newcommand{\Search}{\mathit{Search}}
+\newcommand{\Chk}{\mathit{Chk}}
+% The proof relation (a Lean inductive), as opposed to the checker tree \Chk.
+\newcommand{\Pf}{\mathrm{Pf}}
+% The two levels of Section 6.
+\newcommand{\Sone}{\mathcal{S}_1}
+\newcommand{\Stwo}{\mathcal{S}_2}
+% The consistency grade of Section 6.
+\newcommand{\cg}{\bar k}
+% Combinators, and the names of the proof rules.
+\newcommand{\cK}{\mathsf{K}}
+\newcommand{\cS}{\mathsf{S}}
+\newcommand{\rl}[1]{\textsf{#1}}
+\newcommand{\nb}{\nu}
+\newcommand{\GN}{\mathrm{GN}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Bounded L\"ob and the classic bots as tree-calculus programs:\\ provability by a checker tree, FairBot, PrudentBot\\ and budget semantics, in Lean}
+\author{Maxine Levesque\thanks{Independent Researcher. The Lean development and this text were produced by Claude, an AI model made by Anthropic, working with me; I have not read the text in full, and no specialist has reviewed it. The \hyperref[sec:ai]{statement on the use of AI} at the end says more.}}
+\date{Draft, 3 November 2026}
+
+\emergencystretch=2em
+% Theorem heads list several Lean names, which break only at dots and
+% underscores; let those paragraphs stretch rather than overflow.
+\usepackage{etoolbox}
+\AtBeginEnvironment{theorem}{\sloppy}
+\AtBeginEnvironment{corollary}{\sloppy}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Open-source game theory studies programs that read each other's code before they choose a move. Its best-known positive result is that FairBot, which cooperates when it finds a bounded proof that its opponent cooperates with it, cooperates with itself, by Critch's bounded form of L\"ob's theorem. I rebuild this argument in tree calculus, whose programs are binary trees that can inspect each other, and check it in Lean~4. Proofs are trees whose cost is their size, and bounded provability is acceptance by a checker that is itself a tree. For this system I prove bounded L\"ob in Critch's shape, applied pointwise, with explicit thresholds. FairBot and PrudentBot, over a common base system, are closed trees that contain and run their own proof search. The sixteen outcomes among them, DefectBot and CooperateBot are proved as facts about evaluation, never by running the bots. Duclaux et al.\ formalized bounded L\"ob, FairBot and PrudentBot first, with more outcomes; here the checker is an object-level tree and the bots contain their search. I also give budgets a graded neighbourhood semantics, with a weakly complete axiomatization and a graded monad. The thresholds are astronomically large.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\input{sec-intro}
+\input{sec-calculus}
+\input{sec-system}
+\input{sec-lob}
+\input{sec-fairbot}
+\input{sec-prudent}
+\input{sec-sealed}
+\input{sec-budgets}
+\input{sec-disp}
+\input{sec-related}
+\input{sec-limits}
+\input{sec-ack}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sec-constants}
+\section{Index of Lean names}\label{app:index}
+Every Lean name cited in this paper, with its fully qualified name and the module and line of its declaration in the working tree from which this draft was built (the links point to release tag \texttt{\leancommit}). All are in the core library (\texttt{TreeCalculus/}). The table is generated from the sources by \texttt{gen\_leanindex.py}.
+
+\leanindextable
+
+\end{document}

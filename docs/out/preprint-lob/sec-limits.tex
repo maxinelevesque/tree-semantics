@@ -1,0 +1,42 @@
+\section{Limitations and what remains open}\label{sec:limits}
+
+\paragraph{What each result is about.}
+Every theorem is about a definition, and \cref{tab:scope} lists, for each part, what it is about and what it leaves out. The restrictions of each theorem are given where it is stated; the table collects those that come from the setting rather than the theorem.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+\caption{The parts of the development and their scope.}\label{tab:scope}\\
+\toprule
+part & what it is about & what it leaves out \\
+\midrule
+\endfirsthead
+\toprule
+part & what it is about & what it leaves out \\
+\midrule
+\endhead
+sized system (\cref{sec:system}) & sentences and proofs as trees, cost the size of the proof, the box read as the system's own bounded provability; checker and search as trees, exact on every input & no quantifiers; the box is defined through the checker's rules in Lean and equals a statement about the checker tree by a theorem; the internal conditions are instances of a rule proved sound in Lean, not derived inside the system from a description of the checker; box congruence and the axiom scheme are primitive; no bound on the running time of the checker or the search, and the search is doubly exponential \\
+bounded L\"ob (\cref{sec:lob}) & every sized graded provability system, and the system over trees & the parametric form is the non-parametric theorem at each $k$, not Critch's single quantified hypothesis; coefficients and thresholds are what the proofs give, far from optimal \\
+FairBot (\cref{sec:fairbot}) & one axiom-scheme tree with search reflection and the S step, both sound by Lean theorems; FairBot as a closed tree & the thresholds are far beyond any feasible budget and nothing is said below them; robust cooperation only for $k \le l \le 2k$ (or under the logarithmic condition); the sizes and thresholds quoted as numbers are evaluated, not proved; no bot is run \\
+PrudentBot (\cref{sec:prudent}) & a base system with converse search reflection and determinism, its second level $\Sone + \Con_{\cg}$, PrudentBot and FairBot over $\Sone$ & $\Con_{\cg}$ for a fixed grade, not $\Con(\Sone)$; the separation of the two levels is at bounded proof cost only, and their equivalence at unbounded cost is argued, not proved; the table is for one common budget above a threshold that is not computed; nothing about $\cg \le k$; the FairBot of the table is not that of \cref{sec:fairbot}, and games between bots of the two systems are not treated; determinism only for the answers $\tru$ and $\fls$ \\
+sealed evaluation (\cref{sec:sealed}) & the plain evaluator with its cost; a variant system with one generic rule & the variant's proofs cannot be boxed and bounded L\"ob is not claimed for it; the walker is a Lean function, not a tree emitted by the scheme; branches of a case split are not combined; no converse of the fill theorem \\
+graded neighbourhoods (\cref{sec:budgets}) & budgets read by $\EvalC$ and sound tests; abstract frames over a preordered monoid; a graded monad on Lean's types & the constant $7$ is exact for one tree, with no lower bound over trees; the recovery of a frame from the graded monad needs Mono; completeness is weak, for countable grades, relative to all budget frames, not the computed one; graded 4 and 5 are refuted at particular grades of one world; the grade $\infty$ is degenerate; no map into $M_1$ as in Dorsch, Milius and Schr\"oder, and no graded logic for $M$ \\
+budget logic over the GAT checker (\cref{sec:gatbudget}) & the GAT checker tree with $\EvalC$; disp's memo model for the memo results & the constant $5$ is for one sequencing tree; the memo model charges nothing for lookups; the memo bounds are for the monoid family only \\
+disp's lenses (\cref{sec:disp}) & models of disp's definitions, from its source at one commit & the strict evaluator, and disp's evaluator only for total lenses; disp's compiled trees are not reproduced; costs in $\EvalC$, not disp's count \\
+\bottomrule
+\end{longtable}
+}
+
+\paragraph{Open questions.}
+These are the questions the development leaves open that I think most worth pursuing.
+\begin{itemize}
+\item \emph{The least budgets.} The least budget at which FairBot cooperates with itself, and how far the thresholds can come down with a better bound on numerals and better proofs of the defining facts.
+\item \emph{Robust cooperation without the factor $2$}, for all budgets above a threshold, as in Critch's theorem; and games between FairBots and PrudentBots of different budgets.
+\item \emph{PrudentBot at its own grade.} Whether PrudentBot with consistency grade equal to its budget defects against itself, as the single-tier bot of \citet{DuclauxEtAl2026} does.
+\item \emph{The generic rule inside the searched system.} Sealed evaluation as a tree emitted by the axiom scheme, with a bound on its fuel, so that R2 and the triage steps are instances inside the system FairBot searches, and bounded L\"ob applies to proofs that use it.
+\item \emph{Internal conditions from the checker.} Deriving distribution and provability of provability inside a system from a description of its own checker tree, which needs quantifiers or at least schematic reasoning about runs; this is the step that would make the box a provability predicate in the arithmetic sense.
+\item \emph{Running.} A FairBot whose search is a heuristic over a small proof space, run to completion on a real machine, as Critch, Dennis and Russell's OP4 asks; nothing here makes that feasible.
+\item \emph{Graded neighbourhoods.} Graded 4 with a finite inner grade in the computed frame; strong completeness and completeness for uncountable grades; graded 5 in the complete logic; an axiomatization of the computed frame's validities; lens laws that track cost.
+\end{itemize}
+
+\paragraph{Where an error is most likely.}
+Lean's kernel guarantees that each theorem follows from the development's definitions, with no added axiom and no unproved step. It does not guarantee that those definitions mean what the prose says (see the \hyperref[sec:ai]{statement on the use of AI}). The definitions most exposed to that risk are the reading of sentences as trees and of the box as the system's own provability (\cref{sec:system}), the axiom-scheme trees of \cref{sec:fairbot,sec:prudent}, whose soundness the whole of the games rests on, and the computed neighbourhood frame of \cref{sec:budgets}. The results that rest on them are stated with the definitions they use.

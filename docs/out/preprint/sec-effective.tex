@@ -1,0 +1,23 @@
+\section{It is the effective topos}\label{sec:effective}
+
+\begin{definition}
+A \emph{Kleene algebra on the numbers} (\lean{Tree.KleeneAlg}) is an application relation $\mathrm{app} : \mathbb{N} \to \mathbb{N} \to \mathbb{N} \to \mathrm{Prop}$ together with a code $\mathrm{univ} : \mathrm{PRec}$ with $\mathrm{app}\,n\,m\,r \leftrightarrow \mathrm{univ}\,[n,m] \Downarrow r$ and the parametrization (s-m-n) property: for every $c : \mathrm{PRec}$ there is $n$ such that for every $i$ there is $k$ with $\mathrm{app}\,n\,i\,k$ and $\forall m\,r.\ c\,[i,m] \Downarrow r \to \mathrm{app}\,k\,m\,r$. Entailment over such an algebra, $\mathrm{EntK}_K$, is defined as in \cref{sec:tripos} with $\mathrm{app}$ in place of $\Eval$ (\lean{Tree.EntK}).
+\end{definition}
+
+\begin{theorem}\label{thm:knat}
+Transporting $\Eval$ along $\mathrm{code}$ gives $\mathrm{KNat}\,n\,m\,r := \mathrm{evalP}\,[n,m] \Downarrow r$ (\lean{Tree.KNat}), with $\mathrm{KNat}\,(\mathrm{code}\,a)\,(\mathrm{code}\,b)\,n \leftrightarrow \exists r.\ n = \mathrm{code}\,r \wedge \Eval\,a\,b\,r$ (\lean{Tree.knat_code}). It is a Kleene algebra (\lean{Tree.knat_universal}, \lean{Tree.knat_smn}, \lean{Tree.knatAlg}), a partial combinatory algebra (\lean{Tree.knat_pca}), and its tripos is the tripos over trees: $\mathrm{EntN}\,\varphi\,\psi \leftrightarrow \Ent\,(\varphi \circ \mathrm{code})\,(\psi \circ \mathrm{code})$ (\lean{Tree.entN_iff}).
+\end{theorem}
+
+\begin{theorem}[Independence of the enumeration]\label{thm:indep}
+For any two Kleene algebras $K, K'$ there is $t$ with: for every $a$ there is $m$ with $K'.\mathrm{app}\,t\,a\,m$ and $\forall b\,c.\ K.\mathrm{app}\,a\,b\,c \to K'.\mathrm{app}\,m\,b\,c$ (\lean{Tree.kleene_translate}). Hence $\mathrm{EntK}_K\,\varphi\,\psi \leftrightarrow \mathrm{EntK}_{K'}\,\varphi\,\psi$ (\lean{Tree.entK_indep}), and every Kleene algebra has the tripos of the tree calculus (\lean{Tree.entK_iff_trees}).
+\end{theorem}
+The proof is one move: apply $K'$'s parametrization to $K$'s universal function. The translation is an applicative morphism in the sense of \citet{Longley1995,Longley2014}; its existence in both directions is what the identification of toposes requires, since realizability toposes over different algebras can be inequivalent \citep{JohnstoneRobinson1989}.
+
+\begin{theorem}[The effective tripos]\label{thm:effective}
+Mathlib's enumeration of the partial recursive functions, \texttt{Nat.Partrec.Code}, is a Kleene algebra: $\mathrm{kleeneFirst}$ (\lean{Bridge.kleeneFirst}) has application $n \cdot m \ni r :\Leftrightarrow r \in \mathrm{eval}\,(\mathrm{ofNat}\,n)\,m$, a universal $\mathrm{PRec}$ code obtained from Mathlib's \texttt{Nat.Partrec.Code.eval\_part} (\lean{Bridge.universal_partrec} with \lean{Bridge.prec_of_partrec} and its binary version), and s-m-n from \texttt{Nat.Partrec.Code.curry}. Therefore
+\[
+\mathrm{EntK}_{\mathrm{kleeneFirst}}\,\varphi\,\psi \;\leftrightarrow\; \Ent\,(\lambda x\,t.\ \varphi\,x\,(\mathrm{code}\,t))\,(\lambda x\,t.\ \psi\,x\,(\mathrm{code}\,t))
+\]
+for all $X$ and $\varphi, \psi : X \to \mathbb{N} \to \mathrm{Prop}$ (\lean{Bridge.effective_tripos}), with \texttt{\#print axioms} reporting exactly \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{theorem}
+The tripos of tree calculus is thus the tripos of Kleene's first algebra, the effective tripos of \citet{Hyland1982}; since a realizability topos is determined by its tripos, $\RT$ is the effective topos $\Eff$ \standard{} (the tripos-to-topos construction and its functoriality are not formalized). The identification is deflationary in the sense of the introduction: nothing categorical distinguishes tree calculus from any other reasonable enumeration of the computable functions. What distinguishes it is the presentation: the partitioned assemblies of \cref{thm:presentation} are predicates on trees, the code objects $\Box A$ of \cref{sec:types}, and the equality of their quotients is behavioural equality. The intensionality of the calculus lives in that cover, not in an invariant of $\Eff$.

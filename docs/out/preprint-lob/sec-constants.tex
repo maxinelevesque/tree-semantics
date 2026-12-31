@@ -1,0 +1,35 @@
+\section{Explicit constants and thresholds}\label{app:constants}
+
+The body states most side conditions and costs as ``explicit, linear in \dots''. \Cref{tab:constants} gives them in full, transcribed from the Lean statements named. Throughout, $\kappa = 6384$ is the sum of the constants of the system over trees (\lean{Gat.gpwSys_K}), so $500\kappa = 3{,}192{,}000$ and $300\kappa = 1{,}915{,}200$; $\cg$ is PrudentBot's consistency grade; $c_F$, $c_P$ and $c_{FB}$ are the sizes of FairBot, of PrudentBot and of FairBot over $\Sone$, less their numerals. Values marked \observed{} were evaluated outside the proofs.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.67\linewidth}@{}}
+\caption{Explicit constants and thresholds.}\label{tab:constants}\\
+\toprule
+result & condition, cost or value \\
+\midrule
+\endfirsthead
+\toprule
+result & condition, cost or value \\
+\midrule
+\endhead
+bounded L\"ob, abstract (\cref{thm:lob}) & condition $2m + 1700\sz{\psi} + 1800B(k) + 500\kappa \le k$; cost $2m + 1100\sz{\psi} + 1200B(k) + 300\kappa$; diagonal grade $a = m + 700\sz{\psi} + 730B(k) + 200\kappa$ \\
+threshold (\cref{cor:thr}) & $k \ge 2(2m + 1700\sz{\psi} + 500\kappa) + 64\cdot 1800^2$, and $64\cdot 1800^2 \approx 2.1\times 10^8$ \\
+diagonal (\cref{thm:diag}) & $A\,A$ runs to $\lambda$ in $37$ steps; both halves of the equivalence within $300\sz{\psi} + 300B(a) + 6000$ \\
+FairBot's scheme (\cref{sec:fairbot}) & fuel $421$ for R1 and $2719$ for R2 (\lean{Gat.gfbAx_R1_ap}, \lean{Gat.gfbAx_R2_ap}); $\sz{\Ax_F} = 462{,}402$, $\sz{\Search} = 226{,}865$, $c_F = 1{,}606{,}019$ \observed \\
+FairBot's defining fact (\cref{thm:fbdef}) & cost $16\sz{\FB_k} + 12\sz{Y} + 3600$ \\
+FairBot, self-cooperation (\cref{thm:fbgames}) & condition $3456\sz{\FB_k} + 2\cdot 3600 + 3{,}203{,}900 + 1800B(k) \le k$; threshold $T_{\mathrm{self}} = 2(3456c_F + 2\cdot 3600 + 3{,}203{,}900) + 64\cdot 8712^2 = 15{,}964{,}757{,}944$ \observed \\
+FairBot, CooperateBot (\cref{thm:fbgames}) & $k \ge 2c_F + 282 = 3{,}212{,}320$ \observed \\
+FairBot, robust cooperation (\cref{thm:fbgames}) & condition $r_0 + 9138(B(k) + B(l)) \le k$ and $\le l$, with $r_0 = 7248c_F + 6\cdot 3600 + 4{,}110{,}540$; threshold, for $k \le l \le 2k$, $T_{\mathrm{rob}} = 2(r_0 + 18276) + 64\cdot 18276^2 = 44{,}665{,}931{,}520$ \observed \\
+PrudentBot's scheme (\cref{sec:prudent}) & runs within $1000$ steps for R1, $40000$ for R2 and $20000$ for R3 and R4 (upper bounds, \lean{Gat.gpbRun1}) \\
+FairBot over $\Sone$, defining facts & each at cost $300\sz{\FB_j} + 300\sz{Y} + 200000$ (\lean{Gat.gpbFB_defC}, \lean{Gat.gpbFB_defD}) \\
+reflection for unprovability (\cref{thm:refute}) & condition $m + 5(\sz{f} + \sz{x}) + 20100 + j + 5 \le \cg$; cost of the $\Sone$-proof $m + 30(\sz{f} + \sz{x}) + 60B(\cg) + 30000$ \\
+separation, item 1 (\cref{thm:separation}) & $\Stwo$ proves $\Con_{\cg}$ within $10\sz{\Con_{\cg}} + 30$; no $\Sone$-proof of cost $m$ with $2m + 1700 + 1800B(\cg) + 500\kappa \le \cg$ \\
+separation, item 2 & no $\Sone$-proof of cost $m$ with $2\big(m + 10\sz{\Search} + 10\sz{\Ax_P} + 20(\sz{f}+\sz{x}) + 20B(j) + 30000\big) + 1700(\sz{f}+\sz{x}+7) + 1800B(j) + 500\kappa \le j$ \\
+separation, item 3 & $\Stwo$ proves the failure of FairBot's search against DefectBot when $6\sz{\FB_j} + 20150 + j \le \cg$ \\
+PrudentBot's defining facts (\cref{thm:pbdef}) & each at cost $1000\sz{P} + 500\sz{Y} + 300000$ \\
+consistency grade (\lean{Gat.gpbConDB}) & $4k \ge k + 6\sz{\PB_k} + 20147$ \\
+the table (\cref{thm:table}) & each lemma under $100000(\sz{\PB_k} + \sz{\FB_k} + B(k)) + 10^8 \le k$ (\lean{Gat.gpbBig_of}); threshold $T_P = 2\big(100000(c_P + c_{FB} + 12) + 10^8\big) + 64\cdot 1100000^2 \ge 7.7\times 10^{13}$; $c_P$ and $c_{FB}$ not evaluated \\
+\bottomrule
+\end{longtable}
+}

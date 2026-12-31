@@ -1,0 +1,22 @@
+name = "TreeCalculusMathlib"
+version = "0.1.0"
+defaultTargets = ["TreeCalculusMathlib"]
+
+# The core development, one directory up. It has no dependencies of its own.
+[[require]]
+name = "TreeCalculus"
+path = ".."
+
+# Mathlib v4.34.1, matching the checked core's Lean toolchain.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+[[lean_lib]]
+name = "TreeCalculusMathlib"
+
+# The claims index: takeaways for disp, each with the declarations behind it.
+# `lake env lean ProofIndex/Export.lean` writes it to ../index/.
+[[lean_lib]]
+name = "ProofIndex"

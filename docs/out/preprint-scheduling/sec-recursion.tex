@@ -1,0 +1,66 @@
+\section{Recursion}\label{sec:recursion}
+
+All three rules of this section are about one closed combinator. Let $\omega_f = \lambda w.\, f\,(\lambda v.\, w\,w\,v)$ and $X_f = \lambda v.\,\omega_f\,\omega_f\,v$, compiled to trees by bracket abstraction. Then $\fixT$ is a tree with $\fixT\,f = X_f$ (\lean{fixT_eval}), and $X_f\,v$ runs $\omega_f\,\omega_f$, which runs $f\,X_f$, and applies the result to $v$. This is the shape of disp's \texttt{fix}, where \texttt{wait} plays the part of the outer $\lambda v$.
+
+\begin{theorem}[unfolding, with cost]\label{thm:unfold}
+If a call $X_f\,v$ returns $r$ at cost $m$, then $f\,X_f$ evaluates to some $f_x$ and $f_x\,v$ returns $r$ at a cost $m' < m$. This holds for the cost of strict evaluation (\lean{fixT_unfold}) and for disp's count on $\EvalD$ (\lean{fixT_unfold_disp}). Conversely, $X_f\,v$ returns whatever $f_x\,v$ returns (\lean{fixT_fold}), and on $\EvalD$ at most $33$ steps of disp's count more than the two calls together (\lean{fixT_fold_disp}, \lean{fixOverhead_eq}).
+\end{theorem}
+
+\subsection{Partial correctness: a Löb rule}
+
+Types are step-indexed predicates on trees, \lean{SType}: a family $A_n$ of predicates, closed downwards in $n$, read ``behaves as an inhabitant of $A$ for as long as $n$ steps can observe'' \citep{AppelMcAllester2001,Ahmed2006}. The later modality is $(\later A)_n = \bigcap_{m<n} A_m$ (\lean{SType.later}) \citep{Nakano2000}. A dependent function type spends the cost of a call from the index (\lean{SType.pi}):
+\[
+  f \in (\Pi\, A\, B)_n \iff \forall j \leq n.\ \forall a \in A_j.\ \forall r, m.\ f\,a \Downarrow_m r \wedge m \leq j \implies r \in (B\,a)_{j-m}.
+\]
+
+\begin{theorem}[Löb in the model, \lean{slob}]
+If $f$ turns every $X \in (\later \Pi\,A\,B)_n$ into some $f\,X \in (\Pi\,A\,B)_n$, at every $n$, then $X_f \in (\Pi\,A\,B)_n$ at every $n$.
+\end{theorem}
+
+The proof is induction on $n$, and the step it needs is \cref{thm:unfold}: a call of $X_f$ costs strictly more than the call it unfolds to. That step is strong enough to drop the $\later$: for function types the hypothesis may be weakened to ``$f$ maps $(\Pi\,A\,B)_n$ to itself'' (\lean{slob_now_le}). In a call-by-value cost model every call is a guard. The $\later$ remains necessary for guarded recursive data, and in any cost unit in which unfolding is free.
+
+The rule is internal to a typing judgement \lean{GTyped} with variables, constants, application, application of a later function (whose result is later), abstraction whose body may return later (the call that enters the body pays for the $\later$), subsumption, and $\fixT$, whose recursive variable has type $\later(\Pi\,A\,B)$. Every rule is sound (\lean{GTyped.sound}), and a closed derivation at a function type between index-free predicates is partial correctness (\lean{GTyped.partial_correct}). The derivation \lean{loop_typed} of $\fixT\,g\,y.\,g\,y$ at every function type shows what partial correctness means: it promises nothing about calls that never return. The earlier, unindexed Löb rule of the companion paper is the instance with constant predicates (\lean{lob_of_slob}); and the rule fails outright for the total types of the PER model (\lean{lob_total_fails}).
+
+On disp's evaluator the semantic rule holds in disp's units: with function types indexed by $\EvalDisp$ (\lean{SType.piD}), the same induction gives the fixed point at every index (\lean{slob_disp}), and at every index means partial correctness on $\EvalD$ (\lean{piD_ofPred_iff}).
+
+\subsection{Total correctness: an induction licence}\label{sec:total}
+
+\begin{theorem}[\lean{fix_total}]
+Let $\mu$ be a measure on trees. Suppose that for every $X$ and every argument $a$ satisfying $A$: if $X$ answers every argument $a'$ satisfying $A$ with $\mu\,a' < \mu\,a$ with a result related to it by $B$, then $f\,X$ evaluates to a function that answers $a$ with a result related by $B$. Then $X_f$ answers every argument satisfying $A$, with a related result, on $\EvalD$; in particular every such call terminates.
+\end{theorem}
+
+\begin{theorem}[with a cost recurrence, \lean{fix_total_cost}]
+If in addition the calls fit a recurrence $T$, in the sense that $f\,X$ and its application to $a$ together cost at most $T(\mu\,a) - 33$ of disp's steps whenever $X$ answers smaller arguments within $T$ of their measure, then $X_f$ answers each argument $a$ within $T(\mu\,a)$ steps.
+\end{theorem}
+
+Recursion on proper subtrees is the instance $\mu = $ size (\lean{fix_structural}). As an example, the step \lean{countStep} builds a triage that answers $\tri$ on zero and calls its argument on the predecessor of a numeral; its fixed point answers every numeral $n$ within $c\cdot(n+1)$ steps for a fixed constant $c$ (\lean{count_total}). \observed{} disp's evaluator takes exactly $20(n+1)$ steps for $n = 0$ and $n = 3$, the two conformance vectors that exercise it.
+
+\subsection{Relational: when two recursive programs agree}
+
+A step-indexed relation between trees (\lean{SRel}) is closed downwards; between relations $A$ and $B$, a function type is an approximation (\lean{SRel.arr}):
+\[
+  (f, g) \in (A \to B)_n \iff \forall j \leq n.\ (a, b) \in A_j \wedge f\,a \Downarrow_m r \wedge m \leq j \implies \exists r'.\ g\,b \Downarrow r' \wedge (r, r') \in B_{j-m},
+\]
+with $\Downarrow_m$ disp's count on $\EvalD$.
+
+\begin{theorem}[relational Löb, \lean{rlob}]
+If, at every index, $f$ and $f'$ turn related functions into related functions, then $(X_f, X_{f'})$ are related at every index.
+\end{theorem}
+
+Between index-free relations, ``related at every index'' says that every result of the first program on an argument is matched by a result of the second on any related argument (\lean{arr_ofRel_iff}); approximation in both directions, under the identity relation on a type $D$, makes the two fixed points have the same results on $D$ (\lean{rlob_agree}). As an example, two count-downs that differ in what they answer on a fork agree on every numeral (\lean{count_variants_agree}), and the kernel checks that they differ on a fork (\lean{count_variants_differ}). For an optimizer this is the shape of a licence to rewrite a recursive definition: prove the new body related to the old assuming the recursive calls are, and the fixed points are related.
+
+\subsection{Improvement: no slower, as well as equal}\label{sec:improve}
+
+An optimizer must know that a rewrite is no slower as well as correct; for recursive programs this is improvement induction \citep{MoranSands1999}. Its proof needs the exact cost of an unfolding, not the bounds of \cref{thm:unfold}. The part of the fixed point that rebuilds itself from $\omega_f$ never inspects $f$; so its cost is the same for every $f$, and one sealed run (\cref{sec:sealing}), found by computation, gives it: 10 steps (\lean{builder_cost}).
+
+\begin{theorem}[\lean{fix_cost_exact}, \lean{fix_cost_fold}]
+If neither $f$ nor the function $f_x$ it returns on the fixed point is a constant function, then a call $X_f\,v$ costs exactly $m_1 + m_2 + 14$ of disp's steps, where $m_1$ is the cost of $f\,X_f$ and $m_2$ the cost of $f_x\,v$.
+\end{theorem}
+
+For the count-down of \cref{sec:total} this gives $5 + 1 + 14 = 20$ steps from $0$, the count disp's evaluator was observed to take. An improvement relation (\lean{SRel.arrI}) strengthens the approximation of relational Löb: the second program answers related arguments with related results \emph{in no more steps}.
+
+\begin{theorem}[improvement induction, \lean{ilob}]
+If, at every index, the step function $f'$ turns an improvement $X'$ of $X$ into an improvement of $f\,X$, at no greater cost than $f$ on $X$, then $X_{f'}$ improves on $X_f$; neither step function, nor what they return, may be a constant function.
+\end{theorem}
+
+Between index-free relations improvement means that every answer of the first program is matched by an answer of the second on any related argument, in no more steps (\lean{arrI_ofRel_iff}). As an example, a count-down that calls $\mathsf{S}\,(\mathsf{K}\,X)\,\mathsf{I}$ where the other calls $X$ is improved on by the other at every numeral (\lean{count_improves}), and the kernel checks that on $3$ the two take 106 and 80 steps (\lean{count_strictly_faster}).

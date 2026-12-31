@@ -1,0 +1,49 @@
+\section{Nets, tables and the strong diamond}\label{sec:nets}
+
+\subsection{Ports and finite support}
+
+A signature gives a type of agent kinds and the number of auxiliary ports of each kind (\lean{Ix.Signature}). Every agent also has one principal port. A port is principal, an indexed auxiliary, or an indexed free port (\lean{Ix.Port}). A net stores a partial kind assignment to names, a partial-involution wiring, the size of its free interface, and a natural-number count of closed wire loops (\lean{Ix.Net}). The stores are functions; finiteness is a proved invariant rather than an enumeration built into equality.
+
+The invariant \lean{Ix.WF} has four parts: finite agent support; fixed-point-free involutive wiring; exact coverage of present cell and free ports, with no out-of-arity auxiliaries; and an ancestry antichain of names. In particular, a port cannot have two partners. There is no assumption of acyclicity, polarity, or separation between the auxiliary wires of distinct active pairs. Normality means absence of a step of the chosen table; an uncovered principal pair can therefore be normal in this reduction sense.
+
+Keeping loops is a choice with mathematical consequences. A firing can create a closed wire while eliminating an interface. Dropping that wire would make two nets equal that this representation distinguishes. The commutation theorem below preserves the loop count as well as all cell and wire data. This agrees with the explicit treatment in de Falco's presentation \citep{deF10}; it does not identify net normality with Lafont's stronger notion of a reduced net without vicious circles \citep{Laf97}.
+
+\subsection{Canonical names and rule interfaces}
+
+Initial names are $\mathsf{base}(i)$. A cell created by an oriented event $(a,b)$ at right-hand-side index $k$ has name $\mathsf{made}(a,b,k)$ (\lean{Ix.Name}). Thus independent firings do not compete for a global fresh counter. The ancestry antichain makes every such creation name fresh while its parent pair is present (\lean{Ix.WF.fresh}). This is an invariant about the live store, not an assumption that distinct computations have globally unrelated names.
+
+A right-hand side is a finite list of cell kinds and a finite matching of their ports and boundary slots, together with any closed loops (\lean{Ix.Rhs}). The boundary lists the left cell's auxiliary ports followed by the right cell's. A rule selects the two input kinds and such a body (\lean{Ix.Rule}). Well-formedness checks that each valid right-hand-side endpoint is used exactly once. Determinism excludes duplicate rules for an unordered kind pair (\lean{Ix.Rule.WellFormed}, \lean{Ix.Deterministic}). These are finite predicates with decision procedures.
+
+Firing removes the two cells, inserts their canonically named replacements, and eliminates temporary sockets joining the old auxiliaries to the body's boundary (\lean{Ix.fire}). The wire composition counts closed cycles encountered in this elimination. The relation \lean{Ix.Step} has no well-formedness postcondition: preservation is a theorem, so a malformed target cannot be hidden by making it inadmissible by definition. \lean{Ix.Steps} is the exact-length reflexive transitive closure.
+
+\begin{theorem}[Preservation; \checked]\label{thm:wf}
+A checked firing on a well-formed source preserves finite support, involution, exact coverage and tidiness. Hence every step and finite run of a well-formed table preserves well-formedness (\lean{Ix.fire_wf}, \lean{Ix.Step.wf}, \lean{Ix.Steps.wf}).
+\end{theorem}
+
+The proof first establishes the socket-store invariant, eliminates every boundary pair, and projects away the consumed ports. It also preserves an old wire whose endpoints survive (\lean{Ix.fire_preserves_old_wire}). The explicit old-wire statement is what permits local simulations to retain an arbitrary surrounding frame.
+
+\subsection{Commutation and normalization}
+
+\begin{theorem}[Strong confluence; \checked]\label{thm:diamond}
+Let $T$ be a well-formed deterministic table and $N$ a well-formed net. If $N\to_T P$ and $N\to_T Q$, then either $P=Q$, or there is $R$ with $P\to_T R$ and $Q\to_T R$ (\lean{Ix.strong_confluence}). Equality includes names, the entire wiring, the interface and closed loops.
+\end{theorem}
+
+There are two cases. If the steps consume the same unordered pair, deterministic lookup and orientation give the same rule instance. Otherwise principal-port functionality makes the pairs disjoint (\lean{Ix.ActivePair.disjoint}). The proof of \lean{Ix.fire_commute} puts both bodies in a common tagged socket store and permutes the two elimination interfaces. This handles auxiliary adjacency: disjointness of the consumed cells does not imply that their auxiliary wires are disjoint. A residual lemma retains the second enabled pair after the first firing (\lean{Ix.Enabled.residual}).
+
+The general theorem needs no polarity hypothesis. For a self-kind rule the relation selects one orientation by a structural order on names. Consequently it proves the diamond for that named relation without needing self-symmetry. Invariance under arbitrary renaming of agents is \openproblem; for a nonsymmetric self-rule it is false without a suitable restriction. The finite predicate \lean{Ix.SelfSymmetric} records the natural symmetry condition, but no general renaming-equivariance theorem is claimed here.
+
+\begin{corollary}[A finishing run determines every order; \checked]\label{cor:finishing}
+Suppose $N\to_T^n V$ and $V$ is normal. If $N\to_T^k M$, then
+\[
+k\le n,\qquad M\to_T^{n-k}V.
+\]
+If $M$ is normal, $M=V$ and $k=n$. There is no infinite run from $N$ (\lean{Ix.Steps.bound}, \lean{Ix.Steps.unique}, \lean{Ix.no_infinite_run}).
+\end{corollary}
+
+These are instances of an abstract diamond-rewriting argument (\lean{Ix.Ars.Run.bound}, \lean{Ix.Ars.Run.unique}). The source restriction to well-formed nets is carried through by \cref{thm:wf}. No assertion that every net terminates is needed. Equal lengths concern completed reductions; an arbitrary prefix may stop early. Likewise, ``every order finishes'' means every maximal run reaches the same normal form, with the stronger finite-prefix extension property displayed above.
+
+\subsection{Polarity and the earlier copier fragment}
+
+Port polarity supplies a separate invariant. The eager table's consumers and producers have compatible opposite principal polarities; covered pairs cannot get stuck merely for lack of a rule. This specializes to reachable compiled nets in \cref{sec:tree}. Polarity does not replace the wiring invariant, and kind polarity alone does not prove reachability.
+
+The older constructor/duplicator/eraser term-net representation is connected to this substrate by step-for-step simulations on a finite, linear, fully covered fragment. The qualifiers matter: the old well-formedness conditions alone did not enforce finite support or unique use of each output. The simulation therefore establishes the graph counterpart of copying and routing only on its stated fragment, and does not derive literal equality of the two syntaxes \checked{} (\lean{Ix.Polar.forwardSimulation}, \lean{Ix.Polar.backwardSimulation}). This comparison is useful as a consistency check on the resource model; the tree-calculus compiler below has its own direct soundness proof.

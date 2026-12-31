@@ -1,0 +1,16 @@
+\section{Limits and open problems}\label{sec:limits}
+
+\paragraph{What the model is not.}
+The graded language is a model, not disp's elaborator, and nothing here formalizes disp's interaction-net reducer. Cost graphs are graphs of tree evaluation, with no communication or memory costs; the duplication cost of \cref{sec:copies} is a cost model of a net, and that a duplicator with an erased output simplifies to a wire is argued, not proved. The step count is disp's with the memo off, without its native fast path for tree equality; it was tested against the TypeScript evaluator and not the Rust ones. With the memo on, the count only falls, given a correct cache; how disp keys and trims its cache is not modelled.
+
+\paragraph{What is proved only in part.}
+The Löb judgement is indexed by the cost of strict evaluation; on disp's evaluator the semantic rules (Löb, the induction licence, relational Löb, improvement induction) are proved, not a typing judgement that contains them. In the induction licence the measure and its decrease are hypotheses. Relational Löb and improvement induction are relations for first-order observations of whole programs. Sealing covers functions that do not apply their hypothesis; a function that does is refused by the walker and is outside the theorem. The guarded logic is checked for predicates on trees; the topos of trees over the effective topos, in which it would be the internal logic, is not constructed. The copy bound of \cref{sec:complexity} is stated for strict evaluation, and no typing discipline bounds copies.
+
+\paragraph{Open problems.}
+\begin{enumerate}
+\item The guarded effective topos: presheaves on $\omega$ over the realizability topos of trees, with the later modality and the Löb axiom internal, and disp's step count as its clock.
+\item A typing discipline that bounds copies, turning \cref{sec:complexity} into a complexity class for typed programs that may inspect code.
+\item A typing judgement, indexed by disp's count, that contains the four recursion rules, and the strictness and usage grades in one interval-graded dependent function type.
+\item Sealing for hypotheses of function type: a walker that may apply a hypothesis, with a free theorem relating the answers.
+\item A formal model of the interaction-net reducer, to turn the argued claims about duplicators into theorems.
+\end{enumerate}

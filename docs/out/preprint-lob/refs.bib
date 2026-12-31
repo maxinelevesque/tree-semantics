@@ -1,0 +1,327 @@
+% Bibliography of the bounded-Löb paper. Entries marked "copied" come from
+% ../checker/refs.bib (checked there). Every other entry was checked on
+% 3 November 2026 against the record named in its comment; README.md lists how.
+
+% --- Copied from ../checker/refs.bib ---------------------------------------
+@misc{Jay2021,
+  author = {Barry Jay},
+  title = {Reflective Programs in Tree Calculus},
+  year = {2021},
+  note = {Draft monograph with Coq proofs, \url{https://github.com/barry-jay-personal/tree-calculus}},
+}
+@misc{TreeCalcSpec,
+  author = {Johannes Bader},
+  title = {Tree Calculus: Specification},
+  year = {2026},
+  howpublished = {\url{https://treecalcul.us/specification/}},
+  note = {Accessed 9 October 2026},
+}
+@misc{JayBlog2024,
+  author = {Barry Jay},
+  title = {Calculus or Calculi},
+  howpublished = {Blog post, \url{https://github.com/barry-jay-personal/blog/blob/main/2024-12-12-calculus-calculi.md}},
+  year = {2024},
+  month = dec,
+}
+@inproceedings{Jay2025,
+  author = {Barry Jay},
+  title = {Typed Program Analysis without Encodings},
+  booktitle = {Proceedings of the 2025 ACM SIGPLAN International Workshop on Partial Evaluation and Program Manipulation (PEPM 2025)},
+  year = {2025},
+  pages = {54--65},
+  doi = {10.1145/3704253.3706138},
+}
+@article{JayGivenWilson2011,
+  author = {Barry Jay and Thomas Given-Wilson},
+  title = {A combinatory account of internal structure},
+  journal = {The Journal of Symbolic Logic},
+  volume = {76},
+  number = {3},
+  pages = {807--826},
+  year = {2011},
+  doi = {10.2178/jsl/1309952521},
+}
+% Copied; the note is updated to the commit read for this paper.
+@misc{disp,
+  key = {disp},
+  title = {disp},
+  year = {2026},
+  howpublished = {\url{https://github.com/libdither/disp}},
+  note = {Read for this paper at commit fe53c8a},
+}
+@inproceedings{deMouraUllrich2021,
+  author = {Leonardo de Moura and Sebastian Ullrich},
+  title = {The {L}ean 4 Theorem Prover and Programming Language},
+  booktitle = {Automated Deduction -- CADE 28},
+  series = {Lecture Notes in Computer Science},
+  pages = {625--635},
+  year = {2021},
+  doi = {10.1007/978-3-030-79876-5_37},
+}
+
+% --- Companion papers in this repository -----------------------------------
+@misc{LevesqueSynthesis,
+  author = {Maxine Levesque},
+  title = {Tree calculus: meaning and cost, formalized in {L}ean},
+  year = {2026},
+  howpublished = {Draft, \texttt{docs/out/synthesis/} in \url{https://github.com/maxinelevesque/tree-semantics}},
+}
+@misc{LevesqueChecker,
+  author = {Maxine Levesque},
+  title = {Running programs on unknowns: sealed evaluation, splitting and a proved symbolic machine for a type checker on tree calculus},
+  year = {2026},
+  howpublished = {Draft, \texttt{docs/out/checker/} in \url{https://github.com/maxinelevesque/tree-semantics}},
+}
+
+% --- Open-source game theory and bounded Löb --------------------------------
+% Crossref, doi:10.1016/j.geb.2004.02.002.
+@article{Tennenholtz2004,
+  author = {Moshe Tennenholtz},
+  title = {Program equilibrium},
+  journal = {Games and Economic Behavior},
+  volume = {49},
+  number = {2},
+  pages = {363--373},
+  year = {2004},
+  doi = {10.1016/j.geb.2004.02.002},
+}
+% Crossref, doi:10.2307/2266895.
+@article{Lob1955,
+  author = {M. H. L{\"o}b},
+  title = {Solution of a problem of {L}eon {H}enkin},
+  journal = {Journal of Symbolic Logic},
+  volume = {20},
+  number = {2},
+  pages = {115--118},
+  year = {1955},
+  doi = {10.2307/2266895},
+}
+% arXiv API, 1401.5577v2 (comment: "Updated 2021 to indicate that bounded
+% analogues of these results have yet to be proved").
+@misc{BaraszEtAl2014,
+  author = {Mihaly Barasz and Paul Christiano and Benja Fallenstein and Marcello Herreshoff and Patrick LaVictoire and Eliezer Yudkowsky},
+  title = {Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Provability Logic},
+  year = {2014},
+  howpublished = {arXiv:1401.5577},
+  note = {Version 2, 2021},
+}
+% The PDF on the workshop site (title and authors read from it); workshop
+% name from https://mipc.inf.ed.ac.uk/2014/.
+@inproceedings{LaVictoireEtAl2014,
+  author = {Patrick LaVictoire and Benja Fallenstein and Eliezer Yudkowsky and Mihaly Barasz and Paul Christiano and Marcello Herreshoff},
+  title = {Program Equilibrium in the Prisoner's Dilemma via {L}{\"o}b's Theorem},
+  booktitle = {First Workshop on Multiagent Interaction without Prior Coordination (MIPC 2014), at AAAI 2014},
+  year = {2014},
+  note = {\url{https://mipc.inf.ed.ac.uk/2014/papers/mipc2014_lavictoire_etal.pdf}},
+}
+% GitHub API, machine-intelligence/provability (created 2013, last push 2015).
+@misc{ModalCombat,
+  key = {provability},
+  author = {{Machine Intelligence Research Institute}},
+  title = {provability},
+  note = {Haskell program computing the outcomes of modal agents},
+  year = {2015},
+  howpublished = {\url{https://github.com/machine-intelligence/provability}},
+}
+% Crossref, doi:10.1017/jsl.2017.42; arXiv API, 1602.04184v5.
+@article{Critch2019,
+  author = {Andrew Critch},
+  title = {A parametric, resource-bounded generalization of {L}{\"o}b's theorem, and a robust cooperation criterion for open-source game theory},
+  journal = {The Journal of Symbolic Logic},
+  volume = {84},
+  number = {4},
+  pages = {1368--1381},
+  year = {2019},
+  doi = {10.1017/jsl.2017.42},
+  note = {Preprint arXiv:1602.04184},
+}
+% arXiv API, 2208.07006v1.
+@misc{CritchDennisRussell2022,
+  author = {Andrew Critch and Michael Dennis and Stuart Russell},
+  title = {Cooperative and uncooperative institution designs: Surprises and problems in open-source game theory},
+  year = {2022},
+  howpublished = {arXiv:2208.07006},
+}
+% arXiv API, 2609.15289v1.
+@misc{Levine2026,
+  author = {Lionel Levine},
+  title = {Math for {AI} safety: an invitation for mathematicians},
+  year = {2026},
+  howpublished = {arXiv:2609.15289},
+}
+% Workshop listing on Lacuna (title, authors, venue); the paper itself, on
+% OpenReview, could not be opened.
+@inproceedings{DuclauxEtAl2026,
+  author = {Colomban Duclaux and Riccardo Formenti and Pepijn Cobben and Bernhard Sch{\"o}lkopf and Zhijing Jin},
+  title = {Proving Your Way to Cooperation: Formalizing Proof-Based Open Source Game Theory in {L}ean},
+  booktitle = {AI4Math Workshop at ICML 2026},
+  year = {2026},
+  note = {OpenReview Wc5TAIUC8k},
+}
+% GitHub API and raw files, ColombanD/open-source-game-theory, main at 5a1bc15.
+@misc{DuclauxRepo,
+  author = {Colomban Duclaux and others},
+  title = {open-source-game-theory},
+  year = {2026},
+  howpublished = {\url{https://github.com/ColombanD/open-source-game-theory}},
+  note = {Main branch at commit 5a1bc15, 23 September 2026},
+}
+% The PDF on the author's site (title and opening read from it).
+@misc{StevensNote2016,
+  author = {Patrick Stevens},
+  title = {Parametric bounded version of {L}{\"o}b's theorem},
+  year = {2016},
+  howpublished = {\url{https://www.patrickstevens.co.uk/misc/ParametricBoundedLoeb2016/ParametricBoundedLoeb2016.pdf}},
+}
+
+% --- Mechanized Löb and incompleteness --------------------------------------
+% The authors' bibliography page (people.csail.mit.edu/jgross).
+@misc{GrossGallagherFallenstein2016,
+  author = {Jason Gross and Jack Gallagher and Benya Fallenstein},
+  title = {{L}{\"o}b's Theorem: A functional pearl of dependently typed quining},
+  year = {2016},
+  month = mar,
+  howpublished = {\url{https://people.csail.mit.edu/jgross/personal-website/papers/2016-lob-icfp-2016-draft.pdf}},
+  note = {Submitted to ICFP 2016; code at \url{https://github.com/JasonGross/lob-paper}},
+}
+% GitHub API, FormalizedFormalLogic/Foundation.
+@misc{Foundation,
+  key = {Foundation},
+  author = {{FormalizedFormalLogic}},
+  title = {Foundation: Formalization of Mathematical Logic},
+  year = {2026},
+  howpublished = {\url{https://github.com/FormalizedFormalLogic/Foundation}},
+  note = {Lean 4 library},
+}
+% arXiv API, 2609.13780v2.
+@misc{SaitouNoguchi2026,
+  author = {Shogo Saitou and Mashu Noguchi},
+  title = {Mechanizing {G}{\"o}del's Incompleteness Theorems and Provability Logic},
+  year = {2026},
+  howpublished = {arXiv:2609.13780},
+}
+
+% --- Neighbourhoods, graded monads, resource-bounded reasoning --------------
+% Crossref, doi:10.2168/LMCS-5(2:2)2009.
+@article{HansenKupkePacuit2009,
+  author = {Helle Hvid Hansen and Clemens Kupke and Eric Pacuit},
+  title = {Neighbourhood Structures: Bisimilarity and Basic Model Theory},
+  journal = {Logical Methods in Computer Science},
+  volume = {5},
+  number = {2},
+  year = {2009},
+  doi = {10.2168/LMCS-5(2:2)2009},
+}
+% DataCite, doi:10.4230/LIPIcs.CONCUR.2019.36; arXiv API, 1812.01317v3.
+@inproceedings{DorschMiliusSchroeder2019,
+  author = {Ulrich Dorsch and Stefan Milius and Lutz Schr{\"o}der},
+  title = {Graded Monads and Graded Logics for the Linear Time -- Branching Time Spectrum},
+  booktitle = {30th International Conference on Concurrency Theory (CONCUR 2019)},
+  editor = {Wan Fokkink and Rob van Glabbeek},
+  series = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  volume = {140},
+  pages = {36:1--36:16},
+  publisher = {Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
+  year = {2019},
+  doi = {10.4230/LIPIcs.CONCUR.2019.36},
+}
+% Crossref, doi:10.1145/3341714.
+@article{OrchardLiepeltEades2019,
+  author = {Dominic Orchard and Vilem-Benjamin Liepelt and Harley {Eades III}},
+  title = {Quantitative program reasoning with graded modal types},
+  journal = {Proceedings of the ACM on Programming Languages},
+  volume = {3},
+  number = {ICFP},
+  pages = {1--30},
+  year = {2019},
+  doi = {10.1145/3341714},
+}
+% Crossref, doi:10.1007/978-3-662-57669-4_18; ILLC preprint PP-2018-18.
+@inproceedings{SolakiSmets2018,
+  author = {Anthia Solaki and Sonja Smets},
+  title = {The Effort of Reasoning: Modelling the Inference Steps of Boundedly Rational Agents},
+  booktitle = {Logic, Language, Information, and Computation (WoLLIC 2018)},
+  series = {Lecture Notes in Computer Science},
+  pages = {307--324},
+  year = {2018},
+  doi = {10.1007/978-3-662-57669-4_18},
+}
+% The PDF on ifaamas.org (title, authors, venue read from it).
+@inproceedings{BalbianiFernandezDuqueLorini2016,
+  author = {Philippe Balbiani and David Fern{\'a}ndez-Duque and Emiliano Lorini},
+  title = {A Logical Theory of Belief Dynamics for Resource-Bounded Agents},
+  booktitle = {Proceedings of the 15th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2016)},
+  year = {2016},
+  note = {\url{https://ifaamas.org/Proceedings/aamas2016/pdfs/p644.pdf}},
+}
+% The PDF on ifaamas.org (title, authors, venue, 9 pages from p. 481).
+@inproceedings{DolgorukovGalimullinGladyshev2024,
+  author = {Vitaliy Dolgorukov and Rustam Galimullin and Maksim Gladyshev},
+  title = {Dynamic Epistemic Logic of Resource Bounded Information Mining Agents},
+  booktitle = {Proceedings of the 23rd International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2024)},
+  pages = {481--489},
+  year = {2024},
+  note = {\url{https://ifaamas.org/Proceedings/aamas2024/pdfs/p481.pdf}},
+}
+% Crossref, doi:10.1016/j.apal.2013.07.003 (metadata only; the abstract was
+% not accessible).
+@article{ArtemovKuznets2014,
+  author = {Sergei Artemov and Roman Kuznets},
+  title = {Logical omniscience as infeasibility},
+  journal = {Annals of Pure and Applied Logic},
+  volume = {165},
+  number = {1},
+  pages = {6--25},
+  year = {2014},
+  doi = {10.1016/j.apal.2013.07.003},
+}
+% Crossref, doi:10.18778/0138-0680.2021.12; arXiv API, 2105.09202.
+@article{ChenEtAl2021,
+  author = {Jinsheng Chen and Hans van Ditmarsch and Giuseppe Greco and Apostolos Tzimoulis},
+  title = {Neighbourhood Semantics for Graded Modal Logic},
+  journal = {Bulletin of the Section of Logic},
+  volume = {50},
+  number = {3},
+  pages = {373--395},
+  year = {2021},
+  doi = {10.18778/0138-0680.2021.12},
+}
+% Crossref, doi:10.1007/BFb0018360.
+@inproceedings{dePaiva1989,
+  author = {Valeria C. V. de Paiva},
+  title = {A {D}ialectica-like model of linear logic},
+  booktitle = {Category Theory and Computer Science},
+  series = {Lecture Notes in Computer Science},
+  pages = {341--356},
+  publisher = {Springer},
+  year = {1989},
+  doi = {10.1007/BFb0018360},
+}
+
+% Crossref, doi:10.1007/s10958-008-9013-7 (checked 3 November 2026). Credited
+% with introducing graded monads in Dorsch, Milius and Schroeder (2019), Section 3.
+@article{Smirnov2008,
+  author = {A. L. Smirnov},
+  title = {Graded Monads and Rings of Polynomials},
+  journal = {Journal of Mathematical Sciences},
+  volume = {151},
+  number = {3},
+  pages = {3032--3051},
+  year = {2008},
+  doi = {10.1007/s10958-008-9013-7}
+}
+
+% DataCite, doi:10.4230/LIPIcs.CALCO.2015.253 (checked 3 November 2026). The
+% earlier work on graded semantics cited by Dorsch, Milius and Schroeder (2019).
+@inproceedings{MiliusPattinsonSchroeder2015,
+  author = {Stefan Milius and Dirk Pattinson and Lutz Schr{\"o}der},
+  title = {Generic Trace Semantics and Graded Monads},
+  booktitle = {6th Conference on Algebra and Coalgebra in Computer Science (CALCO 2015)},
+  editor = {Lawrence S. Moss and Pawe{\l} Soboci{\'n}ski},
+  series = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  volume = {35},
+  pages = {253--269},
+  publisher = {Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
+  year = {2015},
+  doi = {10.4230/LIPIcs.CALCO.2015.253}
+}

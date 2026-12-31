@@ -1,0 +1,6 @@
+name = "TreeCalculus"
+version = "0.1.0"
+defaultTargets = ["TreeCalculus"]
+
+[[lean_lib]]
+name = "TreeCalculus"

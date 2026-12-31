@@ -1,0 +1,53 @@
+\section{The topos}\label{sec:topos}
+
+\begin{definition}[Objects and morphisms]\label{def:robj}
+An \emph{object} (\lean{Tree.RObj}) is a type $X$ with $E : X \to X \to \mathrm{Tree} \to \mathrm{Prop}$ and realizers for symmetry and transitivity:
+\[
+\begin{gathered}\exists s.\ \forall x\,y\,a.\ E\,x\,y\,a \to \exists b.\ \Eval\,s\,a\,b \wedge E\,y\,x\,b, \\
+\exists t.\ \forall x\,y\,z\,a\,b.\ E\,x\,y\,a \to E\,y\,z\,b \to \exists c.\ \Eval\,t\,(\tri a b)\,c \wedge E\,x\,z\,c .\end{gathered}
+\]
+A \emph{functional relation} $F : X \to Y$ (\lean{Tree.RObj.FRel}) is $F : X \to Y \to \mathrm{Tree} \to \mathrm{Prop}$ with realizers for strictness ($F\,x\,y\,a$ yields realizers of $E\,x\,x$ and $E\,y\,y$), relationality (transport along $E_X$ and $E_Y$), single-valuedness ($F\,x\,y\,a$ and $F\,x\,y'\,b$ yield $E\,y\,y'$) and totality ($E\,x\,x\,a$ yields some $y$ and $F\,x\,y\,b$). Two functional relations are equivalent when each entails the other uniformly (\lean{Tree.RObj.FRel.Equiv}); morphisms are equivalence classes (\lean{Tree.RObj.Mor}).
+\end{definition}
+This is the tripos-to-topos construction of \citet{HJP1980} written out for the tripos of \cref{sec:tripos} \standard.
+
+\begin{theorem}[Category and finite limits]\label{thm:category}
+Identity and composition respect equivalence and satisfy the category laws as equalities on the quotient (\lean{Tree.RObj.Mor.id_comp}, \lean{Tree.RObj.Mor.comp_id}, \lean{Tree.RObj.Mor.assoc}); so $\RT$, the resulting category, is a Mathlib \texttt{Category}. It has a terminal object, binary products and equalizers (\lean{Tree.RObj.toOne_unique}, \lean{Tree.RObj.pair_unique}, \lean{Tree.RObj.eqz_universal}), and in the bridge \texttt{HasFiniteLimits RObj} (\lean{RObj.productIsLimit}, \lean{RObj.equalizerIsLimit}).
+\end{theorem}
+
+\begin{theorem}[Subobject classifier]\label{thm:classifier}
+The object $\Omega$ of sets of trees with mutual implication as equality (\lean{Tree.RObj.omega}) classifies strict predicates: for every strict predicate $P$ on $X$ (\lean{Tree.RObj.SPred}) the inclusion of the subobject it cuts out is the pullback of $\mathrm{true}$ along a unique $\chi_P$ (\lean{Tree.RObj.classifier_pullback}, \lean{Tree.RObj.chi_unique}), and every monomorphism is such an inclusion up to isomorphism (\lean{Tree.RObj.mono_is_subobject}). In the bridge, monomorphisms of $\RT$ coincide with Mathlib's (\lean{RObj.isMono_iff_mono}) and $\Omega$ is a \texttt{Subobject.Classifier} (\lean{RObj.subobjectClassifier}), so \texttt{HasSubobjectClassifier RObj}.
+\end{theorem}
+
+\begin{theorem}[Power objects]\label{thm:power}
+$P(X)$ is the object of families $X \to \mathrm{Tree} \to \mathrm{Prop}$ with equality ``$R$ is a strict relational family and $R$, $S$ entail each other'' (\lean{Tree.RObj.power}); membership is a strict predicate on $X \times P(X)$ (\lean{Tree.RObj.mem}); every strict predicate on $X \times Y$ is represented by a unique morphism $Y \to P(X)$ (\lean{Tree.RObj.power_object}). In the bridge, representation is exactly the categorical evaluation equation and every $X \times Y \to \Omega$ transposes uniquely (\lean{RObj.represents_iff_eval}, \lean{RObj.power_transpose_unique}).
+\end{theorem}
+
+\begin{theorem}[Exponentials]\label{thm:exp}
+$Y^X$ is the subobject of $P(X \times Y)$ cut out by the strict predicate ``single-valued and total'' (\lean{Tree.RObj.funcPred}, \lean{Tree.RObj.exp}). There is an evaluation $\mathrm{ev} : Y^X \times X \to Y$ (\lean{Tree.RObj.evR}) and for every $H : Z \times X \to Y$ a transpose $\Lambda H : Z \to Y^X$ (\lean{Tree.RObj.curryR}) with $\mathrm{ev} \circ (\Lambda H \times \mathrm{id}) \equiv H$ (\lean{Tree.RObj.exp_beta}) and $G \equiv \Lambda H$ for every $G$ with $\mathrm{ev} \circ (G \times \mathrm{id}) \equiv H$ (\lean{Tree.RObj.exp_unique}, packaged as \lean{Tree.RObj.exponential}).
+\end{theorem}
+
+\begin{theorem}[Elementary topos, in Mathlib's vocabulary]\label{thm:topos}
+The chosen terminal object and products make $\RT$ a \texttt{CartesianMonoidalCategory} (\lean{RObj.cartesianMonoidal}); the transpose satisfies $\beta$ and uniqueness on the quotient (\lean{RObj.curryM_beta}, \lean{RObj.curryM_unique}); every object is \texttt{Closed} and $\RT$ is \texttt{MonoidalClosed} (\lean{RObj.monoidalClosed}), which at the Mathlib revision used is the official reading of ``cartesian closed''. With \cref{thm:category,thm:classifier} this gives an instance of \texttt{ElementaryTopos} (\lean{ElementaryTopos}, \lean{RObj.elementaryTopos}, \lean{RObj.is_elementary_topos}), a class stated in the bridge as finite limits, monoidal closure and a subobject classifier, since Mathlib has no such class. The power-object characterization is also packaged (\lean{RObj.elementary_topos}).
+\end{theorem}
+
+\subsection{Presentation by partitioned assemblies}\label{sec:presentation}
+
+\begin{theorem}\label{thm:presentation}
+Every object is covered by a partitioned assembly (\lean{Tree.RObj.covRel_cover}), and partitioned assemblies are projective in $\RT$ (\lean{Tree.RObj.partitioned_projective}); every morphism is induced by a tracked function between canonical covers (\lean{Tree.RObj.mor_lift}), uniquely up to the codomain's equality (\lean{Tree.RObj.mor_lift_unique}), and every tracked function respecting equality induces a morphism (\lean{Tree.RObj.mor_of_tracked}). In the bridge: covers are exactly Mathlib's epimorphisms (\lean{RObj.isCoverR_iff_epi}); partitioned assemblies are Mathlib-\texttt{Projective} and $\RT$ has \texttt{EnoughProjectives} (\lean{RObj.partitioned_isProjective}, \lean{RObj.projectivePresentation}); and the explicit category of partitioned assemblies equipped with a realized equivalence relation, with tracked functions modulo realized equality as morphisms, is equivalent to $\RT$ (\lean{PartitionedRelation.equivalence}, \lean{PartitionedRelation.partitioned_presentation}).
+\end{theorem}
+This is the concrete content of the statement that $\RT$ is the exact completion of its partitioned assemblies, the theorem of \citet{CarboniCeliaMagno1982} on the free exact category on a left exact one as applied to realizability by \citet{RobinsonRosolini1990} and \citet{Carboni1995}, with \citet{CarboniVitale1998} and \citet{Menni2003} on when such completions are toposes and \citet{Frey2019} on partitioned assemblies \standard. The abstract universal property is not formalized, because Mathlib has no exact-completion construction.
+
+\subsection{Discrete objects}
+
+Let $\nabla 2$ be the two-element assembly in which every tree realizes both elements (\lean{Tree.RObj.nabla2}). An object $X$ is \emph{discrete} (\lean{Tree.RObj.Discrete}) when for every object $K$ and every $F : \nabla 2 \times K \to X$ there is a tree $e$ such that $F\,(\mathrm{true},k)\,x\,a$ and $F\,(\mathrm{false},k)\,x'\,b$ yield $\Eval\,e\,(\tri a b)\,c$ with $E\,x\,x'\,c$.
+
+\begin{theorem}\label{thm:discrete}
+$X$ is discrete iff it is covered by an assembly that is both partitioned and modest (\lean{Tree.RObj.discrete_iff}). Every PER is discrete (\lean{Tree.RObj.per_discrete}); $\nabla 2$ is not (\lean{Tree.RObj.nabla2_not_discrete}).
+\end{theorem}
+The parameter object $K$ is essential: applying discreteness with the collection of all pairs of points sharing a witness as parameter yields one tree proving any two such points equal, and that uniformity makes the cover single-valued. This is the internal, parametrized form of orthogonality to $\nabla 2$; the classical treatment is \citet{HRR1990}. The three nested classes, predicates on trees (code), their quotients (discrete objects) and the quotients whose equality carries no evidence (PERs, behaviours), are the lower panel of \cref{fig:layers}.
+
+\begin{figure}[t]
+\centering
+\input{fig-layers}
+\caption{From five rules to a topos: each layer is built from the one above. Inside the topos, code covers the discrete objects, among which behaviours are those whose equality carries no evidence.}\label{fig:layers}
+\end{figure}

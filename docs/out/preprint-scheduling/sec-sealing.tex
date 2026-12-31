@@ -1,0 +1,24 @@
+\section{Sealing preserves parametricity}\label{sec:sealing}
+
+disp checks a function against a function type by applying it to a sealed hypothesis, a fresh value the program may not inspect, and checking the result; a ``walker'' enforces the seal. Its design keeps one metatheorem outside the trusted core: that sealing preserves parametricity, to be proved with a step-indexed logical relation. In tree calculus the metatheorem has a direct operational proof.
+
+\paragraph{Evaluation on trees with holes.}
+Trees with holes (\lean{HTree}) add a constructor for sealed hypotheses. The relation \lean{EvalH} runs disp's evaluation, with its step count, on such trees: a hole may be copied and built into data, but no rule applies a hole, triages on a hole, or decides whether a value whose head is a hole is a constant function. A value is certainly not a constant function, whatever fills its holes, only if it is a leaf, a stem, or a fork whose head is neither a leaf nor a hole (\lean{HTree.NotK}).
+
+\begin{theorem}[one run stands for all, \lean{EvalH.fill}]
+If disp's evaluation runs on trees with holes from $a$ and $b$ to $r$ at cost $n$, then for every way $\sigma$ of filling the holes with trees, disp's evaluator runs from $a\sigma$ and $b\sigma$ to $r\sigma$, at cost $n$.
+\end{theorem}
+
+The proof is a simulation, not a logical relation: tree terms have no binders, so a hole is an atom, and the only rules that could see through one are the ones \lean{EvalH} omits. Parametricity follows.
+
+\begin{theorem}[\lean{sealed_free_theorem}, \lean{sealed_related}]
+If a closed function, run on a sealed hypothesis, finishes with result $t$ at cost $n$, then for every relation $R$ and every pair of arguments related by $R$, disp's evaluator answers both at cost $n$ with results of the same skeleton $t$, holes filled by the two arguments. The function is related to itself, by the approximation relation of relational Löb, from $R$ to the skeleton relation of $R$, for every $R$.
+\end{theorem}
+
+The step count is part of the conclusion: a parametric function's cost does not depend on its argument. \Cref{sec:improve} uses exactly this to compute the cost of an unfolding once for every $f$.
+
+\paragraph{A walker that runs.}
+The function \lean{runH} evaluates on trees with holes with a fuel bound and answers nothing where \lean{EvalH} has no rule. It is sound (\lean{runH_sound}), so a sealed run it finds stands for every run (\lean{runH_fill}); the kernel can find such runs by evaluation.
+
+\paragraph{The K-discard inspects.}
+The refusal to test a value with a hole at its head is not optional. The K-discard asks whether $x\,z$ is $\tri\,\tri\,w$, and that question inspects the head of $x\,z$. With $x = \lambda z.\,\tri\,z\,\tri$, the S step $\tri\,(\tri x)\,\tri$ answers $\tri$ at once on the argument $\tri$, because $x\,\tri = \tri\,\tri\,\tri$ is a constant function, and goes on to apply $x\,z$ on the argument $\tri\,\tri$ (\lean{kdiscard_inspects}). A walker that refuses triage on a hypothesis must also refuse at this test \argued; I have not checked whether disp's does.

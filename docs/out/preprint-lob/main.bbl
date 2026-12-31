@@ -1,0 +1,264 @@
+\begin{thebibliography}{34}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Artemov and Kuznets(2014)]{ArtemovKuznets2014}
+Sergei Artemov and Roman Kuznets.
+\newblock Logical omniscience as infeasibility.
+\newblock \emph{Annals of Pure and Applied Logic}, 165\penalty0 (1):\penalty0
+  6--25, 2014.
+\newblock \doi{10.1016/j.apal.2013.07.003}.
+
+\bibitem[Bader(2026)]{TreeCalcSpec}
+Johannes Bader.
+\newblock Tree calculus: Specification.
+\newblock \url{https://treecalcul.us/specification/}, 2026.
+\newblock Accessed 9 October 2026.
+
+\bibitem[Balbiani et~al.(2016)Balbiani, Fern{\'a}ndez-Duque, and
+  Lorini]{BalbianiFernandezDuqueLorini2016}
+Philippe Balbiani, David Fern{\'a}ndez-Duque, and Emiliano Lorini.
+\newblock A logical theory of belief dynamics for resource-bounded agents.
+\newblock In \emph{Proceedings of the 15th International Conference on
+  Autonomous Agents and Multiagent Systems (AAMAS 2016)}, 2016.
+\newblock \url{https://ifaamas.org/Proceedings/aamas2016/pdfs/p644.pdf}.
+
+\bibitem[Barasz et~al.(2014)Barasz, Christiano, Fallenstein, Herreshoff,
+  LaVictoire, and Yudkowsky]{BaraszEtAl2014}
+Mihaly Barasz, Paul Christiano, Benja Fallenstein, Marcello Herreshoff, Patrick
+  LaVictoire, and Eliezer Yudkowsky.
+\newblock Robust cooperation in the prisoner's dilemma: Program equilibrium via
+  provability logic.
+\newblock arXiv:1401.5577, 2014.
+\newblock Version 2, 2021.
+
+\bibitem[Chen et~al.(2021)Chen, van Ditmarsch, Greco, and
+  Tzimoulis]{ChenEtAl2021}
+Jinsheng Chen, Hans van Ditmarsch, Giuseppe Greco, and Apostolos Tzimoulis.
+\newblock Neighbourhood semantics for graded modal logic.
+\newblock \emph{Bulletin of the Section of Logic}, 50\penalty0 (3):\penalty0
+  373--395, 2021.
+\newblock \doi{10.18778/0138-0680.2021.12}.
+
+\bibitem[Critch(2019)]{Critch2019}
+Andrew Critch.
+\newblock A parametric, resource-bounded generalization of {L}{\"o}b's theorem,
+  and a robust cooperation criterion for open-source game theory.
+\newblock \emph{The Journal of Symbolic Logic}, 84\penalty0 (4):\penalty0
+  1368--1381, 2019.
+\newblock \doi{10.1017/jsl.2017.42}.
+\newblock Preprint arXiv:1602.04184.
+
+\bibitem[Critch et~al.(2022)Critch, Dennis, and
+  Russell]{CritchDennisRussell2022}
+Andrew Critch, Michael Dennis, and Stuart Russell.
+\newblock Cooperative and uncooperative institution designs: Surprises and
+  problems in open-source game theory.
+\newblock arXiv:2208.07006, 2022.
+
+\bibitem[de~Moura and Ullrich(2021)]{deMouraUllrich2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {L}ean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer
+  Science, pages 625--635, 2021.
+\newblock \doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem[de~Paiva(1989)]{dePaiva1989}
+Valeria C.~V. de~Paiva.
+\newblock A {D}ialectica-like model of linear logic.
+\newblock In \emph{Category Theory and Computer Science}, Lecture Notes in
+  Computer Science, pages 341--356. Springer, 1989.
+\newblock \doi{10.1007/BFb0018360}.
+
+\bibitem[disp()]{disp}
+disp.
+\newblock disp.
+\newblock \url{https://github.com/libdither/disp}, 2026.
+\newblock Read for this paper at commit fe53c8a.
+
+\bibitem[Dolgorukov et~al.(2024)Dolgorukov, Galimullin, and
+  Gladyshev]{DolgorukovGalimullinGladyshev2024}
+Vitaliy Dolgorukov, Rustam Galimullin, and Maksim Gladyshev.
+\newblock Dynamic epistemic logic of resource bounded information mining
+  agents.
+\newblock In \emph{Proceedings of the 23rd International Conference on
+  Autonomous Agents and Multiagent Systems (AAMAS 2024)}, pages 481--489, 2024.
+\newblock \url{https://ifaamas.org/Proceedings/aamas2024/pdfs/p481.pdf}.
+
+\bibitem[Dorsch et~al.(2019)Dorsch, Milius, and
+  Schr{\"o}der]{DorschMiliusSchroeder2019}
+Ulrich Dorsch, Stefan Milius, and Lutz Schr{\"o}der.
+\newblock Graded monads and graded logics for the linear time -- branching time
+  spectrum.
+\newblock In Wan Fokkink and Rob van Glabbeek, editors, \emph{30th
+  International Conference on Concurrency Theory (CONCUR 2019)}, volume 140 of
+  \emph{Leibniz International Proceedings in Informatics (LIPIcs)}, pages
+  36:1--36:16. Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik, 2019.
+\newblock \doi{10.4230/LIPIcs.CONCUR.2019.36}.
+
+\bibitem[Duclaux et~al.(2026{\natexlab{a}})Duclaux, Formenti, Cobben,
+  Sch{\"o}lkopf, and Jin]{DuclauxEtAl2026}
+Colomban Duclaux, Riccardo Formenti, Pepijn Cobben, Bernhard Sch{\"o}lkopf, and
+  Zhijing Jin.
+\newblock Proving your way to cooperation: Formalizing proof-based open source
+  game theory in {L}ean.
+\newblock In \emph{AI4Math Workshop at ICML 2026}, 2026{\natexlab{a}}.
+\newblock OpenReview Wc5TAIUC8k.
+
+\bibitem[Duclaux et~al.(2026{\natexlab{b}})]{DuclauxRepo}
+Colomban Duclaux et~al.
+\newblock open-source-game-theory.
+\newblock \url{https://github.com/ColombanD/open-source-game-theory},
+  2026{\natexlab{b}}.
+\newblock Main branch at commit 5a1bc15, 23 September 2026.
+
+\bibitem[{FormalizedFormalLogic}(2026)]{Foundation}
+{FormalizedFormalLogic}.
+\newblock Foundation: Formalization of mathematical logic.
+\newblock \url{https://github.com/FormalizedFormalLogic/Foundation}, 2026.
+\newblock Lean 4 library.
+
+\bibitem[Gross et~al.(2016)Gross, Gallagher, and
+  Fallenstein]{GrossGallagherFallenstein2016}
+Jason Gross, Jack Gallagher, and Benya Fallenstein.
+\newblock {L}{\"o}b's theorem: A functional pearl of dependently typed quining.
+\newblock
+  \url{https://people.csail.mit.edu/jgross/personal-website/papers/2016-lob-icfp-2016-draft.pdf},
+  March 2016.
+\newblock Submitted to ICFP 2016; code at
+  \url{https://github.com/JasonGross/lob-paper}.
+
+\bibitem[Hansen et~al.(2009)Hansen, Kupke, and Pacuit]{HansenKupkePacuit2009}
+Helle~Hvid Hansen, Clemens Kupke, and Eric Pacuit.
+\newblock Neighbourhood structures: Bisimilarity and basic model theory.
+\newblock \emph{Logical Methods in Computer Science}, 5\penalty0 (2), 2009.
+\newblock \doi{10.2168/LMCS-5(2:2)2009}.
+
+\bibitem[Jay(2021)]{Jay2021}
+Barry Jay.
+\newblock Reflective programs in tree calculus, 2021.
+\newblock Draft monograph with Coq proofs,
+  \url{https://github.com/barry-jay-personal/tree-calculus}.
+
+\bibitem[Jay(2024)]{JayBlog2024}
+Barry Jay.
+\newblock Calculus or calculi.
+\newblock Blog post,
+  \url{https://github.com/barry-jay-personal/blog/blob/main/2024-12-12-calculus-calculi.md},
+  December 2024.
+
+\bibitem[Jay(2025)]{Jay2025}
+Barry Jay.
+\newblock Typed program analysis without encodings.
+\newblock In \emph{Proceedings of the 2025 ACM SIGPLAN International Workshop
+  on Partial Evaluation and Program Manipulation (PEPM 2025)}, pages 54--65,
+  2025.
+\newblock \doi{10.1145/3704253.3706138}.
+
+\bibitem[Jay and Given-Wilson(2011)]{JayGivenWilson2011}
+Barry Jay and Thomas Given-Wilson.
+\newblock A combinatory account of internal structure.
+\newblock \emph{The Journal of Symbolic Logic}, 76\penalty0 (3):\penalty0
+  807--826, 2011.
+\newblock \doi{10.2178/jsl/1309952521}.
+
+\bibitem[LaVictoire et~al.(2014)LaVictoire, Fallenstein, Yudkowsky, Barasz,
+  Christiano, and Herreshoff]{LaVictoireEtAl2014}
+Patrick LaVictoire, Benja Fallenstein, Eliezer Yudkowsky, Mihaly Barasz, Paul
+  Christiano, and Marcello Herreshoff.
+\newblock Program equilibrium in the prisoner's dilemma via {L}{\"o}b's
+  theorem.
+\newblock In \emph{First Workshop on Multiagent Interaction without Prior
+  Coordination (MIPC 2014), at AAAI 2014}, 2014.
+\newblock
+  \url{https://mipc.inf.ed.ac.uk/2014/papers/mipc2014_lavictoire_etal.pdf}.
+
+\bibitem[Levesque(2026{\natexlab{a}})]{LevesqueChecker}
+Maxine Levesque.
+\newblock Running programs on unknowns: sealed evaluation, splitting and a
+  proved symbolic machine for a type checker on tree calculus.
+\newblock Draft, \texttt{docs/out/checker/} in
+  \url{https://github.com/maxinelevesque/tree-semantics}, 2026{\natexlab{a}}.
+
+\bibitem[Levesque(2026{\natexlab{b}})]{LevesqueSynthesis}
+Maxine Levesque.
+\newblock Tree calculus: meaning and cost, formalized in {L}ean.
+\newblock Draft, \texttt{docs/out/synthesis/} in
+  \url{https://github.com/maxinelevesque/tree-semantics}, 2026{\natexlab{b}}.
+
+\bibitem[Levine(2026)]{Levine2026}
+Lionel Levine.
+\newblock Math for {AI} safety: an invitation for mathematicians.
+\newblock arXiv:2609.15289, 2026.
+
+\bibitem[L{\"o}b(1955)]{Lob1955}
+M.~H. L{\"o}b.
+\newblock Solution of a problem of {L}eon {H}enkin.
+\newblock \emph{Journal of Symbolic Logic}, 20\penalty0 (2):\penalty0 115--118,
+  1955.
+\newblock \doi{10.2307/2266895}.
+
+\bibitem[{Machine Intelligence Research Institute}(2015)]{ModalCombat}
+{Machine Intelligence Research Institute}.
+\newblock provability.
+\newblock \url{https://github.com/machine-intelligence/provability}, 2015.
+\newblock Haskell program computing the outcomes of modal agents.
+
+\bibitem[Milius et~al.(2015)Milius, Pattinson, and
+  Schr{\"o}der]{MiliusPattinsonSchroeder2015}
+Stefan Milius, Dirk Pattinson, and Lutz Schr{\"o}der.
+\newblock Generic trace semantics and graded monads.
+\newblock In Lawrence~S. Moss and Pawe{\l} Soboci{\'n}ski, editors, \emph{6th
+  Conference on Algebra and Coalgebra in Computer Science (CALCO 2015)},
+  volume~35 of \emph{Leibniz International Proceedings in Informatics
+  (LIPIcs)}, pages 253--269. Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r
+  Informatik, 2015.
+\newblock \doi{10.4230/LIPIcs.CALCO.2015.253}.
+
+\bibitem[Orchard et~al.(2019)Orchard, Liepelt, and {Eades
+  III}]{OrchardLiepeltEades2019}
+Dominic Orchard, Vilem-Benjamin Liepelt, and Harley {Eades III}.
+\newblock Quantitative program reasoning with graded modal types.
+\newblock \emph{Proceedings of the ACM on Programming Languages}, 3\penalty0
+  (ICFP):\penalty0 1--30, 2019.
+\newblock \doi{10.1145/3341714}.
+
+\bibitem[Saitou and Noguchi(2026)]{SaitouNoguchi2026}
+Shogo Saitou and Mashu Noguchi.
+\newblock Mechanizing {G}{\"o}del's incompleteness theorems and provability
+  logic.
+\newblock arXiv:2609.13780, 2026.
+
+\bibitem[Smirnov(2008)]{Smirnov2008}
+A.~L. Smirnov.
+\newblock Graded monads and rings of polynomials.
+\newblock \emph{Journal of Mathematical Sciences}, 151\penalty0 (3):\penalty0
+  3032--3051, 2008.
+\newblock \doi{10.1007/s10958-008-9013-7}.
+
+\bibitem[Solaki and Smets(2018)]{SolakiSmets2018}
+Anthia Solaki and Sonja Smets.
+\newblock The effort of reasoning: Modelling the inference steps of boundedly
+  rational agents.
+\newblock In \emph{Logic, Language, Information, and Computation (WoLLIC
+  2018)}, Lecture Notes in Computer Science, pages 307--324, 2018.
+\newblock \doi{10.1007/978-3-662-57669-4_18}.
+
+\bibitem[Stevens(2016)]{StevensNote2016}
+Patrick Stevens.
+\newblock Parametric bounded version of {L}{\"o}b's theorem.
+\newblock
+  \url{https://www.patrickstevens.co.uk/misc/ParametricBoundedLoeb2016/ParametricBoundedLoeb2016.pdf},
+  2016.
+
+\bibitem[Tennenholtz(2004)]{Tennenholtz2004}
+Moshe Tennenholtz.
+\newblock Program equilibrium.
+\newblock \emph{Games and Economic Behavior}, 49\penalty0 (2):\penalty0
+  363--373, 2004.
+\newblock \doi{10.1016/j.geb.2004.02.002}.
+
+\end{thebibliography}

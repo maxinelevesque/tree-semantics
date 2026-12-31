@@ -1,0 +1,35 @@
+\section{Limits and what is not proved}\label{sec:limits}
+
+The checked conclusions are about their definitions. I collect the remaining obligations here so that a proved total count, a table check, or an input-recovery theorem cannot be read as settling a stronger implementation claim.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.71\linewidth}@{}}
+\caption{Scope boundaries and open obligations.}\label{tab:limits}\\
+\toprule
+part & not proved here \\
+\midrule
+\endfirsthead
+\toprule
+part & not proved here \\
+\midrule
+\endhead
+named substrate & Renaming equivariance for symmetric self-rules; a graph-isomorphism semantics equivalent to the chosen oriented relation; termination of arbitrary nets. Normality does not exclude every vicious circle. \\
+eager compilation & Full abstraction against arbitrary net contexts; adequacy for non-strict source normalization; equivalence with an external reducer. The carrier of the net PCA is trees, not arbitrary net normal forms. \\
+exact cost & Individual equality of strict derivation volumes and every finishing trace's D/E/burn multiplicities. The local contextual count excludes independently performed context work. \\
+resource laws & A categorical comonoid presentation or contextual equivalence from the concrete readback observations; a minimal history-size theorem from the signed footprint bound. \\
+causal computation & Infinite event structures; a computable worklist implementation of the classical round function or greedy existence proof; transport, capacity and allocation costs. \\
+guarded semantics & A new termination theorem from well-founded induction on an already finishing run; a tripos-to-topos construction or equivalence with realizability-valued presheaves; numerical evaluation budgets from an arbitrary causal order. \\
+need compilation & General new-dispatcher soundness and adequacy, recursive suspended S/triage, standardization and lazy completeness. Arbitrary fanout still needs a supplied copy-tail certificate; the unconditional spine compiler exposes two copies. Exhaustiveness of the concrete S example's supplied body-label lists as structural body-event filters is not established by the exported count statements. \\
+sharing comparisons & Need counts for the wide-input or memo-tower families; L\'evy-family optimality; an unbounded family of nets-over-heap advantages. Memo lookups are uncharged, and heap observations exclude input conversion and expanded serialization. \\
+history & A record-labelled loop lemma on arbitrary intermediate reachable states; a full preserved ordinary/archive pairing; projection of arbitrary history runs to eager runs; a RevTC net implementation. \\
+textual reversibility & Proposition 6 for nets or for the paper's $\to^+$ closing arms remains open. The checked obstruction concerns strict one-step textual reduction with symmetric equations; the compound example also fixes once-occurring names. Propositions 4--5, a general literal-to-fresh-variant bridge and correspondence with port graphs are not proved here. \\
+LTC and disp \disp & LTC adequacy, unrestricted normalization and TC-to-LTC compiler correctness; individual net/source pulse equalities; conformance to disp's own reducer; verification of the lattice projection and fairness contracts. See the historical scope in \cref{sec:disp}. \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Three questions I would pursue next.}
+First, the eager labelled-volume obligation is sharply stated and independent of total cost. A labelled refinement of the local simulation should be attempted before identifying physical resource pulses with source volumes \argued. Second, a general suspended-region relation must cover both S branches and a shared consumer attachment; neither the root-demand theorem nor the infinite spine fragment supplies that induction. Third, the finite causal order suggests an infinite unfolding with productive round observations, but the present definitions rely on a finishing witness. Extending them requires a construction rather than removing the finiteness premise from the statements \openproblem.
+
+\paragraph{What the checks do and do not establish.}
+The module checks recorded in the development log establish that the Lean statements follow from the definitions. The paper's generated index establishes textual name resolution and source locations; it does not establish compilation of the generated name-check file, or fidelity of every prose transcription. The latter file must be checked remotely after integration, when final imports are fixed. The comparisons most exposed to interpretation errors are the distinction between a source charge and a net pulse, between one suspension occurrence and a repeated application key, and between initial-input recovery and labelled intermediate inversion. I have stated each separately.
+
+No elapsed-time measurements, physical speedups or claims about TC-Net's own reducer are made. The abstract processor inequalities and actual counted heap traces provide operational evidence in their specified models. Relating those models to a running system remains separate work.

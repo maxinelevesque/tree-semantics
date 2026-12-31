@@ -1,0 +1,84 @@
+\section{Events, parallel rounds and causal time}\label{sec:causal}
+
+\subsection{The event order of a finishing computation}
+
+An event label is the oriented pair of agent names consumed by a firing (\lean{Ix.Event.Label}). The labelled relation retains this pair, and a labelled run retains its ordered list. For a deterministic table a fixed source and label have a unique target (\lean{Ix.Event.LStep.deterministic}). The labelled diamond preserves the two different event labels while commuting them (\lean{Ix.Event.labelled_diamond}).
+
+An event cannot repeat in a well-formed run: after its cells have been consumed, the ancestry antichain prevents their names from becoming live again. Two finishing runs from the same source have event lists related by a permutation \checked{} (\lean{Ix.Event.Run.nodup}, \lean{Ix.Event.Run.perm}, \lean{Ix.Event.event_invariance}). A finishing witness therefore supplies a finite enumeration of an intrinsic event carrier, rather than choosing which events exist.
+
+For occurring events $a,b$, define $a\prec b$ to mean that $a$ precedes $b$ in every finishing run (\lean{Ix.Event.Causes}). This choice matters. An interaction can enable a pair of old agents by rewiring their principal ports together. A dependency need not be recorded in the ancestry of a newly created name. Creation gives sufficient causal edges; universal precedence also sees these rewiring edges. The resulting relation is strict and well-founded on the finite carrier (\lean{Ix.Event.Finishing.time}).
+
+\begin{theorem}[Runs are exactly linear extensions; \checked]\label{thm:extensions}
+For a well-formed source admitting a finishing run in a well-formed deterministic table, every finishing run is a linear extension of $\prec$. Conversely, every linear extension is realized by a finishing run to the reference normal form (\lean{Ix.Event.Run.linearExtension}, \lean{Ix.Event.linearExtension_realization}).
+\end{theorem}
+
+The converse contains more than the diamond. The key theorem says that, after an arbitrary executable prefix, a remaining occurring event is enabled as soon as every strict cause has fired (\lean{Ix.Event.enabledAfterCauses}). For its proof, consider a firing that first enables an event which was previously disabled. A backward-enabling argument makes this firing precede the event in every competing finishing run. Residual persistence lets that critical firing be moved through the competing prefix. Thus a disabled remaining event has an unfired universal cause. There is no hidden assumption that an arbitrary causal layering is executable.
+
+To realize a linear extension, take its first remaining event. All its causes are earlier, hence already performed; the enabling theorem permits it to fire. Repeat, preserving the residual order and using the labelled diamond to compare endpoints. The finite-prefix version also says that every actual prefix is predecessor closed in the intrinsic order (\lean{Ix.Event.Run.prefix_order}). These are finite terminating computations; an infinite unfolding is not built here.
+
+\subsection{Work and span}
+
+Work is the number of intrinsic events, hence the length of any finishing run. Depth is the recursively defined maximum predecessor depth plus one, with minimal events at depth zero. Span is zero for no events and otherwise one plus maximum depth (\lean{Ix.Event.Finishing.span}). It is independent of the finishing witness and is at most work (\lean{Ix.Event.Finishing.span_independent}, \lean{Ix.Event.Finishing.span_le_work}).
+
+A maximal round is a nonempty actual labelled run firing exactly those events enabled at its source. It does not include events first enabled halfway through that round. Its sequential enumeration is immaterial to its endpoint. A sequence of such rounds to normality is \lean{Ix.Event.MaximalRounds}.
+
+\begin{theorem}[Maximal rounds are span; \checked]\label{thm:rounds}
+Every maximal-round normalization performs an event in its depth-indexed round and has exactly span many rounds. Such a normalization exists whenever a finishing witness exists (\lean{Ix.Event.MaximalRounds.stage_eq_depth}, \lean{Ix.Event.MaximalRounds.count_eq_span}, \lean{Ix.Event.maximalRounds_exists}).
+\end{theorem}
+
+The proof uses the enabling characterization to identify each successive frontier. If an event is omitted from a maximal round, an unfired cause prevents it from being enabled. Conversely all events with completed causes belong to the next frontier. This identifies the frontier schedule with least causal depth. It also explains why a round must be defined by the events enabled at its start: including newly enabled events would collapse several depths.
+
+\begin{example}[Copying work and time; \checked]\label{ex:copy}
+Put one duplicator against a closed constructor tree $t$, exposing its two outputs. Every finishing run has
+\[
+\work=\sz t,\qquad \spanop=\mathit{treeDepth}(t)+1
+\]
+(\lean{Ix.Event.Copy.copy_work}, \lean{Ix.Event.Copy.copy_span}). Its event order is strict tree ancestry (\lean{Ix.Event.Copy.copy_causes_iff}). The depth convention gives a leaf depth zero, so its one copying event takes one round.
+\end{example}
+
+For a chain of stems, work and span coincide. A branching tree allows different child copies at the same causal depth. These observations follow from the displayed formulas \argued; they assert no communication or allocation bound. A copier's material work and its ideal parallel depth are different quantities even in this simplest example.
+
+\subsection{A synchronous function and processor bounds}
+
+The operation \lean{Ix.Rounds.round} chooses a finite enumeration of enabled pairs and executes that entire initial batch. It is defined on arbitrary nets, fixing malformed inputs by convention, and fixes normal nets. On well-formed sources it agrees with the endpoint of every maximal round (\lean{Ix.Rounds.round_eq_target}). For a source with a finishing witness, iterating it for exactly span rounds reaches the reference result with the intrinsic work; asynchronous finishing runs agree on result and work \checked{} (\lean{Ix.Rounds.normalize}, \lean{Ix.Rounds.agrees_async}).
+
+This total function uses classical choice of finite support and a batch. It is not an executable enumeration of the function store. Its mathematical content is independence from that choice. A concrete worklist implementation would need a representation refinement and its own cost account \openproblem.
+
+A processor plan assigns each event a natural-number stage, strictly increasing on causal edges, bounded by a horizon $T$, with no more than $p$ events at a stage (\lean{Causal.Sched.Plan}). Every plan satisfies
+\begin{equation}\label{eq:lower}
+\spanop\le T,\qquad \work\le pT
+\qquad\text{\checked{} (\lean{Causal.Sched.Plan.lower}).}
+\end{equation}
+A greedy plan has two conditions: every round $t<T$ is nonempty, and no ready event waits through an underfull round (\lean{Causal.Sched.Greedy}). Here ready at $t$ means that all strict causes have stages below $t$; in an underfull round its stage must be at most $t$. For positive $p$ a greedy plan satisfies the integer Graham bound
+\begin{equation}\label{eq:graham}
+pT\le\work+(p-1)\spanop
+\qquad\text{\checked{} (\lean{Causal.Sched.greedy_graham}).}
+\end{equation}
+Greedy plans exist without assuming this inequality as an invariant (\lean{Causal.Sched.greedy_exists}). The proof minimizes the sum of event stages among plans: moving a ready event to an earlier unfilled slot would contradict minimality. It then trims the horizon to one past the last occupied stage, or zero for no events. Before that trimmed horizon a remaining event has a ready predecessor or is itself ready, so the no-delay condition excludes an empty round. Underfull rounds are bounded by causal depth, giving \cref{eq:graham}. The construction is noncomputable and does not prescribe tie-breaking.
+
+For a net run these order-theoretic schedules execute. Every round-respecting tie-breaking serializes to an actual finishing run; all remaining events assigned to a round are enabled at its boundary (\lean{Causal.Run.run_ordered}, \lean{Causal.Run.enabled_in_round}). In particular, for every positive processor count there is a greedy plan meeting \cref{eq:graham} whose serialization is an actual run (\lean{Causal.Run.greedy_runs}). One event per processor per round is the stipulated unit. The bound includes no wire length, contention, input transfer or hardware cycle cost.
+
+\subsection{Later as causal shift}
+
+A causal time is a transitive, irreflexive, well-founded order (\lean{Causal.Time}). For downward closed predicates, $(\later P)(e)$ means $P(e')$ for every strict predecessor $e'\prec e$. For presheaves the same construction retains a compatible family of predecessor elements. Compatibility is essential: an arbitrary list of predecessor values need not define a section.
+
+For a presheaf $X$ on natural-number time,
+\[
+(\later X)(0)\cong1,\qquad (\later X)(n+1)\cong X(n).
+\]
+These are inverse presheaf maps, including the restriction and next equations \checked{} (\lean{Causal.Shift.laterShiftIso}). Evaluation at the greatest predecessor gives the successor map; restriction reconstructs the matching family. Thus the construction agrees with the familiar later of the topos of trees \citep{BMSS12}, rather than merely resembling it pointwise.
+
+A strictly increasing schedule $s:E\to\mathbb N$ induces pullback and a natural comparison
+\[
+s^*(\later X)\longrightarrow\later(s^*X)
+\qquad\text{(\lean{Causal.Schedule.pullLater}).}
+\]
+Strict increase sends each causal predecessor to an earlier numerical stage, allowing restriction to that stage. This is a comparison map, not an asserted isomorphism. For causal time with finite predecessor sets (\lean{Causal.FinitePast}), causal depth is the least natural-valued schedule (\lean{Causal.depth_least}). On the finite event order of a finishing run, span therefore measures the least horizon needed by an unconstrained causal clock, agreeing with the operational maximal rounds.
+
+On any such time, a map from later $X$ to $X$ has a unique compatible fixed section, by well-founded recursion \checked{} (\lean{Causal.Presheaf.lob}). On a finite run this principle alone is well-founded induction; it supplies no additional termination result for a net whose finishing witness has already been assumed.
+
+\subsection{The realized version, briefly}
+
+The causal tripos uses tree-realized predicates downward closed in time, with one realizer uniform in the point and event (\lean{Causal.Tripos.CPred}, \lean{Causal.Tripos.CEnt}). Realized Kripke implication is right adjoint to conjunction (\lean{Causal.Tripos.CPred.imp_adj}); quantification and a generic predicate are also constructed in the module chain. Its later suspends the realizers as well as quantifying over strict predecessors. The same executable L\"ob realizer as in the numerical development realizes the causal rule \checked{} (\lean{Causal.Tripos.CPred.lob}).
+
+Suspension is computationally necessary. On a concrete three-event rewiring run, plain shifting does not preserve a forcing entailment, whereas the suspended later does (\lean{Causal.Tripos.rewire_shift_not_mono}, \lean{Causal.Tripos.rewire_later_mono}). Uniformly forcing all shifted thunks would contradict the absence of a total forcing program. This is a uniform-realizability obstruction, distinct from the order-theoretic induction above. No equivalence between the resulting realizability category and a presheaf category is asserted; the topos comparisons are outside this paper's scope.

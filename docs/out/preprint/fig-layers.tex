@@ -1,0 +1,23 @@
+% The one figure: from five rules to a topos. Redrawn in TikZ from docs/figures/layers.svg.
+\begin{tikzpicture}[
+  x=1mm, y=1mm, font=\small,
+  layer/.style={draw=gray!70, rounded corners=2pt, line width=0.5pt, inner sep=0pt, text width=120mm, minimum height=13mm, align=left},
+  inner/.style={draw=gray!70, rounded corners=2pt, line width=0.5pt, inner sep=0pt, align=left},
+  arr/.style={-{Stealth[length=2mm]}, gray!80, line width=0.5pt},
+  ttl/.style={font=\small\bfseries},
+  sub/.style={font=\footnotesize, text=black!65},
+]
+\node[layer] (alg) at (0,0) {\hspace{3mm}\parbox{114mm}{\textbf{Tree algebra}\\[1pt]{\footnotesize\color{black!65}Any model of the five rules. Rigid, not extensional, necessarily partial.}}};
+\node[layer, below=4mm of alg] (eager) {\hspace{3mm}\parbox{114mm}{\textbf{Trees under eager evaluation}\\[1pt]{\footnotesize\color{black!65}A partial combinatory algebra. Same maps as first-order programs and partial recursive functions.}}};
+\node[layer, below=4mm of eager] (tripos) {\hspace{3mm}\parbox{114mm}{\textbf{Tripos}\\[1pt]{\footnotesize\color{black!65}Predicates valued in sets of trees. One entails another by a single tree, uniformly.}}};
+\node[draw=blue!60!black, fill=blue!60!black!8, rounded corners=2pt, line width=0.8pt, inner sep=0pt, text width=120mm, minimum height=44mm, below=4mm of tripos, anchor=north, align=left] (topos) {};
+\node[anchor=north west, font=\small\bfseries] at ([xshift=3mm,yshift=-2.5mm]topos.north west) {Realizability topos, with the tripos of any Kleene algebra on the numbers};
+\node[inner, text width=44mm, minimum height=18mm, anchor=north west] (code) at ([xshift=3mm,yshift=-9mm]topos.north west) {\hspace{2mm}\parbox{40mm}{\textbf{Code}\\[1pt]{\footnotesize\color{black!65}Predicates on trees: the types $\Box A$. Projective, so choice holds over them.}}};
+\node[inner, text width=62mm, minimum height=32mm, anchor=north west] (disc) at ([xshift=55mm,yshift=-9mm]topos.north west) {};
+\node[anchor=north west] at ([xshift=2mm,yshift=-1.5mm]disc.north west) {\parbox{58mm}{\textbf{Discrete objects}\\[1pt]{\footnotesize\color{black!65}Quotients of predicates on trees.}}};
+\node[inner, text width=56mm, minimum height=16mm, anchor=south west] (beh) at ([xshift=3mm,yshift=2.5mm]disc.south west) {\hspace{2mm}\parbox{52mm}{\textbf{Behaviours}\\[1pt]{\footnotesize\color{black!65}Partial equivalence relations: the types $A$. Equality carries no evidence.}}};
+\draw[arr] (alg.south) -- (eager.north);
+\draw[arr] (eager.south) -- (tripos.north);
+\draw[arr] (tripos.south) -- (topos.north);
+\draw[arr] (code.east) -- node[above, font=\footnotesize, text=black!65] {quotient} (disc.west |- code.east);
+\end{tikzpicture}

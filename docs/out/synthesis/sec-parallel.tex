@@ -1,0 +1,66 @@
+\section{Work, span and copies}\label{sec:parallel}
+
+A tree applied to an argument can build a value (leaf, stem), discard the argument (K), share it (S), or inspect it (triage). Among these, S is the only rule whose two premises $x\,z$ and $y\,z$ do not depend on one another, and it is also the only rule that copies its argument. This section draws the consequences for parallel evaluation and for cost.
+
+\subsection{Two bounds in terms of copies}
+
+Give strict evaluation a cost in three parts (\lean{EvalP}). The \emph{work} counts every step. The \emph{span} counts the longest chain of steps that must run one after another, the two premises of the S rule running side by side; the premises of the triage-on-fork rule run in sequence, since the second applies the result of the first. The \emph{copies} count the S steps.
+
+\begin{theorem}\label{thm:worklecopies}
+Work is the cost of strict evaluation and copies are the S steps (\lean{EvalP.evalC}, \lean{EvalP.evalS}); all three quantities are determined by the trees (\lean{EvalP.det}); span never exceeds work (\lean{EvalP.span_le_work}); and
+\[ \work \leq (\mathit{copies} + 1) \cdot \spn \qquad (\text{\lean{EvalP.work_le}}). \]
+With no copies, span equals work (\lean{EvalP.span_eq_work}).
+\end{theorem}
+
+The parallelism of an evaluation, $\work/\spn$, is thus at most one more than its number of copies. At the source, compilation by bracket abstraction adds at most the static height of a function body to the span of running it (\lean{Expr.lam_span}).
+
+The second bound combines the size bound and the linear time bound of \cref{thm:cost}.
+
+\begin{theorem}[\lean{EvalP.cost_le}, \lean{cost_le_copies}]\label{thm:costle}
+For every evaluation of $a$ on $b$ with result $r$, work $w$ and $k$ copies,
+\[ w + 2\,|r| \;\leq\; 2^{k}\,\bigl(2\,(|a| + |b|) + 1\bigr). \]
+\end{theorem}
+\begin{proof}[Sketch]
+Induction on the evaluation, with $w + 2|r|$ as potential. The S rule contributes the factor $2$, since it is the only rule that duplicates its argument, and the K and triage rules contribute nothing.
+\end{proof}
+
+If $2^k \leq N^c$ for the input measure $N = 2(|a| + |b|) + 1$, the work is at most $N^{c+1}$ (\lean{Tree.poly_of_log_copies}); logarithmically many copies give polynomial time. Since triage makes no copies, triage steps contribute to the bound only through the linear factor. For example, the tree \lean{isForkT}, a triage that distinguishes forks from leaves and stems, inspects its argument and makes no copy (\lean{isForkT_no_copies}), and so runs in time linear in its input however large the inspected tree (\lean{isForkT_linear}).
+
+\subsection{A typing discipline that bounds copies}
+
+\Cref{thm:costle} becomes a complexity bound under a typing discipline that bounds copies statically. Types are $\mathsf{data}$, any tree, and $A \multimap B$. Terms are those of a $\lambda$-calculus over trees with a triage former $\mathsf{tri}\,w\,x\,y$, compiled by bracket abstraction, the triage former to the closure $\tri(\tri\,w\,x)\,y$ (\lean{CopyTyped.Tm.compile}). A bound variable of function type may occur at most once in the body of its binder; a variable of type $\mathsf{data}$ may occur freely, since the copies the compiled closure makes of it are counted statically (\lean{CopyTyped.Typed}). Data is never applied, so a program examines a tree only by triage. Constants are any trees at type $\mathsf{data}$, which is never applied, and at function types come from a syntactic class of trees, built from leaves, stems, K-closures and triage closures, none of which copies on any argument (\lean{CopyTyped.Inert.no_copies}); the class contains \lean{isForkT}. There is no recursion. Let $\mathrm{cost}(p)$ be the number of S steps that the compiled closures of $p$ make per call, summed over the abstractions of $p$.
+
+\begin{theorem}[\lean{CopyTyped.closed_copies}, \lean{CopyTyped.closed_work}]\label{thm:copytyped}
+Let $p$ be a closed term of type $\mathsf{data} \multimap A$. Its compiled expression evaluates to a tree $P$, and for every tree $x$ the evaluation of $P$ on $x$ exists and makes at most $\mathrm{cost}(p)$ copies. Consequently its work $w$ and result $r$ satisfy
+\[ w + 2\,|r| \;\leq\; 2^{\mathrm{cost}(p)}\,\bigl(2\,(|P| + |x|) + 1\bigr), \]
+which is linear in $|x|$ for fixed $p$.
+\end{theorem}
+
+The proof is a realizability argument with potentials in the manner of \citet{DalLagoHofmann2011}: a tree realizes $A \multimap B$ with potential $n$ when each application of it to an argument of potential $m$ makes $k$ copies and returns a value of potential $m'$ with $k + m' \leq n + m$ (\lean{CopyTyped.Real}), and the fundamental lemma holds for open terms (\lean{CopyTyped.Typed.sound}). Affinity at function type is what allows the potential of a closure to be paid once. Typed programs may inspect code. The program \lean{CopyTyped.classify}, which determines whether a tree applied to an argument would build a stem, build a fork, or fire K, S or triage, is typed and makes at most 76 copies on any input (\lean{CopyTyped.classify_copies}); the kernel checks its answers, including on its own code. On the other hand, a program that applies its input does at least $2^n$ steps on an input of size $69n + 7$, so its work is not linear in its input and its copies are unbounded (\lean{CopyTyped.blowup_not_linear}, \lean{CopyTyped.blowup_copies_unbounded}); no typed program compiles to it (\lean{CopyTyped.blowup_untyped}), and $\lambda f.\,\lambda x.\,f\,(f\,x)$ has no type (\lean{CopyTyped.twice_untypable}). The result has the expected shape for an affine calculus without recursion; what is particular is that the programs may inspect code.
+
+The discipline bounds copies only by a constant, and counting copies by number, even essential ones, cannot give polynomial time for iteration, since an iterator copies its own code at every level \argued. What helps is to weigh each copy by the size of what it copies. For a count \lean{EvalU} in which an S step may be left uncounted only when one branch is uniform (same result, work, copies and volume on every argument), so that its copies bound the essential copies and its volume bounds the duplication cost (\lean{EvalU.evalE}, \lean{EvalU.evalW}, strictly in general, \lean{evalE_lt_evalU}), every run with work $n$, $c$ copies and volume $V$ satisfies $|r| \leq 2^c(|a|+|b|)$, $n + 3|r| \leq 2^c(3(|a|+|b|)+1)$ and $n + 3|r| \leq 3(|a|+|b|) + 1 + 3V$ (\lean{EvalU.size_le}, \lean{EvalU.cost_le}, \lean{EvalU.cost_le_volume}). Whether the first two hold with the essential count of \lean{EvalE} in place of $c$ I do not know \argued; the obstacle is that a branch may ignore its argument and still make a different number of essential copies on different arguments (\lean{argDep_leaf}, \lean{argDep_stem}).
+
+The volume bound supports a discipline with iteration, in the manner of amortized resource analysis \standard: the type $\mathsf{data}\,k$ carries $k$ units of potential per node, the potential pays for the volume copied, and a closed step of type $\mathsf{data}\,j \multimap \mathsf{data}\,j$ may be iterated over the stems of a numeral (\lean{CopyIter.Typed}). A typed closed program of type $\mathsf{data}\,k \multimap B$ with budget $c$ copies a volume of at most $c + k|x|$ on input $x$, and so runs in work at most $3(|P|+|x|) + 1 + 3(c + k|x|)$ (\lean{CopyIter.Typed.sound}, \lean{CopyIter.closed_linear}). Its programs may inspect code; \lean{CopyIter.rightProg_spec} walks down the right spine of its own compiled code. The discipline gives linear time and no more: results are linear in the input, so multiplication of numerals is not typable (\lean{CopyIter.mult_not_typed}), and the step $\lambda d.\,\tri\,d\,d$, whose iterates double in size, has no type $\mathsf{data}\,j \multimap \mathsf{data}\,j$ (\lean{CopyIter.dbl_not_iterable}). Polynomial potentials are not attempted.
+
+\subsection{Cost graphs and Brent's bound}
+
+A series-parallel graph of unit steps (\lean{SP}) has a work, a span and a number of parallel forks, and for any such graph $\work \leq (\forks + 1)\cdot \spn$ (\lean{SP.work_le_pars}). One round of a greedy scheduler with $p$ cores runs $\min(p, \mathit{ready})$ of the steps whose predecessors have all run (\lean{SP.round}, \lean{SP.work_round}), and a round that runs every ready step shortens the critical path (\lean{SP.span_round_lt}).
+
+\begin{theorem}[\lean{SP.brent}, \lean{SP.span_le_greedy}, \lean{SP.work_le_greedy}]
+A greedy scheduler with $p+1$ cores finishes any series-parallel graph in a number of rounds satisfying
+\[ \max\Bigl(\spn,\ \frac{\work}{p+1}\Bigr) \;\leq\; \rounds \;\leq\; \frac{\work}{p+1} + \spn. \]
+With one core it takes as many rounds as the work (\lean{SP.greedy_one}).
+\end{theorem}
+
+The upper bound is Brent's \citep{Brent1974}, here for series-parallel graphs and greedy list scheduling \standard. The lower bounds hold for every schedule. A schedule is any sequence of rounds, each running at most $p$ steps whose predecessors have all run (\lean{SP.Exec}, \lean{SP.Sched}). A round shortens the critical path by at most one, so every schedule takes at least $\spn$ rounds and at least $\work/p$ rounds (\lean{SP.Sched.lower}). The greedy scheduler is a schedule (\lean{SP.greedy_sched}), and it is never more than twice as long as any schedule (\lean{SP.greedy_two_competitive}).
+
+\subsection{Scheduling a run of disp's evaluator}
+
+On disp's evaluator a scheduler that starts both premises of an S step together is speculating, as \cref{sec:strictness} explains. A \emph{speculation certificate} $c$ marks the S nodes, met with a given argument, at which it does so, and it is \emph{correct} if at each marked node $x\,z$ is never a constant function (\cref{def:certok}). The relation \lean{EvalG} evaluates as $\EvalD$ does and builds the cost graph of the run in disp's units. An S step is one unit followed by its branches, in parallel where $c$ marks the node and in sequence where it does not, and a branch written as a constant function costs nothing.
+
+\begin{theorem}[\lean{disp_schedule}]\label{thm:dispschedule}
+For every run of disp's evaluator costing $n$ steps and every correct certificate there is a cost graph whose work is $n$ (\lean{evalG_of_evalDisp}, \lean{EvalG.evalDisp}), on which a greedy scheduler with $p + 1$ cores satisfies
+\[ \max\Bigl(\spn,\ \frac{n}{p+1}\Bigr) \;\leq\; \rounds \;\leq\; \frac{n}{p+1} + \spn, \qquad n \leq (\forks+1)\cdot\spn. \]
+\end{theorem}
+
+Without a certificate a run of disp's evaluator is a single chain, with no forks and span equal to work (\lean{EvalG.never_sequential}); every fork of the cost graph is at a node the certificate marks. \Cref{sec:strictness} identifies the correct certificates and shows how types provide one (\lean{typed_schedule}).

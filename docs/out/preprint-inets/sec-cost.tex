@@ -1,0 +1,97 @@
+\section{Interaction cost, ledgers and sharing comparisons}\label{sec:cost}
+
+\subsection{The exact eager count}
+
+I write $I(f,x\Downarrow v)$ for the count specified by \lean{Ix.TC.Cost.EvalNet}. For a fixed derivation its recursion is:
+\begin{equation}\label{eq:costrec}
+\begin{array}{ll}
+\text{leaf or stem build:}&1,\\
+\text{K on }z:&2+\sz z,\\
+\text{S on }z:&2+\sz z+I(x,z\Downarrow xz)+I(y,z\Downarrow yz)+I(xz,yz\Downarrow v),\\
+\text{leaf triage:}&3+\sz x+\sz y,\\
+\text{stem triage:}&3+\sz w+\sz y+I(x,u\Downarrow v),\\
+\text{fork triage:}&3+\sz w+\sz x+I(y,u\Downarrow yu)+I(yu,z\Downarrow v).
+\end{array}
+\end{equation}
+The letters are those of \cref{eq:tc}; in the fork case the argument is $\tri\,u\,z$. Size is constructor-node count. In particular, erasure costs the size of an already present value, and S pays for physically materializing a second copy of its argument. Builds cost one even though no source contraction occurs.
+
+\begin{theorem}[Exact interactions; \checked]\label{thm:cost}
+Every strict evaluation has an $\EvalNet$ count, and every finishing run of its compiled application has exactly that count (\lean{Ix.TC.Cost.exact_cost}, \lean{Ix.TC.Cost.EvalNet.every_finishing_run}). If $r$ is the all-rule count of $\EvalC$, there are strict-derivation counts $d,t,c,e$ such that
+\begin{equation}\label{eq:charges}
+I=r+d+t+c+e,\qquad r+c+e\le I\le3r+c+e.
+\end{equation}
+Here $d$ counts all fork-head dispatches, $t$ their triage cases, $c$ the sum of sizes copied at S, and $e$ the sum of sizes erased at K and triage (\lean{Ix.TC.Cost.comparison_evalC}).
+\end{theorem}
+
+The relation \lean{Ix.TC.Cost.Charges} specifies those five quantities independently of a net run. Its rule count is exactly the count of \lean{Tree.EvalC}, including leaf and stem builds. Every fork dispatch is a rule and every triage is a fork dispatch, so $t\le d\le r$ (\lean{Ix.TC.Cost.Charges.bounds}). The local exact-cost simulation realizes the recursion; confluence identifies the length of every other finishing run. Thus \cref{eq:charges} is not a definition of the net counter chosen to match the evaluator.
+
+For a closed expression, contextual evaluation retains its explicit count. A computation copied after producing $v$ takes its standalone count plus $\sz v$ in every finishing schedule \checked{} (\lean{Ix.TC.Cost.duplicateTm_eq_standalone}). This concerns the local evaluation-and-copy phase. It does not count unrelated reductions of an independently active context as part of that phase.
+
+The initially proposed formula using only a different evaluator's dispatches and copy/erase volumes omits builds. Its checked refutation, and the corrected comparison with that evaluator, are given in the marked \cref{sec:disp}. The distinction between source rule counts and interaction counts is already visible in leaf application.
+
+\subsection{Two ledgers and an open identification}
+
+Weighted agent counts use a duplicate-free enumeration of finite support and are independent of the enumeration (\lean{Ix.Ledger.count_eq}). Integer weights permit a single framework to count agents, ports, constructor nodes, or signed resources. The firing law removes the two input weights and adds the right-hand-side weights; a run telescopes these increments (\lean{Ix.Ledger.fire_count}, \lean{Ix.Ledger.Run.count_law}). Closed-loop accounting has its own run law (\lean{Ix.Ledger.Run.loops_law}). These results require finite support or well-formedness; the arbitrary function store is not silently presumed finite.
+
+For an actual labelled eager rule trace $\rho$, let $C_N,E_N,B_N$ be, respectively, its number of D/constructor interactions, number of E/constructor interactions, and consumed constructor nodes at dispatches. Each pulse counts one material node. The compiled endpoint law is
+\begin{equation}\label{eq:netledger}
+\sz f+\sz x+C_N=\sz v+E_N+B_N
+\qquad\text{\checked{} (\lean{Ix.TC.Ledger.finishing_nodes}).}
+\end{equation}
+The strict-derivation ledger instead says
+\begin{equation}\label{eq:strictledger}
+\sz f+\sz x+c=\sz v+e+2d+t
+\qquad\text{\checked{} (\lean{Ix.TC.Cost.Charges.nodes}).}
+\end{equation}
+They imply the signed discrepancy identity
+\[
+C_N-c=(E_N-e)+(B_N-(2d+t))
+\qquad\text{(\lean{Ix.TC.Cost.strict_volume_discrepancy}).}
+\]
+
+Individual equalities $C_N=c$, $E_N=e$, $B_N=2d+t$ for every finishing labelled run remain \openproblem{} (the proposition \lean{Ix.TC.Cost.FinishingVolumeAgreement}). Equality of total lengths and two balance laws do not determine three separate counters. The paper therefore uses $c,e$ for derivation volumes and $C_N,E_N$ for observed rule multiplicities throughout. The generic footprint inequality is another signed ledger, treated with its attribution in \cref{sec:disp}.
+
+On values, duplicator and eraser operations satisfy concrete counit and permutation laws, with actual readbacks and exact counts. For example cocommutativity is observed by swapping the two output ports (\lean{Ix.TC.Comonoid.cocommutativity}). The observational relation used there forgets unobserved context and loops; it is not general contextual equivalence or a packaged categorical comonoid. Its role here is to validate specific resource manipulations, rather than to supply an unproved categorical identification.
+
+\subsection{Four counters on common programs}
+
+\Cref{tab:counts} records checked counts for the same source programs. Eager and need counts are actual interactions, each for its stated compiler. Memo counts are charged cache-miss dispatches of the existing \lean{Tree.EvalMS}; lookups and constructor applications are free in that counter. Heap steps are charged ticks of the round-15 unary-address list machine. Its other observations are cumulative allocated unary words and fresh constructor cells. These units are not converted into a common runtime unit.
+
+To identify the programs, write $L=\tri$, $U(u)=\tri\,u$ and $B(u,v)=\tri\,u\,v$ for constructor values. The fixed examples are
+\[
+m=B(B(L,L),L),\qquad q=B(B(L,L),B(L,U(B(L,L))))
+\]
+(\lean{Tree.memoEx}, \lean{Tree.memoIdem}). The families are defined by
+\[
+\begin{array}{ll}
+\mathit{tall}(0)=L,&\mathit{tall}(n+1)=U(\mathit{tall}(n)),\\
+\mathit{wide}(0)=B(L,L),&\mathit{wide}(n+1)=B(\mathit{wide}(n),\mathit{wide}(n)),\\
+\mathit{memoTower}(0)=\cK\,q,&\mathit{memoTower}(k+1)=\cS\,(\mathit{memoTower}(k))\,(\mathit{memoTower}(k))
+\end{array}
+\]
+(\lean{Ix.Share.tall}, \lean{Ix.Share.wide}, \lean{Tree.memoTower}). Here $\cK$ and $\cS$ are the value templates of \cref{sec:tree}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.33\linewidth}rrrp{0.23\linewidth}@{}}
+\toprule
+common program & eager & need & memo & heap evaluation \\
+ & interactions & interactions & dispatches & charged steps \\
+\midrule
+$\tri\,\tri$ & 1 & 4 & 0 & 70 \\
+$\cS\,m\,m\,\tri$ & 14 & 19 & 2 & 799 \\
+$\cK\,\tri\,(\cS\,\tri\,\tri\,(\mathit{tall}\,n))$ & $3n+12$ & $n+8$ & 2 & not computed \\
+$\cS\,\tri\,\tri\,(\mathit{wide}\,n)$ & $2^{n+2}+4$ & --- & 1 & $10n^2+225n+925$ \\
+$\mathit{memoTower}(k+1)\,\tri$ & $34\cdot2^k-14$ & --- & $k+3$ & same dispatches; ticks not computed \\
+\bottomrule
+\end{tabular}
+\caption{Separate abstract counters on the programs defined above. A dash means that no need count is proved here.}\label{tab:counts}
+\end{table}
+
+The first two rows are \lean{Ix.Share.linear_counts} and \lean{Ix.Share.repeated_counts}; the family rows are \lean{Ix.Share.discard_need_eager}, \lean{Ix.Share.discard_memo}, \lean{Ix.Share.copy_eager}, \lean{Ix.Share.copy_memo}, \lean{Ix.Share.dag_heap_certificate} and \lean{Ix.Share.memo_tower_eager}. The need count in the discard row uses the specialized K-suspension compiler in the conservative old plane, not general soundness of the new dispatcher. Every empty-table memo application has an actual addressed-heap realization with the same dispatch count (\lean{Ix.Share.heap_realizes}); this supplies the tower row's final-column claim without a tick formula.
+
+Three readings of the table deserve precise scope. First, $n+8$ against $3n+12$ is an unbounded additive interaction gap, $2n+4$, on a growing discard family. It is not a complexity-class separation. Second, memo's $2$ against need's $19$ shows the difference between sharing a suspension occurrence and recognizing repeated applications by their full keys (\lean{Ix.Share.memo_beats_need}). Third, the reverse heap inequality, eager $1$ and need $4$ against $70$ heap ticks, is a single fixed program reflecting constant machine overhead (\lean{Ix.Share.nets_beat_heap_fixed_overhead}). No growing family in that direction is proved.
+
+The growing heap comparison is more substantial within its declared model. The input $\mathit{wide}\,n$ has expanded size $2^{n+2}-1$ (\lean{Ix.Share.wide_size}), while the supplied shared store for this application uses $n+4$ cells (\lean{Ix.Share.dag_length}). On that preencoded input the actual heap run has one dispatch, $10n^2+225n+925$ charged ticks, $42n+256$ allocated unary words and two fresh cells. For $n=k+11$ its tick count is strictly below the eager count $2^{k+13}+4$, with gap at least $k+1$ (\lean{Ix.Share.heap_beats_eager}). The result is a graph; fully expanding it would itself require exponential output space \argued. Conversion and serialization are excluded by the observation interface, so the theorem supplies an evaluator-phase comparison, not an end-to-end speedup.
+
+Finally, for every common terminating tree application, a correct initial memo table gives at most as many memo miss-dispatches as eager interactions (\lean{Ix.Share.memo_le_eager}). Correctness of the table means its cached answers have evaluation derivations; it does not assume this inequality. A reverse inequality against this cheap memo counter is therefore unavailable in general. Whether an implementation's table operations outweigh those saved dispatches is outside the theorem.

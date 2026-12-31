@@ -1,0 +1,38 @@
+import TreeCalculus.IxRevSalNetCells
+import TreeCalculus.IxRevSalNetSquare
+import TreeCalculus.IxRevSalNetAlphaControl
+import TreeCalculus.IxRevSalNetAncestry
+import TreeCalculus.IxRevSalNetUniform
+import TreeCalculus.IxRevSalNet
+
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Equivalent.avoids
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.produces_no_incoming
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.quotient_reading_obstruction
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.coincident_failure
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.distinct_plus_obstruction
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.plus_obstruction
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.free_renaming_obstruction
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.variant_no_clash_alpha
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Regression.containment
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Regression.containment_distinct
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Regression.compound
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Regression.compound_distinct
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.contribution_comparison
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.uniform_exclusion
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.isolated_of_uniform
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.history_origin
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.no_common_history
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.no_common_ancestor
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.isolated_failure
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.alpha_control
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.singleton_literal_failure
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Wire.soluble_iff
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Square.from_top
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Square.to_bottom
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Square.distinct
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Square.contributions
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Square.isolated_failure
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Square.closing_square
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Square.net_square
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Cells.invariant
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.peak_inventory

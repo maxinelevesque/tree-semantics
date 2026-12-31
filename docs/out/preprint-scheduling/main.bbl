@@ -1,0 +1,142 @@
+\begin{thebibliography}{19}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ahmed(2006)]{Ahmed2006}
+Amal Ahmed.
+\newblock Step-indexed syntactic logical relations for recursive and quantified
+  types.
+\newblock In \emph{Programming Languages and Systems (ESOP 2006)}, Lecture
+  Notes in Computer Science, pages 69--83, 2006.
+\newblock \doi{10.1007/11693024_6}.
+
+\bibitem[Appel and McAllester(2001)]{AppelMcAllester2001}
+Andrew~W. Appel and David McAllester.
+\newblock An indexed model of recursive types for foundational proof-carrying
+  code.
+\newblock \emph{ACM Transactions on Programming Languages and Systems},
+  23\penalty0 (5):\penalty0 657--683, 2001.
+\newblock \doi{10.1145/504709.504712}.
+
+\bibitem[Atkey(2018)]{Atkey2018}
+Robert Atkey.
+\newblock Syntax and semantics of quantitative type theory.
+\newblock In \emph{Proceedings of the 33rd Annual ACM/IEEE Symposium on Logic
+  in Computer Science (LICS 2018)}, pages 56--65, 2018.
+\newblock \doi{10.1145/3209108.3209189}.
+
+\bibitem[Bader(2026)]{TreeCalcSpec}
+Johannes Bader.
+\newblock Tree calculus: Specification.
+\newblock \url{https://treecalcul.us/specification/}, 2026.
+\newblock Accessed 9 October 2026.
+
+\bibitem[Birkedal et~al.(2012)Birkedal, M{\o}gelberg, Schwinghammer, and
+  St{\o}vring]{BirkedalEtAl2012}
+Lars Birkedal, Rasmus~Ejlers M{\o}gelberg, Jan Schwinghammer, and Kristian
+  St{\o}vring.
+\newblock First steps in synthetic guarded domain theory: step-indexing in the
+  topos of trees.
+\newblock \emph{Logical Methods in Computer Science}, 8\penalty0 (4), 2012.
+\newblock \doi{10.2168/LMCS-8(4:1)2012}.
+
+\bibitem[Blelloch and Greiner(1995)]{BlellochGreiner1995}
+Guy Blelloch and John Greiner.
+\newblock Parallelism in sequential functional languages.
+\newblock In \emph{Proceedings of the Seventh International Conference on
+  Functional Programming Languages and Computer Architecture (FPCA '95)}, pages
+  226--237, 1995.
+\newblock \doi{10.1145/224164.224210}.
+
+\bibitem[Brent(1974)]{Brent1974}
+Richard~P. Brent.
+\newblock The parallel evaluation of general arithmetic expressions.
+\newblock \emph{Journal of the ACM}, 21\penalty0 (2):\penalty0 201--206, 1974.
+\newblock \doi{10.1145/321812.321815}.
+
+\bibitem[de~Moura and Ullrich(2021)]{deMouraUllrich2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {L}ean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer
+  Science, pages 625--635, 2021.
+\newblock \doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem[disp()]{disp}
+disp.
+\newblock disp.
+\newblock \url{https://github.com/libdither/disp}, 2026.
+\newblock Read at commit d57cfcf, 9 October 2026.
+
+\bibitem[Dreyer et~al.(2011)Dreyer, Ahmed, and
+  Birkedal]{DreyerAhmedBirkedal2011}
+Derek Dreyer, Amal Ahmed, and Lars Birkedal.
+\newblock Logical step-indexed logical relations.
+\newblock \emph{Logical Methods in Computer Science}, 7\penalty0 (2), 2011.
+\newblock \doi{10.2168/LMCS-7(2:16)2011}.
+
+\bibitem[Girard(1987)]{Girard1987}
+Jean-Yves Girard.
+\newblock Linear logic.
+\newblock \emph{Theoretical Computer Science}, 50\penalty0 (1):\penalty0
+  1--101, 1987.
+\newblock \doi{10.1016/0304-3975(87)90045-4}.
+
+\bibitem[Jay(2021)]{Jay2021}
+Barry Jay.
+\newblock Reflective programs in tree calculus, 2021.
+\newblock Draft monograph with Coq proofs,
+  \url{https://github.com/barry-jay-personal/tree-calculus}.
+
+\bibitem[Lago and Hofmann(2011)]{DalLagoHofmann2011}
+Ugo~Dal Lago and Martin Hofmann.
+\newblock Realizability models and implicit complexity.
+\newblock \emph{Theoretical Computer Science}, 412\penalty0 (20):\penalty0
+  2029--2047, 2011.
+\newblock \doi{10.1016/j.tcs.2010.12.025}.
+
+\bibitem[Levesque(2026)]{Levesque2026}
+Maxine Levesque.
+\newblock A machine-checked categorical semantics of tree calculus.
+\newblock Manuscript, 9 October 2026, 2026.
+
+\bibitem[L{\"o}b(1955)]{Loeb1955}
+M.~H. L{\"o}b.
+\newblock Solution of a problem of {L}eon {H}enkin.
+\newblock \emph{The Journal of Symbolic Logic}, 20\penalty0 (2):\penalty0
+  115--118, 1955.
+\newblock \doi{10.2307/2266895}.
+
+\bibitem[McBride(2016)]{McBride2016}
+Conor McBride.
+\newblock I got plenty o' nuttin'.
+\newblock In \emph{A List of Successes That Can Change the World}, Lecture
+  Notes in Computer Science, pages 207--233. Springer, 2016.
+\newblock \doi{10.1007/978-3-319-30936-1_12}.
+
+\bibitem[Moran and Sands(1999)]{MoranSands1999}
+Andrew Moran and David Sands.
+\newblock Improvement in a lazy context: an operational theory for
+  call-by-need.
+\newblock In \emph{Proceedings of the 26th ACM SIGPLAN-SIGACT Symposium on
+  Principles of Programming Languages (POPL '99)}, pages 43--56, 1999.
+\newblock \doi{10.1145/292540.292547}.
+
+\bibitem[Nakano(2000)]{Nakano2000}
+Hiroshi Nakano.
+\newblock A modality for recursion.
+\newblock In \emph{Proceedings of the 15th Annual IEEE Symposium on Logic in
+  Computer Science (LICS 2000)}, pages 255--266, 2000.
+\newblock \doi{10.1109/LICS.2000.855774}.
+
+\bibitem[Petricek et~al.(2014)Petricek, Orchard, and
+  Mycroft]{PetricekOrchardMycroft2014}
+Tomas Petricek, Dominic Orchard, and Alan Mycroft.
+\newblock Coeffects: a calculus of context-dependent computation.
+\newblock In \emph{Proceedings of the 19th ACM SIGPLAN International Conference
+  on Functional Programming (ICFP 2014)}, pages 123--135, 2014.
+\newblock \doi{10.1145/2628136.2628160}.
+
+\end{thebibliography}

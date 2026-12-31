@@ -1,0 +1,45 @@
+\section{Stand-ins that are trees}\label{sec:encodings}
+
+A checker written in the language it checks has no constructor for holes: it must represent a hypothesis by some tree, and recognise that tree, for instance by a signature, when it wants to refuse. disp's walker does this, and it represents other unknowns, such as the answer of a call of a hypothesis or an operation it defers, in the same way. This section asks when such a representation is safe.
+
+\subsection{No encoding of a hypothesis is generic}
+
+Suppose a walker meets $\tri\,h\,y$ applied to $x$, with $h$ a hypothesis of type $\Nat$, and runs it on the tree $e$ that represents $h$. If $h$ is $\zero = \tri$, the application is a K step and answers $y$. If $h$ is a successor $\tri\,\tri\,n'$, the head of the applied fork is itself a fork, and the application triages on $x$. No single tree $e$ behaves like both.
+
+\begin{theorem}[\lean{head_reads_encoding}]\label{thm:headreads}
+For every tree $e$ there are trees $y$, $x$ and $n \in \{\zero, \succT\,\zero\}$ such that disp's evaluator answers $\tri\,n\,y\,x$, and every answer of disp's evaluator on $\tri\,e\,y\,x$ differs from its answer on $\tri\,n\,y\,x$.
+\end{theorem}
+
+For a fork $e$, as in disp, the head answers as a successor does: with $y = \tri\,2$ and $x = 1$, $\tri\,e\,y\,x$ answers $\zero$ at count $2$ for every fork $e$, as $\tri\,(\succT\,n)\,y\,x$ does for every $n$, while $\tri\,\zero\,y\,x$ answers $y$, which is not a natural (\lean{fork_encoding_unsound}). A walker that runs the head on the encoding sees only naturals there.
+
+\subsection{A model of a walker with stand-ins}
+
+Trees with stand-ins (\lean{STree}) have three constructors besides leaf, stem and fork: a hypothesis, the answer of a call of a stand-in on an argument, and a pending operation $\mathsf{op}(o, a)$, whose real value is a fixed function $R_o$ of its filled argument. The last models what disp's walker builds when a program applies an operation it cannot complete on an unknown, such as a comparison of a hypothesis with a tree or an eliminator applied to a hypothesis. Each stand-in has an \emph{encoding}, a fork given by its two children (\lean{Enc}, \lean{encT}). Filling a tree with stand-ins takes a filling $\sigma$ of the hypotheses, answers $\varphi$ for the calls, and the meanings $R$ of the operations (\lean{STree.fill}).
+
+A \emph{reader} says which stand-ins a walker reads by their encoding at the two places that read a shape: at the head of an applied fork, and as the argument of a triage (\lean{Reader}). The relation $\mathsf{Walk}_{E,P}(f, x, r, cs)$ (\lean{Walk}) models the tree-calculus core of disp's walker \code{walk\_with}, with encodings $E$ and reader $P$: on inputs with no stand-ins it uses disp's evaluator; a stand-in applied as a function is called and the call recorded; otherwise it goes by the shape of $f$, with an S step that evaluates both branches, as disp's walker does; and a stand-in at one of the two reading places is replaced by its encoding if $P$ says so, and otherwise the walker has no rule and refuses. Three readers are of interest: the walker as it is, which reads every stand-in at the head and refuses only hypotheses and answers of calls as the argument of a triage (\lean{Reader.leaky}); a guarded walker, which reads none (\lean{Reader.guarded}); and, for a set of operations, a walker that reads exactly the pending operations in that set (\lean{Reader.faithful}).
+
+\begin{theorem}[\lean{Walk.sound}, \lean{Walk.guarded_sound}]\label{thm:walksound}
+Suppose $\mathsf{Walk}_{E,P}(f, x, r, cs)$. For every $R$, $\sigma$ and $\varphi$ such that $\varphi$ gives disp's answers on the calls $cs$, filled, and such that every stand-in $s$ that $P$ may read satisfies $(\mathrm{enc}_E\,s)\sigma\varphi = s\sigma\varphi$, disp's evaluator answers $f\sigma\varphi$ on $x\sigma\varphi$ with $r\sigma\varphi$. In particular the guarded walker is sound for every filling of the hypotheses, every meaning of the pending operations, and call answers that are disp's.
+\end{theorem}
+
+The model tracks no counts, since its S step evaluates both branches where disp's K-discard skips one. The walker as it is fails at the head for every encoding: for every encoding of hypotheses and every hypothesis $v$ there are $y$, $z$ and $n \in \{\zero, \succT\,\zero\}$ such that disp's evaluator answers $\tri\,n\,y\,z$ while no answer of the walker on $\tri\,v\,y$ applied to $z$, filled with $n$, is an answer of disp's evaluator there (\lean{leaky_head_unsound}). On the function $f = \lambda h.\,\tri\,h\,2\,1$ it answers $\zero$ on a hypothesis, the guarded walker refuses, and $f\,\zero = 2$ (\lean{twoT_walk}); so the walker's run stands for no filling by $\zero$, whatever the operations and calls mean (\lean{leaky_twoT_unsound}). Guarding hypotheses and answers of calls alone is not enough: under a schematic encoding of pending operations as signature-tagged forks, the walker as it is reads the pending $\mathsf{K}\,h$ as the argument of a triage and answers a tree that stands for no filling (\lean{leaky_op_unsound}). That counterexample is in the model; disp's own instances of it are among the observations of \cref{sec:disp}.
+
+\subsection{Faithful stand-ins}
+
+\Cref{thm:walksound} asks of a stand-in the walker reads that its encoding, filled, be its value. Call a stand-in \emph{faithful} when this holds for every filling (\lean{STree.Faithful}), and an operation faithful when all its stand-ins are.
+
+\begin{theorem}[Faithful stand-ins]\label{thm:faithful}
+\begin{enumerate}
+\item A walker that reads, at both places, only pending operations of faithful operations, and refuses hypotheses and answers of calls, is sound for every filling whose call answers are disp's (\lean{Walk.faithful_sound}).
+\item No hypothesis is faithful, under any encoding. No answer of a chain of calls rooted at a hypothesis is faithful, even when calls are answered by disp's evaluator: if the chain has depth $d$, filling every hypothesis with $d$ nested constant functions makes the stand-in $\tri$, while its encoding is a fork (\lean{hole_not_faithful}, \lean{neu_not_faithful}).
+\item Let the \emph{template} of a closed operation $g$ be the result of its sealed run on a hole, when that run (\lean{runH}) finishes with a fork. Encoding the pending operations of $g$ by its template, with the argument in the hole, makes $g$ faithful; and the walker that reads every operation with a template and refuses hypotheses, answers of calls and operations without a template is sound (\lean{tmpl_faithful}, \lean{redesign_sound}).
+\end{enumerate}
+\end{theorem}
+
+Item (3) uses \cref{thm:fill}: a template is a sealed run, so filling it gives the operation's real value on the filled argument. In tree calculus a partial application builds a tree around its argument, and the sealed run finds that tree. For example, $\mathsf{K}$ has the template $\tri\,\tri\,\langle\ast\rangle$, and so encoded the pending $\mathsf{K}\,h$ is read and answered as disp's evaluator answers every filling (\lean{kPending_redesign}).
+
+The theorem divides the unknowns of a checker into two kinds. Hypotheses and the answers of their calls can never be represented by trees that are safe to read in every context. A particular read may still be harmless: a triage on a hypothesis whose three cases give the same answer gives that answer on every filling (though not at one count), and a walker that read the hypothesis there would answer correctly \argued. But the theorem gives no general way to tell such reads apart, and the policy it supports is to refuse hypotheses and answers of calls wherever their shape would be read, or to split them (\cref{sec:split}). Values a checker derives from them by operations it defers can be represented by their real trees, with the hypothesis inside, provided the operation has a template; a checker that does so may then read them freely, and its refusals shrink to hypotheses and answers of calls. Whether disp's deferred operations have templates is not checked here.
+
+\subsection{What the model omits}
+
+The model covers the tree-calculus core of disp's walker: it has no decision of tree equality, no eliminators, no neutrality test, no typing of results and no refusal of forged hypotheses; \cref{sec:formwalk} treats some of these in a separate model. A pending operation has one argument. In the model a stand-in is a constructor of its own; in disp a stand-in is its encoding, recognised by its signature, so a run that takes a stand-in apart and builds the same fork again means its encoding here and the stand-in in disp. The soundness theorems do not depend on this, since the guarded walker never takes a stand-in apart and the walker of \cref{thm:faithful}(1) only those whose encoding is their value, and the counterexamples answer trees with no stand-ins. A call of a pending operation is recorded as a call, where disp extends the pending value, so the model's walker as it is refuses some triage arguments that disp's reads: it models disp's leaks from below.

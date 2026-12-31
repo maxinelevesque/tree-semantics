@@ -1,0 +1,60 @@
+\section{Splitting instead of refusing}\label{sec:split}
+
+A sealed run refuses wherever it would read the shape of a hypothesis. That is sound, and it loses functions that are true by case analysis: $\lambda h.\,\tri\,h\,\tri\,\tri$ answers $\zero$ on every natural (on $\zero$ by K, on a successor by triage on $\tri$), yet, compiled by bracket abstraction, it has no sealed run on a hole at any fuel, because every run must read the shape of the hole (\lean{sealed_refuses}). For a hypothesis of a data type there is an alternative: split it into the constructors of its type and continue in each case. This is a form of narrowing in the sense of functional logic programming \citep{AntoyEchahedHanus2000}, applied to an evaluator that inspects shapes.
+
+\subsection{Types, signatures and the splitting walker}
+
+Holes now carry types (\lean{HTy}): disp's naturals, or all trees. A context lists the types of the holes $0, 1, \ldots$, and a filling is \emph{typed} when it fills each hole by a member of its type (\lean{HTyped}). The \emph{signature} of a type lists its constructor patterns, each a tree with fresh holes of declared types (\lean{HTy.sig}): a natural is $\zero$ or $\succT\,n'$ with $n'$ a natural; a tree is $\tri$, $\tri\,u$ or $\tri\,u\,w$ with $u$ and $w$ trees. Every member of a type is an instance of exactly one pattern of its signature, and every typed instance of a pattern is a member (\lean{sig_cover}, \lean{sig_disjoint}, \lean{sig_sound}).
+
+The walker \lean{runB} is \lean{runH} that names the hole it is blocked on; it is blocked only on a hole of its inputs (\lean{runB_stuck}), and where it is blocked there is no sealed run at any fuel (\lean{runB_stuck_no_run}). The splitting walker \lean{runS} runs \lean{runB}; where it is blocked on a hole $v$, it substitutes each pattern of $v$'s type for $v$ in both inputs, with fresh holes numbered after the context, and continues in each case. It splits wherever $\EvalH$ has no rule: a hole applied, triaged on, at the head of an applied fork, or under the K-discard test. Holes elsewhere stay holes. If the fuel suffices in every case, it returns the leaves of the resulting decision tree (\lean{SLeaf}), each recording the substitutions taken, the context after them, and the result and count of the run on the refined inputs.
+
+\begin{theorem}[\lean{runS_fill}, \lean{runS_complete_fill}, \lean{checkNat_sound}]\label{thm:split}
+Suppose \lean{runS} returns the leaves $L_1, \ldots, L_k$ on inputs $a$ and $b$ whose holes lie in the context $\Gamma$.
+\begin{enumerate}
+\item For each leaf $L$ and every filling $\tau$ of its holes, disp's evaluator runs the refined inputs, filled by $\tau$, to $L$'s result filled by $\tau$, at exactly $L$'s count.
+\item For every typed filling $\sigma$ of $\Gamma$ there is exactly one leaf $L$ of which $\sigma$ is an instance, by a typed filling $\tau$ of $L$'s holes, and $\EvalDisp(a\sigma, b\sigma, (\text{result of } L)\tau, \text{count of } L)$.
+\item Consequently, if \lean{checkNat} accepts a closed $f$, that is, if every leaf of the split of $f$ applied to a hole of type $\Nat$ has as result a pattern of naturals (\lean{natPat}), then for every natural $n$ disp's evaluator answers $f\,n$ with a natural.
+\end{enumerate}
+\end{theorem}
+
+The coverage in (2) is relative to the fuel: \lean{runS} answers nothing when the fuel runs out in any case, and splitting need not end.
+
+\begin{example}\label{ex:split}
+Three functions, compiled by bracket abstraction, illustrate the theorem (\lean{badT_split}, \lean{badT_rejected}, \lean{twoT_split}, \lean{zeroT_split}, \lean{zeroT_zero}).
+\begin{enumerate}
+\item The function $\lambda h.\,\tri\,h\,\tri\,\tri$ splits into two leaves, both answering $\zero$; so it is $\zero$ on every natural.
+\item The function $\mathit{bad} = \lambda h.\,\tri\,h\,(\tri\,2)\,1$ splits into the case $\zero$, where it answers the stem $\tri\,2$ at count $4$, and the case $\succT\,n'$, where it answers $\zero$ at count $6$. The check fails exactly on the first case, and that case is a counterexample: $\mathit{bad}\;\zero$ is not a natural.
+\item The function $f = \lambda h.\,\tri\,h\,2\,1$ passes the check, and is not the constant $\zero$: on $\zero$ it answers $2$.
+\end{enumerate}
+\end{example}
+
+The split must follow the type. Split by the signature of all trees, $\lambda h.\,\tri\,h\,\tri\,\tri$ keeps refining a chain of stems and does not finish at the fuel tried, and its fork case answers the fresh hole $u$ of $\tri\,u\,w$, since on an arbitrary fork the function returns the left child (\lean{zeroT_treeSig}).
+
+\subsection{Splitting and parametricity}\label{sec:splitparam}
+
+Within a leaf, nothing changes: two fillings of the original holes that are instances of the same leaf, by fillings of its holes related pointwise by any relation $G$, give results of the leaf's skeleton at the leaf's count (\lean{split_free_inst}). Across leaves, the relation must respect the cases. Say that $G$ \emph{respects the split} when related naturals are both $\zero$ or both successors (\lean{RespectsSplit}), and let $G^{\succT}$ relate $m$ and $m'$ when $G$ relates them or their successors (\lean{succRel}).
+
+\begin{theorem}[\lean{split_free_depth_one}, \lean{split_agree_needed}]\label{thm:splitfree}
+Suppose the splitting walker answers a run on one hole of type $\Nat$ with the two depth-one leaves, $\zero$ and $\succT\,n'$. For every relation $G$ that respects the split and all naturals $n$, $n'$ with $G\,n\,n'$, the two naturals are instances of the same leaf, disp's evaluator runs both at exactly that leaf's count, and the two results are related by the skeleton relation of $G^{\succT}$.
+
+The condition cannot be dropped. Let $G$ relate $\zero$ to $\succT\,\zero$ only. Then $G$ does not respect the split, $\mathit{bad}$ splits into exactly the two depth-one leaves, and there is no count $k$ at which disp's evaluator answers $\mathit{bad}$ on $\zero$ and on $\succT\,\zero$ with results related by the skeleton relation of $G^{\succT}$.
+\end{theorem}
+
+Refusing and splitting therefore trade one guarantee for another. A sealed run that succeeds without splitting stands for every input at one count and is parametric for every relation. A split run accepts functions that are true by case analysis, at a count per case, with free theorems only for relations that keep related values in the same case.
+
+\paragraph{Splits of any depth.}
+The depth-one condition generalizes to any split tree, for any number of holes of either type. A leaf $L$ refines each hole $v$ of the context to a pattern $L_v$, a tree with holes (\lean{SLeaf.pat}): for a natural, $\succT^j\,\zero$ or $\succT^j\,n'$ with $n'$ a fresh hole. A filling $\sigma$ of the context is an instance of $L$ by a filling $\tau$ of $L$'s holes when $\tau$ is typed and $\sigma\,v = L_v\tau$ for every hole $v$ of the context (\lean{SLeaf.Inst}). Two trees \emph{agree at} a pattern $P$ when they have the same constructor (leaf, stem or fork) at every node of $P$ that is not a hole, wherever both have that node (\lean{AgreeAt}). For a relation $G$, let $\mathrm{Desc}_G$ relate corresponding subtrees of $G$-related trees: the pairs $G$ relates, and the children at the same place of a pair already related (\lean{Desc}). It contains $G^{\succT}$ (\lean{succRel_desc}) and is in general larger.
+
+\begin{theorem}[\lean{split_free}, \lean{Tree.same_branch_iff}]\label{thm:splitdeep}
+Suppose \lean{runS} returns the leaves $L_1, \ldots, L_k$ on inputs $a$ and $b$ whose holes lie in the context $\Gamma$. Let $\sigma$ be an instance of the leaf $L$ by $\tau$, and $\sigma'$ a typed filling of $\Gamma$.
+\begin{enumerate}
+\item $\sigma'$ is an instance of $L$ if and only if, for every hole $v$ of $\Gamma$, $\sigma\,v$ and $\sigma'\,v$ agree at $L_v$.
+\item Suppose they agree at every $L_v$, and let $G$ be a relation with $G\,(\sigma\,v)\,(\sigma'\,v)$ for every hole $v$ of $\Gamma$. Then $\sigma'$ is an instance of $L$ by some $\tau'$, and of no other leaf; $\tau$ and $\tau'$ fill each hole of $L$'s result with trees related by $\mathrm{Desc}_G$; and $\EvalDisp(a\sigma, b\sigma, r\tau, n)$ and $\EvalDisp(a\sigma', b\sigma', r\tau', n)$, where $r$ and $n$ are $L$'s result and count.
+\end{enumerate}
+\end{theorem}
+
+Say that $G$ \emph{agrees to the depth} of a leaf $L$ when any two members of the type of a hole $v$ that $G$ relates agree at $L_v$ (\lean{AgreesWith}). If $G$ agrees to the depth of every leaf, any two typed fillings related hole by hole by $G$ are instances of one leaf and of no other, and the conclusion of \cref{thm:splitdeep}(2) holds of them (\lean{split_free_rel}). Respecting the split is agreeing to the depth of the two depth-one leaves (\lean{respectsSplit_agreesWith}), so \cref{thm:splitfree} is a special case. On naturals, agreement at a refinement made of $\zero$, $\succT$ and holes is agreement to its depth: the same constructor at each of the first $d$ places of the spine of successors, so that both are at least $d$ or they are equal and below $d$ (\lean{AgreeTo}, \lean{agreeAt_of_agreeTo}).
+
+One level less is not enough, in the two cases checked. $\lambda h.\,h\,\tri\,\tri$ splits into the three leaves $0$, $1$ and at least $2$, all at count $3$; $1$ and $2$ agree to depth $1$ and not $2$; and relating $1$ to $2$ only, there is no skeleton and count at which disp's evaluator answers the function on $1$ and on $2$ with results whose holes are filled by trees related by $\mathrm{Desc}_G$. The same holds for $\lambda h.\,h\,\tri\,\tri\,\tri$, a split of depth $3$, with $2$ related to $3$ (\lean{split_agree_needed_two}, \lean{split_agree_needed_three}); \lean{split_agree_needed} is the case of depth $1$. In both examples the two counts are equal: what fails is the branch and the skeleton, not the cost. These are two examples, each split tree computed by \texttt{decide}, and not a family for every depth; that agreement is needed in general is \cref{thm:splitdeep}(1). That the walker refines holes of type $\Nat$ only to patterns made of $\zero$, $\succT$ and holes holds in the examples and is not proved. The answers of calls are not covered here; they have a theorem of their own, with \lean{KAgree} in place of agreement at a pattern (\cref{thm:callfree}), which combines the free theorems for hypotheses of function type with splitting answers, but not with splitting holes.
+
+\paragraph{What splitting does not cover.} Splitting is for holes, hypotheses of a data type that a run passes around and inspects. The answers of calls are split separately, and only for functions to the naturals (\cref{sec:callsplit}); a hole that is applied is split, not called. There are two types, with fixed signatures. Nothing says that a function that inspects its hypothesis only through its constructors gets a finite tree, or that every leaf is taken by some filling. Whether disp's walker can split in this way is a question about its design; one way is a frame for an eliminator with the constructor arms \argued.

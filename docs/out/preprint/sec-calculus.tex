@@ -1,0 +1,54 @@
+\section{Tree calculus}\label{sec:calculus}
+
+Tree calculus has one operator $\tri$ and application, written by juxtaposition and associating to the left. I use the five rules of the \emph{triage} form \citep{TreeCalcSpec}:
+\begin{equation}\label{eq:rules}
+\begin{aligned}
+\tri\,\tri\, y\, z &\to y && \text{(K)}\\
+\tri\,(\tri\, x)\, y\, z &\to x\, z\, (y\, z) && \text{(S)}\\
+\tri\,(\tri\, w\, x)\, y\, \tri &\to w && \text{(triage: leaf)}\\
+\tri\,(\tri\, w\, x)\, y\, (\tri\, u) &\to x\, u && \text{(triage: stem)}\\
+\tri\,(\tri\, w\, x)\, y\, (\tri\, u\, v) &\to y\, u\, v && \text{(triage: fork)}
+\end{aligned}
+\end{equation}
+Jay's book \citep{Jay2021} uses three rules: (K), $\tri(\tri x) y z \to y z (x z)$, and $\tri(\tri w x) y z \to z w x$, in which a fork hands its two components to its argument. The specification page credits the five-rule form to Johannes Bader, and \citet{JayBlog2024} explains the motivation: in the original calculus a triage is a large term whose many reduction steps must each be typed, and the triage form makes each rule do one job. Everything in this paper is about the triage form. Results about maps, types and the topos are expected to transfer to the original form by an interpretation in each direction (\argued{}; no such interpretation is formalized); results about specific trees and step counts are particular to the triage form.
+
+\begin{definition}[Terms and trees]
+Terms with variables from a type $\alpha$ are given by the grammar $\Tm\,\alpha \ni t ::= \tri \mid x \mid t\,t$ (\lean{Tm}). A closed term of the form $\tri$, $\tri\,a$ or $\tri\,a\,b$ with $a, b$ of the same form matches no rule; these are the \emph{values}, and they are the finite binary trees (\lean{Tree}), with constructors \emph{leaf}, \emph{stem} and \emph{fork}. Every closed normal form is a tree (\lean{Tm.normal_closed}). The numeral $\overline{n}$ is $\tri^n\tri$, the leaf under $n$ stems (\lean{Tree.num}).
+\end{definition}
+
+Two notions of execution are used. \emph{Reduction} rewrites an instance of a left-hand side anywhere in a term, possibly under free variables; I use parallel reduction $\mathrm{Par}$ (\lean{Tm.Par}) and its reflexive transitive closure $\mathrm{Red}$ (\lean{Tm.Red}), with convertibility $\mathrm{Conv}$ the generated equivalence. \emph{Eager evaluation} is a relation on trees only.
+
+\begin{definition}[Eager evaluation]\label{def:eval}
+$\Eval\, a\, b\, r$ (\lean{Tree.Eval}) is the least relation closed under the seven clauses
+\begin{align*}
+&\Eval\, \tri\, z\, (\tri z) \qquad \Eval\,(\tri u)\, z\, (\tri u z) \qquad \Eval\,(\tri\tri y)\, z\, y\\
+&\Eval\, x\, z\, x' \;\wedge\; \Eval\, y\, z\, y' \;\wedge\; \Eval\, x'\, y'\, r \;\Rightarrow\; \Eval\,(\tri(\tri x) y)\, z\, r\\
+&\Eval\,(\tri(\tri w x) y)\,\tri\, w \qquad \Eval\, x\, u\, r \Rightarrow \Eval\,(\tri(\tri w x) y)\,(\tri u)\, r\\
+&\Eval\, y\, u\, y' \;\wedge\; \Eval\, y'\, v\, r \;\Rightarrow\; \Eval\,(\tri(\tri w x) y)\,(\tri u v)\, r .
+\end{align*}
+\end{definition}
+Read as Reynolds's defunctionalization \citep{Reynolds1972}, $\tri\tri y$ is a K-closure, $\tri(\tri x)y$ an S-closure, $\tri(\tri w x)y$ a triage closure, and $\Eval$ is the single \texttt{apply} function.
+
+\begin{proposition}\label{prop:evalbasic}
+$\Eval$ is a partial function: $\Eval\,a\,b\,c \wedge \Eval\,a\,b\,c' \Rightarrow c = c'$ (\lean{Tree.Eval.det}). It is simulated by reduction: $\Eval\,a\,b\,c$ implies $\mathrm{Red}\,(a\,b)\,c$ on the corresponding closed terms (\lean{Tree.Eval.red}). Some application has no value (\lean{Tree.exists_divergent}).
+\end{proposition}
+
+\subsection{The evaluator with the K-discard}\label{sec:evald}
+
+Implementations of tree calculus that evaluate eagerly commonly add one shortcut to the S rule: having computed $x\,z$, if the result is a K-closure $\tri\tri w$, they answer $w$ without evaluating $y\,z$. The disp language does this in every one of its evaluators, and its checker depends on it. I formalize this variant as $\EvalD$ (\lean{Tree.EvalD}): the clauses of \cref{def:eval} with the S clause replaced by two exclusive ones,
+\begin{align*}
+&\EvalD\, x\, z\, (\tri\tri w) \Rightarrow \EvalD\,(\tri(\tri x)y)\, z\, w,\\
+&\EvalD\, x\, z\, x' \;\wedge\; (\forall w.\ x' \neq \tri\tri w) \;\wedge\; \EvalD\, y\, z\, y' \;\wedge\; \EvalD\, x'\, y'\, r \Rightarrow \EvalD\,(\tri(\tri x)y)\, z\, r .
+\end{align*}
+
+\begin{theorem}\label{thm:evald}
+\begin{enumerate}
+\item $\EvalD$ is a partial function (\lean{Tree.EvalD.det}) and extends $\Eval$ (\lean{Tree.Eval.evalD}).
+\item Every $\EvalD$ step is a reduction (\lean{Tree.EvalD.red}), so $\EvalD$ is correct for the lazy meaning of \cref{sec:meaning} (\lean{Tree.EvalD.den}).
+\item It is strictly more defined than $\Eval$: with $x$ divergent, $\tri(\tri(\tri\tri(\tri\tri\tri)))\,x\,\tri$ has no $\Eval$ value and $\EvalD$ value $\tri$ (\lean{Tree.evalD_strictly_more_defined}).
+\item It is still strictly less defined than reduction: with $c = \tri(\tri(\tri\tri\tri))(\tri\tri\tri)$, a constant function that is not a K-closure, and $\Omega = \tri(\tri I)I$ for $I = \tri(\tri(\tri\tri))\tri$, the term $\tri(\tri(\tri\tri c))\,\Omega\,\Omega$ reduces to $\tri\tri$ and has no $\EvalD$ value (\lean{Tree.evalD_incomplete}).
+\item The trees under $\EvalD$ form a partial combinatory algebra with the same $K$ and $S$ (\lean{Tree.pcaD}).
+\item $\EvalD$ is exactly a first-order program over trees (\lean{Tree.appD_definable}), so for every tree $e$ some tree computes under $\Eval$ what $e$ computes under $\EvalD$ (\lean{Tree.evalD_interpreter}), and realizability over $\EvalD$ coincides with realizability over $\Eval$ on every set (\lean{Tree.entails_evalD_iff}; \cref{sec:tripos}).
+\end{enumerate}
+\end{theorem}
+The last item is what makes the rest of the paper indifferent to the choice: the two evaluators define the same tripos and therefore the same topos. Only the cost analysis of \cref{sec:cost} sees the difference, and it is redone for $\EvalD$ there.

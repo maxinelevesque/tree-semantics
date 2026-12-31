@@ -1,0 +1,53 @@
+\section{Meaning: rewriting, the lazy model, eager evaluation}\label{sec:meaning}
+
+\begin{theorem}[Confluence]\label{thm:confluence}
+Parallel reduction has the diamond property (\lean{Tm.par_diamond}); hence reduction is confluent (\lean{Tm.red_confluent}) and convertible terms have a common reduct (\lean{Tm.church_rosser}). The calculus is consistent: $\tri$ and $\tri\tri$ are not convertible (\lean{Tm.consistent}).
+\end{theorem}
+The proof is the Tait--Martin-L{\"o}f method in the form given by \citet{Takahashi1995}; it goes through because the rules are left-linear and no two left-hand sides overlap.
+
+\begin{proposition}[Variables are generic]\label{prop:generic}
+Triage does not fire on a variable: a parallel reduct of $\tri(\tri w x) y\, v$, for a variable $v$, has the same shape with reduced components (\lean{Tm.par_triage_var}); in the term model no variable is factorable (\lean{Tm.var_not_factorable}). Reduction commutes with substitution (\lean{Tm.Par.subst}), so if $t$ reduces to a tree $c$ then so does every substitution instance of $t$ (\lean{Tree.uniform}).
+\end{proposition}
+A free variable is the semantic content of a hypothesis $x : A$ during type checking, and \cref{prop:generic} says that open terms are the right representation of hypotheses: a variable is stuck under triage by its nature, and what a checker observes of it holds of every instance.
+
+\subsection{The lazy-tree model}\label{sec:lazy}
+
+A \emph{partial tree} (\lean{PT}) is a tree in which some subtrees are replaced by $\bot$. The $n$-th approximant $\mathrm{sem}_n\,t$ of a term runs $n$ units of fuel and reports $\bot$ where it ran out (\lean{Tm.sem}); $\mathrm{Approx}\,d\,t$ says that reduction can expose the partial tree $d$ in $t$ (\lean{Tm.Approx}). Two terms are \emph{lazy-tree equal}, $\mathrm{BTeq}\,t\,s$, when they have the same approximants (\lean{Tm.BTeq}). A term has a \emph{head normal form} when it reduces to a leaf, a stem or a fork (\lean{Tm.HNF}).
+
+\begin{theorem}[Adequacy]\label{thm:adequacy}
+Every approximant approximates its term (\lean{Tm.sem_approx}), and every approximation is below some approximant (\lean{Tm.sem_complete}). A term has a non-$\bot$ approximant exactly when it has a head normal form (\lean{Tm.sem_ne_bot_iff}).
+\end{theorem}
+
+The model itself is the set $\mathrm{Lazy}$ of ideals of partial trees (\lean{Lazy}), a total tree algebra (an anonymous instance in the module \texttt{Meaning}) in which the structure map $c : \mathrm{Shape}\,\mathrm{Lazy} \to \mathrm{Lazy}$ is a bijection (\lean{Lazy.shape}, \lean{Lazy.c_injective}, \lean{Lazy.c_surjective}) and application is the evaluator of \cref{def:treereflexive} (\lean{Lazy.treeReflexive}). The denotation $\mathrm{den}\,t$ interprets variables as $\bot$ (\lean{Tm.den}).
+
+\begin{theorem}\label{thm:den}
+$\mathrm{den}\,t = \mathrm{den}\,s$ iff $\mathrm{BTeq}\,t\,s$ (\lean{Tm.den_eq_iff}); $\mathrm{den}\,t = \bot$ iff $t$ has no head normal form (\lean{Tm.den_eq_bot_iff}); $\mathrm{den}\,t = \mathrm{den}\,r$ for a tree $r$ iff $t$ reduces to $r$ (\lean{Tm.den_eq_tree_iff}).
+\end{theorem}
+
+\subsection{The theory of the model is forced}
+
+A \emph{theory} (\lean{Tm.Theory}) is a congruence on terms containing convertibility; it is \emph{sensible} if it identifies all terms without head normal form, and consistent if it does not identify all terms.
+
+\begin{theorem}[Maximality]\label{thm:maximal}
+Lazy-tree equality is a theory (\lean{Tm.btTheory}), consistent (\lean{Tm.bt_consistent}) and sensible (\lean{Tm.bteq_of_not_hnf}), strictly larger than convertibility (\lean{Tm.conv_ne_bteq}: a variable and the divergent term $\Omega$ are lazy-tree equal and not convertible). It is maximal: a theory $T \supseteq \mathrm{BTeq}$ that relates two terms not lazy-tree equal relates all terms (\lean{Tm.bt_maximal}). And it is the largest sensible consistent theory: every sensible theory with two unrelated terms is contained in $\mathrm{BTeq}$ (\lean{Tm.sensible_le_bt}).
+\end{theorem}
+\begin{proof}[Sketch]
+Two terms with different lazy trees differ at a finite position, and triage can walk to it. What it finds is either two shapes identified, which collapses the theory by rigidity, or a divergent term identified with a shape, which collapses it by forced partiality.
+\end{proof}
+In the lambda calculus the sensible theories form an interval and B{\"o}hm-tree equality lies strictly below the maximal sensible theory $\mathcal{H}^*$ \standard; here reflection does the separating that B{\"o}hm-out does there, and lazy-tree equality is already the top. The practical content is that ``the optimizer preserves meaning'' has exactly one possible definition for untyped programs.
+
+\subsection{Eager evaluation against lazy meaning}\label{sec:eagerlazy}
+
+\begin{theorem}\label{thm:eagerlazy}
+If $\Eval\,a\,b\,r$ then $\mathrm{den}\,(a\,b) = \mathrm{den}\,r$ (\lean{Tree.Eval.den}), and two expressions with equal lazy meaning that both have eager values have the same value (\lean{Tree.same_meaning_same_value}). The converse fails: some application has the lazy meaning of a tree and no eager value (\lean{Tree.lazy_value_no_eager_value}, \lean{Tree.eager_incomplete}). In the typed calculus of \cref{sec:typedcalc} every closed program has an eager value, which is its meaning (\lean{Tree.typed_den}, \lean{Tree.typed_same_meaning}).
+\end{theorem}
+The witness is the S rule with a constant first result and a divergent second argument. \Cref{thm:evald} shows that the K-discard removes exactly this witness and leaves a gap of the same kind.
+
+\subsection{Cost}\label{sec:cost}
+
+$\mathrm{EvalC}\,a\,b\,r\,n$ (\lean{Tree.EvalC}) is $\Eval$ with the number of rule applications counted, each of the seven clauses costing one plus its premises; $\mathrm{EvalS}$ counts only uses of S (\lean{Tree.EvalS}).
+
+\begin{theorem}[Exact cost]\label{thm:cost}
+Result and cost are determined by the two trees (\lean{Tree.EvalC.det}). A fuel-bounded evaluator $\mathrm{ap}\,n\,a\,b$ returns $r$ for some $n$ iff $\Eval\,a\,b\,r$, and fuel equal to the cost suffices (\lean{Tree.eval_iff_ap}, \lean{Tree.EvalC.ap}). Running a closure compiled from an expression costs the body plus a static overhead (\lean{Tree.Expr.lam_cost}). The result of an evaluation with $k$ uses of S has size at most $(|a| + |b|)\,2^k$ (\lean{Tree.EvalS.size_le}); an evaluation with no use of S takes at most $2(|a|+|b|)+1$ steps and does not grow its input (\lean{Tree.affine_linear}); a compiled closure uses S once per application node of its body and once per use of its variable (\lean{Tree.Expr.lam_copies}). Eager evaluation copies only normal forms (\lean{Tree.Eval.redV}).
+\end{theorem}
+The same holds for the evaluator with the discard, with its own count: cost is deterministic (\lean{Tree.EvalDC.det}), a fuel evaluator with the discard is correct and complete (\lean{Tree.evalD_iff_apD}), and the growth bound holds counting the discarded S step (\lean{Tree.EvalDS.size_le}). In the vocabulary of linear logic \citep{Girard1987}, K is weakening, S contraction and triage an additive choice; the growth and linearity bounds are the soundness theorem a linear type system would rest on, and \lean{Tree.Expr.lam_copies} explains why none is built here: the standard way of making functions is not copy-free.

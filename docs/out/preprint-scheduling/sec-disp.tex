@@ -1,0 +1,27 @@
+\section{What this means for disp}\label{sec:disp}
+
+The theorems above are about models; what they suggest for disp is a reading, and every paragraph of this section is \argued.
+
+\paragraph{Lower the strictness bit from the usage grade.}
+If disp's graded function types carry a lower bound of usage, the strictness bit need not be a separate annotation: an application whose function has usage at least one may be seeded at once, and any greedy policy over the seeded work is within Brent's bound of optimal (\cref{sec:parallel,sec:strictness}). The scheduler's freedom is then in the policy, not in soundness.
+
+\paragraph{Grade one means no duplicator, globally.}
+Lowering usage one to ``no duplicator'' is justified by \lean{Usage.inputs_bounded} together with \cref{sec:copies}: closures cannot smuggle a second use past the grade, and the tree compilation of a grade-one binder only routes. Exact counts (\lean{Graded.exact_counts}) size a duplicator's fan-out when the grade is a number.
+
+\paragraph{Totality and granularity.}
+The induction licence (\cref{sec:total}) is the shape of the \texttt{wf\_fix}/\texttt{Total} rule that disp's specification defers, and it yields a cost recurrence in disp's own units, which is the information a scheduler needs to decide whether a piece of work is worth handing to another core.
+
+\paragraph{Conformance.}
+The conformance vectors, with their step counts, can join disp's differential tests; a backend that drops the K-literal shortcut or the C fast-path fails them, and so does one that is stricter than the K-discard.
+
+\paragraph{Without types, speculate with a fuel bound.}
+Where no certificate is available, a fuel bound $k$ on speculated work makes speculation safe for any policy: it cannot hang, and it wastes at most $k$ steps per fork (\cref{sec:strictness}). Any greedy policy is within a factor of two of the best schedule (\cref{sec:parallel}).
+
+\paragraph{Rewriting recursive definitions.}
+Relational Löb and improvement induction give an optimizer a licence for recursive definitions: relate the new body to the old, at no greater cost, assuming the recursive calls are related, and the fixed points are related and the new one is no slower (\cref{sec:improve}).
+
+\paragraph{The walker.}
+Sealing preserves parametricity by a simulation (\cref{sec:sealing}), so the metatheorem disp keeps outside its trusted core has a direct proof for the walker's discipline, provided the walker refuses three things: applying a hypothesis, triage on a hypothesis, and the K-discard test on a value whose head is a hypothesis. The third is easy to miss. The symbolic evaluator \lean{runH} is a reference against which the walker can be tested.
+
+\paragraph{Streams.}
+A recursive stream definition should be typed by the guarded rule, which asks for an element before the recursive use; the unguarded rule is unsound for productivity (\cref{sec:guarded}).

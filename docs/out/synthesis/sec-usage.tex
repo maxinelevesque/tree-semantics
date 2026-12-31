@@ -1,0 +1,31 @@
+\section{Usage grades}\label{sec:usage}
+
+disp's design lowers a usage grade of one to the absence of a duplicator for the argument. This is sound only if a value of grade one is in fact used at most once, including through closures that capture it. This section proves the corresponding statement for a model language.
+
+\subsection{The language}
+
+Terms (\lean{Usage.Tm}) are de Bruijn variables, tree constants, application and $\lambda$. Values (\lean{Usage.Val}) are trees and closures, and a closure captures heap \emph{locations} rather than values. Evaluation (\lean{Usage.Ev}) runs on a heap, stores each argument of a closure call at a fresh location, applies a tree to a tree by tree evaluation, and returns, besides the value, the list of locations read, in order. A variable that occurs once in the source can be read many times if a closure capturing it is called many times; in an interaction net this is a duplicator reached through the closure. The log makes such reads visible.
+
+\subsection{Grades and the judgement}
+
+Grades are $0 \leq 1 \leq \omega$ with saturating addition (\lean{Usage.Gr}). The judgement $\Gamma \vdash e : A \mid U$ (\lean{Usage.UTyped}) assigns a type and a usage vector $U$, in which $U_i$ bounds the use $e$ makes of variable $i$, in the style of quantitative type theory \citep{McBride2016,Atkey2018}:
+\[
+\frac{\Gamma, x{:}A \vdash b : B \mid U \quad U_0 \leq q}{\Gamma \vdash \lambda b : A \to_q B \mid U_{\geq 1}}
+\qquad
+\frac{\Gamma \vdash e_1 : A \to_q B \mid U_1 \quad \Gamma \vdash e_2 : A \mid U_2}{\Gamma \vdash e_1\,e_2 : B \mid U_1 + \hat q\, U_2},
+\]
+together with rules for variables, constants of tree type, application of trees, and subsumption. Here $\hat q$ is $q$ with $0$ replaced by $1$ (\lean{Usage.Gr.atLeastOne}): evaluation is call by value, so an argument is evaluated once even when it is not used.
+
+\subsection{Soundness}
+
+The semantics assigns each value a \emph{footprint}, a bound for each location on the reads that one use of the value may cause. A closure of type $A \to_q B$ may be called on any later heap, and the reads its call makes of older locations, together with the footprint of its result, are bounded by the closure's footprint plus $q$ times the argument's (\lean{Usage.VR}). Every rule is sound for this semantics (\lean{Usage.UTyped.sound}).
+
+\begin{theorem}[\lean{Usage.inputs_bounded}]\label{thm:inputsbounded}
+A program typed with $n$ tree inputs, run on a heap holding them at locations $0, \ldots, n-1$, never reads location $i$ if $U_i = 0$ and reads it at most once if $U_i = 1$. Reads made by closures are counted, however often the closures are called.
+\end{theorem}
+
+Occurrences in the source and reads at run time can differ. The program that passes $\lambda z.\,x$ to $\lambda f.\,\tri\,(f\,\tri)\,(f\,\tri)$ mentions its input $x$ once and reads it twice (\lean{Usage.callTwice_reads_twice}); by the theorem, no derivation gives $x$ grade one (\lean{Usage.twice_not_linear}).
+
+\subsection{Arbitrary grade algebras}
+
+The proof does not depend on the particular grades $0 \leq 1 \leq \omega$. A \emph{grade algebra} (\lean{Graded.GradeAlg}) is an ordered semiring of grades with an interpretation of read counts as grades and a charge for call-by-value arguments satisfying $c + q f \leq \mathrm{charge}(q)\cdot(c + f)$. The judgement over any grade algebra is sound (\lean{Graded.WTyped.sound}), and each input of a type whose values carry no footprint of their own, trees and closed functions among them (\lean{Graded.closed_fn_input}), is read at most as often as its grade allows (\lean{Graded.inputs_bounded}). The grades above form an instance (\lean{Usage.UTyped.toG}). So do the natural numbers with $\mathrm{charge}(q) = \max(1, q)$, under which an input of grade $n$ is read at most $n$ times (\lean{Graded.exact_counts}), the number of outputs a duplicator for it needs. So does the product of two grade algebras, which tracks two such resources in one judgement.

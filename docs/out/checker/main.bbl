@@ -1,0 +1,124 @@
+\begin{thebibliography}{16}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abel et~al.(2007)Abel, Coquand, and Dybjer]{AbelCoquandDybjer2007}
+Andreas Abel, Thierry Coquand, and Peter Dybjer.
+\newblock Normalization by evaluation for {Martin-L\"of} type theory with typed
+  equality judgements.
+\newblock In \emph{22nd Annual IEEE Symposium on Logic in Computer Science
+  (LICS 2007)}, pages 3--12, 2007.
+\newblock \doi{10.1109/LICS.2007.33}.
+
+\bibitem[Ahmed(2006)]{Ahmed2006}
+Amal Ahmed.
+\newblock Step-indexed syntactic logical relations for recursive and quantified
+  types.
+\newblock In \emph{Programming Languages and Systems (ESOP 2006)}, Lecture
+  Notes in Computer Science, pages 69--83, 2006.
+\newblock \doi{10.1007/11693024_6}.
+
+\bibitem[Ahmed et~al.(2017)Ahmed, Jamner, Siek, and
+  Wadler]{AhmedJamnerSiekWadler2017}
+Amal Ahmed, Dustin Jamner, Jeremy~G. Siek, and Philip Wadler.
+\newblock Theorems for free for free: parametricity, with and without types.
+\newblock \emph{Proceedings of the ACM on Programming Languages}, 1\penalty0
+  (ICFP):\penalty0 1--28, 2017.
+\newblock \doi{10.1145/3110283}.
+
+\bibitem[Antoy et~al.(2000)Antoy, Echahed, and Hanus]{AntoyEchahedHanus2000}
+Sergio Antoy, Rachid Echahed, and Michael Hanus.
+\newblock A needed narrowing strategy.
+\newblock \emph{Journal of the ACM}, 47\penalty0 (4):\penalty0 776--822, 2000.
+\newblock \doi{10.1145/347476.347484}.
+
+\bibitem[Bader(2026)]{TreeCalcSpec}
+Johannes Bader.
+\newblock Tree calculus: Specification.
+\newblock \url{https://treecalcul.us/specification/}, 2026.
+\newblock Accessed 9 October 2026.
+
+\bibitem[de~Moura and Ullrich(2021)]{deMouraUllrich2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {L}ean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer
+  Science, pages 625--635, 2021.
+\newblock \doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem[disp()]{disp}
+disp.
+\newblock disp.
+\newblock \url{https://github.com/libdither/disp}, 2026.
+\newblock Read at commits d57cfcf (9 October 2026), fe88a98 (11 October 2026),
+  6f66d2a (14 October 2026) and b67c515 (16 October 2026); main at a8c0b2e (17
+  October 2026).
+
+\bibitem[Jay(2021)]{Jay2021}
+Barry Jay.
+\newblock Reflective programs in tree calculus, 2021.
+\newblock Draft monograph with Coq proofs,
+  \url{https://github.com/barry-jay-personal/tree-calculus}.
+
+\bibitem[Jay(2024)]{JayBlog2024}
+Barry Jay.
+\newblock Calculus or calculi.
+\newblock Blog post,
+  \url{https://github.com/barry-jay-personal/blog/blob/main/2024-12-12-calculus-calculi.md},
+  December 2024.
+
+\bibitem[Jay(2025)]{Jay2025}
+Barry Jay.
+\newblock Typed program analysis without encodings.
+\newblock In \emph{Proceedings of the 2025 ACM SIGPLAN International Workshop
+  on Partial Evaluation and Program Manipulation (PEPM 2025)}, pages 54--65,
+  2025.
+\newblock \doi{10.1145/3704253.3706138}.
+
+\bibitem[Jay and Given-Wilson(2011)]{JayGivenWilson2011}
+Barry Jay and Thomas Given-Wilson.
+\newblock A combinatory account of internal structure.
+\newblock \emph{The Journal of Symbolic Logic}, 76\penalty0 (3):\penalty0
+  807--826, 2011.
+\newblock \doi{10.2178/jsl/1309952521}.
+
+\bibitem[King(1976)]{King1976}
+James~C. King.
+\newblock Symbolic execution and program testing.
+\newblock \emph{Communications of the ACM}, 19\penalty0 (7):\penalty0 385--394,
+  1976.
+\newblock \doi{10.1145/360248.360252}.
+
+\bibitem[Levesque(2026)]{LevesqueSynthesis}
+Maxine Levesque.
+\newblock Tree calculus: meaning and cost, formalized in {L}ean.
+\newblock Draft, \texttt{docs/out/synthesis/} in
+  \url{https://github.com/maxinelevesque/tree-semantics}, 2026.
+
+\bibitem[Namjoshi(1997)]{Namjoshi1997}
+Kedar~S. Namjoshi.
+\newblock A simple characterization of stuttering bisimulation.
+\newblock In S.~Ramesh and G.~Sivakumar, editors, \emph{Foundations of Software
+  Technology and Theoretical Computer Science (FSTTCS 1997)}, Lecture Notes in
+  Computer Science, pages 284--296. Springer, 1997.
+\newblock \doi{10.1007/BFb0058037}.
+
+\bibitem[Nguy{\^e}n et~al.(2017)Nguy{\^e}n, Tobin-Hochstadt, and
+  Horn]{NguyenTobinHochstadtVanHorn2017}
+Ph{\'u}c~C. Nguy{\^e}n, Sam Tobin-Hochstadt, and David~Van Horn.
+\newblock Higher order symbolic execution for contract verification and
+  refutation.
+\newblock \emph{Journal of Functional Programming}, 27:\penalty0 e3, 2017.
+\newblock \doi{10.1017/S0956796816000216}.
+
+\bibitem[Wadler(1989)]{Wadler1989}
+Philip Wadler.
+\newblock Theorems for free!
+\newblock In \emph{Proceedings of the Fourth International Conference on
+  Functional Programming Languages and Computer Architecture (FPCA '89)}, pages
+  347--359. ACM Press, 1989.
+\newblock \doi{10.1145/99370.99404}.
+
+\end{thebibliography}

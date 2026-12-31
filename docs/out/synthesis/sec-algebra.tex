@@ -1,0 +1,60 @@
+\section{Tree algebras}\label{sec:algebra}
+
+This section describes what every model of the five rules must satisfy: it contains the finite trees faithfully, and, if nontrivial, elements that are not trees.
+
+\begin{definition}[Tree algebra]\label{def:treealgebra}
+A \emph{tree algebra} (\lean{TreeAlgebra}) is a type $A$ with an element $\tri$ and a binary operation $\cdot$ satisfying the five rules of \eqref{eq:rules} as universally quantified equations. It is \emph{nontrivial} if it has two distinct elements (\lean{TreeAlgebra.IsNontrivial}). An element is \emph{factorable} if it is $\tri$, $\tri\cdot u$ or $\tri\cdot u\cdot v$ for some $u, v$ (\lean{TreeAlgebra.Factorable}). The \emph{embedding} of a finite tree is the evident element (\lean{Tree.embed}).
+\end{definition}
+
+A \emph{polynomial} in variables $V$ over $A$ is a term with constants from $A$ (\lean{TreeAlgebra.Poly}); it is evaluated under an assignment of elements to variables.
+
+\begin{theorem}[Weak exponential and weak coproduct]\label{thm:weak}
+For every polynomial $p$ in one more variable there is a polynomial $\mathrm{abs}\,p$ in the remaining variables with $\mathrm{eval}_\rho(\mathrm{abs}\,p)\cdot a = \mathrm{eval}_{\rho,a}(p)$ for all $\rho$ and $a$ (\lean{TreeAlgebra.Poly.abs_spec}). For polynomials $a, b, c$ in $V$, $V+1$ and $V+2$ variables there is a polynomial $\mathrm{case}\,a\,b\,c$ with $\mathrm{case}\,a\,b\,c \cdot \tri = a$, $\mathrm{case}\,a\,b\,c\cdot(\tri u) = b[u]$ and $\mathrm{case}\,a\,b\,c\cdot(\tri u v) = c[u,v]$ (\lean{TreeAlgebra.Poly.case_spec}). In every nontrivial tree algebra the constructors are injective and pairwise distinct (\lean{TreeAlgebra.stem_inj}, \lean{TreeAlgebra.fork_inj}, \lean{TreeAlgebra.leaf_ne_stem}).
+\end{theorem}
+
+The abstraction and the case analysis are weak in that the element promised exists but is not unique. In type-theoretic terms the algebra validates $\beta$ but not $\eta$; in categorical terms it has a weak exponential and a weak coproduct $1 + A + A^2$.
+
+\begin{theorem}[Rigidity, non-extensionality, forced partiality]\label{thm:rigid}
+In a nontrivial tree algebra $A$:
+\begin{enumerate}
+\item distinct trees have distinct embeddings (\lean{Tree.embed_injective});
+\item $A$ is not extensional, that is, $\neg\,\forall f g.\ (\forall z.\ f\cdot z = g\cdot z) \to f = g$ (\lean{TreeAlgebra.not_extensional});
+\item some element of $A$ is not factorable (\lean{TreeAlgebra.exists_not_factorable}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Sketch]
+(1) Triage acts as a destructor. Given an equation between a leaf and a stem, applying a triage whose branches return $a$ and $b$ yields $a = b$ for arbitrary $a$ and $b$. The same device recovers the arguments of equal stems and of equal forks, and rigidity follows by induction on trees. (2) The trees $I$ and $I'$ both compute the identity, and extensionality would identify them, contrary to (1). (3) Let $\mathrm{swap}$ send each of the three shapes to a different shape, and let $d$ be a fixed point of $\mathrm{swap}$, which exists because fixed-point combinators are definable from K and S. If $d$ had any of the three shapes, $\mathrm{swap}\cdot d = d$ would have another.
+\end{proof}
+
+Item (3) is the algebraic counterpart of non-termination: no nontrivial model consists of trees alone. A total model such as the lazy trees of \cref{sec:lazy} must contain elements of another kind, and the trees themselves, under a partial application, form a partial combinatory algebra (\cref{prop:pca}) rather than a tree algebra.
+
+\begin{theorem}[The term model]\label{thm:termmodel}
+Terms modulo convertibility form a tree algebra, and it is free on its variables: for every tree algebra $A$ and assignment $\rho : \alpha \to A$ there is a unique homomorphism extending $\rho$ (\lean{Tm.lift_unique}). The closed term model is initial (\lean{Tm.termModel_initial}) and nontrivial (\lean{Tm.termModel_nontrivial}). Consequently convertibility coincides with validity: $t$ and $s$ are convertible if and only if they are equal under every assignment in every tree algebra (\lean{Tm.conv_iff_valid}).
+\end{theorem}
+
+In the bridge to Mathlib, tree algebras and their homomorphisms form a category in which the free algebra has the expected bijection of hom-sets and the closed term model is initial in Mathlib's sense (\lean{TreeAlgCat.freeHomEquiv}, \lean{TreeAlgCat.closedIsInitial}).
+
+\begin{proposition}[Values as a partial combinatory algebra]\label{prop:pca}
+The finite trees under $\Eval$ have elements $K = \tri\tri$ and $S = \tri(\tri(\tri\tri\tri))\tri$ with the usual behaviour (\lean{Tree.pca}); they form a partial combinatory algebra.
+\end{proposition}
+
+The categorical notion of model replaces the function space of a reflexive object by the polynomial whose fixed point the trees are.
+
+\begin{definition}[Tree-reflexive object]\label{def:treereflexive}
+Let $\mathrm{Shape}\,U = 1 + 1 + U + U\times U$, with constructors $\bot$, leaf, stem and fork; thus $\mathrm{Shape}\,U \cong \lift{(1 + U + U^2)}$. A \emph{tree-reflexive object} (\lean{TreeReflexive}) is a type $U$ with maps $c : \mathrm{Shape}\,U \to U$ and $d : U \to \mathrm{Shape}\,U$ satisfying $d \circ c = \mathrm{id}$, together with an application $\mathrm{app} : U \to U \to U$ satisfying, for all $a$ and $z$,
+\[
+\mathrm{app}\,a\,z = \begin{cases}
+c\,\bot & \text{if } d\,a = \bot,\\
+c\,(\mathrm{stem}\,z) & \text{if } d\,a = \mathrm{leaf},\\
+c\,(\mathrm{fork}\,u\,z) & \text{if } d\,a = \mathrm{stem}\,u,\\
+\text{the five rules, by cases on } d\,p \text{ and } d\,z & \text{if } d\,a = \mathrm{fork}\,p\,y,
+\end{cases}
+\]
+with value $c\,\bot$ wherever the recursion meets $\bot$; the exact clause is in the source.
+\end{definition}
+
+\begin{theorem}\label{thm:treereflexive}
+Every tree-reflexive object is a tree algebra (\lean{TreeReflexive.toTreeAlgebra}). The lazy trees of \cref{sec:lazy} form one (\lean{Lazy.treeReflexive}).
+\end{theorem}
+
+No exponential occurs in \cref{def:treereflexive}. Unlike a model of the lambda calculus, whose only data are functions, a tree-reflexive object needs sums, products and recursion, because the data are first-order trees and application is a recursive program over them; \cref{sec:fo} makes this precise. Constructing a model therefore reduces to solving a polynomial domain equation and defining application by recursion.

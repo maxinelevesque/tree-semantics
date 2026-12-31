@@ -1,0 +1,28 @@
+\section{Usage}\label{sec:usage}
+
+\paragraph{The language.}
+Terms (\lean{Usage.Tm}) are de Bruijn variables, tree constants, application and $\lambda$. Values (\lean{Usage.Val}) are trees and closures, and a closure captures heap \emph{locations}, not values. Evaluation (\lean{Usage.Ev}) runs on a heap, stores each argument of a closure call at a fresh location, applies a tree to a tree by tree evaluation, and returns, besides the value, the list of every location read, in order. A variable that occurs once in the source can be read many times if a closure that captures it is called many times; in a net, that is a duplicator arriving through the closure. The log makes those reads visible.
+
+\paragraph{Grades and the judgement.}
+Grades are $0 \leq 1 \leq \omega$ with saturating addition (\lean{Usage.Gr}). The judgement $\Gamma \vdash e : A \mid U$ (\lean{Usage.UTyped}) gives a type and a usage vector $U$, where $U_i$ bounds how much $e$ uses variable $i$, in the style of quantitative type theory \citep{McBride2016,Atkey2018}:
+\[
+\frac{\Gamma, x{:}A \vdash b : B \mid U \quad U_0 \leq q}{\Gamma \vdash \lambda b : A \to_q B \mid U_{\geq 1}}
+\qquad
+\frac{\Gamma \vdash e_1 : A \to_q B \mid U_1 \quad \Gamma \vdash e_2 : A \mid U_2}{\Gamma \vdash e_1\,e_2 : B \mid U_1 + \hat q\, U_2},
+\]
+with variables, constants of tree type, application of trees and subsumption. Here $\hat q$ is $q$ with $0$ replaced by $1$ (\lean{Usage.Gr.atLeastOne}): evaluation is call by value, so an argument is evaluated once even when it is not used.
+
+\paragraph{Soundness.}
+The semantics gives each value a \emph{footprint}: a bound, for each location, on the reads that one use of the value may cause. A closure of type $A \to_q B$ may be called on any later heap, and the reads its call makes of older locations, plus the footprint of its result, are bounded by the closure's footprint plus $q$ times the argument's (\lean{Usage.VR}). Every rule is sound for this semantics (\lean{Usage.UTyped.sound}).
+
+\begin{theorem}[\lean{Usage.inputs_bounded}]
+A program typed with $n$ tree inputs, run on a heap holding them at locations $0, \ldots, n-1$, reads location $i$ never if $U_i = 0$, at most once if $U_i = 1$; reads made by closures count, however often the closures are called.
+\end{theorem}
+
+The bound has teeth. The program that passes $\lambda z.\,x$ to $\lambda f.\,\tri\,(f\,\tri)\,(f\,\tri)$ mentions its input $x$ once and reads it twice (\lean{Usage.callTwice_reads_twice}), so by the theorem no derivation gives $x$ grade one (\lean{Usage.twice_not_linear}).
+
+\paragraph{Any grade algebra.}
+Nothing in the proof needs the grades $0 \leq 1 \leq \omega$. A \emph{grade algebra} (\lean{Graded.GradeAlg}) is an ordered semiring of grades with a reading of read counts as grades and a charge for call-by-value arguments satisfying $c + q f \leq \mathrm{charge}(q)\cdot(c + f)$. The judgement over any grade algebra is sound (\lean{Graded.WTyped.sound}), and each input of any type whose values carry no footprint of their own, trees and closed functions among them (\lean{Graded.closed_fn_input}), is read at most its grade (\lean{Graded.inputs_bounded}). The grades of this section are an instance (\lean{Usage.UTyped.toG}); so are the natural numbers with $\mathrm{charge}(q) = \max(1, q)$, under which an input of grade $n$ is read at most $n$ times (\lean{Graded.exact_counts}), the number of outputs a duplicator for it needs; and so is a pair of grade algebras, which tracks two such resources in one judgement.
+
+\paragraph{A checker.}
+A bidirectional checker (\lean{Usage.chk}) computes usages for the interval types of \cref{sec:strictness}; everything it accepts is derivable (\lean{Usage.chk_sound}), and so receives every theorem of this section and of \cref{sec:strictness}. It is meant as a reference against which an elaborator's grades can be compared.

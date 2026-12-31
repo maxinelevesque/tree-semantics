@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------------------
+% Lean names. \lean{SymM.smRun_evalDisp} typesets the name and, when
+% leanindex.tex knows it, links to the source line at a fixed commit of the
+% repository.
+\newcommand{\leancommit}{research-preview}
+\newcommand{\leanbase}{https://github.com/maxinelevesque/tree-semantics/blob/\leancommit}
+\IfFileExists{leanindex.tex}{\input{leanindex.tex}}{\newcommand{\leanindextable}{(Run \texttt{make} to generate the index.)}}
+\makeatletter
+% Long names may break after a dot or an underscore.
+\g@addto@macro\UrlBreaks{\do\_}
+\newcommand{\leanname}[1]{{\urlstyle{tt}\nolinkurl{#1}}}
+\newcommand{\lean}[1]{%
+  \ifcsname leanfile@#1\endcsname
+    \href{\leanbase/\csname leanfile@#1\endcsname\#L\csname leanline@#1\endcsname}{\leanname{#1}}%
+  \else\leanname{#1}\fi}
+\makeatother
+\newcommand{\standard}{\textsc{[standard]}}
+\newcommand{\argued}{\textsc{[argued]}}
+\newcommand{\observed}{\textsc{[observed]}}
+
+% Results still being proved. Each renders as a coloured box, so that a reader
+% of the draft sees at once what is not yet a theorem of the development.
+% No box remains in this draft; the macro is kept for later drafts.
+\definecolor{pendingframe}{rgb}{0.80,0.33,0.00}
+\newcommand{\pending}[1]{\par\smallskip\noindent\fcolorbox{pendingframe}{pendingframe!7}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textcolor{pendingframe}{\textbf{Pending.}} #1}}\par\smallskip}
+% Historical scope of the observations.
+\newcommand{\dispnote}{\par\smallskip\noindent\textbf{Historical scope.} Kernel observations use fe88a98 and confirmer observations use 6f66d2a. Later checks through a8c0b2e are identified below. These observations apply to those revisions only.\par\smallskip}
+
+\newcommand{\tri}{\triangle}
+\newcommand{\EvalDisp}{\mathsf{EvalDisp}}
+\newcommand{\EvalD}{\mathsf{EvalD}}
+\newcommand{\EvalH}{\mathsf{EvalH}}
+\newcommand{\EvalN}{\mathsf{EvalN}}
+\newcommand{\EvalA}{\mathsf{EvalA}}
+\newcommand{\kc}{\mathsf{kc}}
+\newcommand{\ch}{\mathrm{ch}}
+\newcommand{\zero}{\mathsf{zero}}
+\newcommand{\succT}{\mathsf{succ}}
+\newcommand{\Nat}{\mathrm{Nat}}
+\newcommand{\Sk}{\mathrm{Sk}}
+\newcommand{\Need}{\mathsf{Need}}
+\newcommand{\Stuck}{\mathsf{Stuck}}
+\newcommand{\Done}{\mathsf{Done}}
+\newcommand{\Proved}{\mathsf{Proved}}
+\newcommand{\Refuted}{\mathsf{Refuted}}
+\newcommand{\Rejected}{\mathsf{Rejected}}
+\newcommand{\Open}{\mathsf{Open}}
+\newcommand{\inst}{\mathrm{inst}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Running programs on unknowns:\\ sealed evaluation, splitting and a proved symbolic machine\\ for a type checker on tree calculus}
+\author{Maxine Levesque\thanks{Independent Researcher. The Lean development and this text were produced with Claude, an AI model made by Anthropic; see the statement on the use of AI at the end.}}
+\date{Draft, 19 October 2026}
+
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A type checker can check a function against a function type by running the function on a placeholder for its argument and checking the result. In tree calculus any program can read the shape of any value, so a checker that runs programs on placeholders must control which reads of them, and of values derived from them, it accepts. I study this method over the evaluator of the dependently typed language disp, with its step count, in Lean~4. A run on trees with holes that never reads a hole stands for every filling, at the same count, and gives a parametricity theorem; it extends to hypotheses that are called, and can branch at disp's K-discard, a shortcut that reads the head of a computed value, instead of refusing there. No tree can stand in for a natural number at the head of a function, and in a model of disp's checker a walker is sound when it reads only stand-ins whose tree, filled, is their value, which hypotheses and the answers of their calls never are. Splitting a hypothesis of a data type into its constructors covers every input exactly once, and parametricity survives it for relations that agree at every shape the split examined. Finally, disp's paused machine run over partly known values simulates every instance at its count, given answers for its calls; under one typed filling, on runs that are never stuck, it is stuttering-bisimilar to the concrete machine; and a search over it is sound for checks that are stable under filling, with bounds on the fuel and depth it needs for functions that finish within a known number of steps. I also record, as observations, bugs of this kind in disp's checker. The development has no unproved step and no added axiom; it was produced by an AI model working with the author and has not been reviewed by a specialist.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\input{sec-intro}
+\input{sec-calculus}
+\input{sec-sealing}
+\input{sec-calls}
+\input{sec-encodings}
+\input{sec-split}
+\input{sec-machine}
+\input{sec-forming}
+\input{sec-disp}
+\input{sec-related}
+\input{sec-limits}
+\input{sec-ack}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Index of Lean names}\label{app:index}
+Every Lean name cited in this paper, with its fully qualified name and the module and line of its declaration at release tag \texttt{\leancommit}. All are in the core library (\texttt{TreeCalculus/}). The table is generated from the sources by \texttt{gen\_leanindex.py}.
+
+\leanindextable
+
+\end{document}

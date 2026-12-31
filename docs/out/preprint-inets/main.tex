@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% The LoB preprint's source links and generated appendix.
+\newcommand{\leancommit}{research-preview}
+\newcommand{\leanbase}{https://github.com/maxinelevesque/tree-semantics/blob/\leancommit}
+\IfFileExists{leanindex.tex}{\input{leanindex.tex}}{\newcommand{\leanindextable}{(Run \texttt{make} to generate the index.)}}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_}
+\newcommand{\leanname}[1]{{\urlstyle{tt}\nolinkurl{#1}}}
+\newcommand{\lean}[1]{%
+  \ifcsname leanfile@#1\endcsname
+    \href{\leanbase/\csname leanfile@#1\endcsname\#L\csname leanline@#1\endcsname}{\leanname{#1}}%
+  \else\leanname{#1}\fi}
+\makeatother
+\newcommand{\checked}{\textsc{[checked]}}
+\newcommand{\argued}{\textsc{[argued]}}
+\newcommand{\openproblem}{\textsc{[open]}}
+\newcommand{\standard}{\textsc{[standard]}}
+\newcommand{\disp}{\textsc{[disp]}}
+\definecolor{pendingframe}{rgb}{0.80,0.33,0.00}
+\newcommand{\pending}[1]{\par\smallskip\noindent\fcolorbox{pendingframe}{pendingframe!7}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textcolor{pendingframe}{\textbf{Pending.}} #1}}\par\smallskip}
+\newcommand{\dispnote}{\par\smallskip\noindent\textbf{Historical scope.} The LTC V5 comparison uses disp at 26e2509 (11 November 2026). These observations apply to those revisions only.\par\smallskip}
+
+\newcommand{\tri}{\triangle}
+\newcommand{\sz}[1]{\lvert #1\rvert}
+\newcommand{\Eval}{\mathsf{Eval}}
+\newcommand{\EvalC}{\mathsf{EvalC}}
+\newcommand{\EvalNet}{\mathsf{EvalNet}}
+\newcommand{\Out}{\mathsf{Output}}
+\newcommand{\comp}[1]{\mathsf{compile}(#1)}
+\newcommand{\cK}{\mathsf{K}}
+\newcommand{\cS}{\mathsf{S}}
+\newcommand{\later}{\mathord{\triangleright}}
+\newcommand{\code}[1]{\texttt{#1}}
+\DeclareMathOperator{\work}{work}
+\DeclareMathOperator{\spanop}{span}
+\DeclareMathOperator{\depth}{depth}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Tree calculus on interaction nets:\ confluence, cost and causal time}
+\author{Maxine Levesque\thanks{Independent Researcher. This draft was prepared with AI assistance. The statement at the end distinguishes recorded Lean checks from the textual checks performed for this paper.}}
+\date{Draft, 13 November 2026.}
+\emergencystretch=2em
+\usepackage{etoolbox}
+\AtBeginEnvironment{theorem}{\sloppy}
+\AtBeginEnvironment{proposition}{\sloppy}
+\AtBeginEnvironment{corollary}{\sloppy}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Tree calculus has one operator, application, and rules that inspect the shape of a program. I give it an eager interaction-net implementation and prove, in Lean~4, that strict evaluation and net normalization agree. A general port-graph substrate retains free ports and closed loops; canonical names make independent interactions commute as equal nets. Consequently every finishing schedule has the same result and length. For compiled tree applications I determine that length exactly, including constructor construction, dispatch, copying and erasure. I recover a finite causal order from the computation: its linear extensions are precisely the finishing runs, its height is the number of maximal-parallel rounds, and its processor schedules satisfy the work--span lower bounds and the integer Graham bound. A suspended table supports proved fragments of call by need and concrete comparisons with memo and addressed-heap counters, each in its stated units. History nets retain enough structure to recover compiled inputs, without selecting a unique last concurrent event. A separately marked section treats Zya Swift's LTC V5 and comparisons with disp \disp at revision 26e2509. The main formal contribution is the compilation and its operational costs; this is neither a machine-time comparison nor a general optimal-reduction theorem.
+\end{abstract}
+\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+
+\input{sec-intro}
+\input{sec-nets}
+\input{sec-tree}
+\input{sec-cost}
+\input{sec-causal}
+\input{sec-lazy}
+\input{sec-history}
+\clearpage
+\input{sec-disp}
+\input{sec-related}
+\input{sec-limits}
+\input{sec-ack}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\clearpage
+\appendix
+\section{Index of Lean names}\label{app:index}
+The index lists the cited Lean declarations and their locations at release tag \texttt{\leancommit}. The table and the companion \texttt{check\_names.lean} are generated from the sources.
+\leanindextable
+\end{document}

@@ -1,0 +1,135 @@
+\section{A provability logic over trees whose proofs cost their size}\label{sec:system}
+
+This section defines the proof system all later sections use, its checker and search as trees, its one generic rule, and its diagonal. It is the system of the module \texttt{GatProvLobXSys} and its compilation in \texttt{GatProvLobXProg}. The system is parametrized by a tree $\Ax$, its \emph{axiom scheme}; \cref{sec:fairbot,sec:prudent} fix it.
+
+\subsection{Sentences and numerals}
+
+Sentences are trees, read by their shape:
+\begin{align*}
+\varphi \imp \psi &\;=\; \tri\,\tri\,(\tri\,\varphi\,\psi), \qquad\qquad
+\evc{f}{x}{v} \;=\; \tri\,(\tri\,\tri)\,(\tri\,f\,(\tri\,x\,v)),\\
+\mathrm{box}(k_N, f, x) &\;=\; \tri\,(\tri\,(\tri\,\tri))\,(\tri\,k_N\,(\tri\,f\,x))
+\end{align*}
+(\lean{Gat.gpwImp}, \lean{Gat.gpwEv}, \lean{Gat.gpwBox}). The first is implication. The second is the evaluation claim ``$f$ applied to $x$ evaluates to $v$''. The third, a box, says ``$f$ applied to $x$ evaluates to a sentence that has a proof of cost at most the number written $k_N$'': a box names its sentence by a program that computes it, which is what lets a sentence talk about itself (\cref{sec:diag}). The \emph{quoted box} $\bx{k}\varphi$ (\lean{Gat.gpwBx}) names $\varphi$ by the constant program $\tri\,\tri\,\varphi$ applied to a leaf, with $k_N$ the numeral of $k$. Every other tree is a false sentence; in particular the leaf is $\bot$.
+
+Grades are binary numerals, least significant bit first: a stem is a one bit, a fork with a leaf on the left a zero bit, and the leaf the end (\lean{Gat.gpwN}). Any tree is read as a number by \lean{Gat.gpwVal}, a fork counting as a zero bit whatever its left part. The numeral of $k$ has size at most $B(k) = 2\,\mathrm{bitlength}(k) + 1$ (\lean{Gat.gpwB}, \lean{Gat.gpwN_size}), and $B(k)^2 \le 16k + 16$ (\lean{Gat.gpwB_sq}), the crude bound that turns ``$k$ exceeds a multiple of $\log k$'' into an explicit threshold in \cref{sec:lob}. So $\sz{\bx{k}\varphi} = \sz{\varphi} + \sz{\quo{k}} + 9$, logarithmic in $k$, as in Critch's setting \citep{Critch2019}.
+
+\paragraph{Truth.} The intended reading $\mathrm{True}_{\Ax}$ (\lean{Gat.gpwTrue}) takes implication classically, an evaluation claim $\evc{f}{x}{v}$ as ``some run of $f$ on $x$ gives $v$'', and $\mathrm{box}(k_N, f, x)$ as ``$f\,x$ evaluates to some $c$, and $c$ has a proof of cost at most $\mathrm{val}(k_N)$'' in the system with scheme $\Ax$; other trees are false. The box is thus read as the system's own bounded provability. This is not circular: provability is defined by the checker's rules below, which do not mention truth.
+
+\subsection{Proofs, the checker and their cost}
+
+Proofs are trees too, each a tag (a numeral) and a payload. The relation $\Pf_{\Ax}(\Gamma, t, s, c)$, ``under the hypotheses $\Gamma$, $t$ is a proof of $s$ of cost $c$'' (\lean{Gat.GpwChkR}), has nine rules, each with its cost. In the table, $\mathrm{ap}_n$ is the evaluator with fuel $n$ of \cref{sec:calculus}, and $\quo{k}$ is the numeral of $k$.
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+rule & conclusion & cost \\
+\midrule
+\rl{A1} & $\varphi \imp (\psi \imp \varphi)$ & $\sz{\varphi} + \sz{\psi} + 3$\\
+\rl{A2} & $(\varphi \imp \psi \imp \chi) \imp (\varphi \imp \psi) \imp \varphi \imp \chi$ & $\sz{\varphi}+\sz{\psi}+\sz{\chi}+5$\\
+\rl{mp} (modus ponens) & $\psi$, from proofs of $\varphi \imp \psi$ and $\varphi$ & $c_1 + c_2 + 5$\\
+\rl{run} & $\evc{f}{x}{v}$, if $\mathrm{ap}_n f\,x = v$ for the fuel $n$ written in the proof & $\sz{n} + \sz{f} + \sz{x} + 7$\\
+\rl{nec} (necessitation) & $\bx{k}s$, from a proof $p$ of $s$ of cost $c \le k$ & $c + \sz{\quo{k}} + 7$\\
+\rl{cong} (box congruence) & $\mathrm{box}(k_N, f, x) \imp \mathrm{box}(k_N, g, y)$, if $f\,x$ and $g\,y$ run to the same tree & sizes $+\,13$\\
+\rl{tmpl} (template) & $\bx{k_1}s_1 \imp \dots \imp \bx{k_n}s_n \imp \bx{k}s$ (below) & $\sz{hs}+\sz{k_N}+\sz{T}+10$\\
+\rl{hyp} (hypothesis) & $s_i$, inside a template & $k_i$\\
+\rl{axiom} & $s$, if $\mathrm{ap}_n\,\Ax\,Y = s$ for the fuel $n$ and input $Y$ written in the proof & $\sz{n}+\sz{Y}+11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The checker is also a total, computable Lean function, related to the rules by \lean{Gat.gpwChk_iff}. A sentence is provable within $n$, written $\prv{\Ax}{n} s$ (\lean{Gat.gpwPrv}), when some proof without hypotheses checks with cost at most $n$.
+
+\begin{theorem}[Cost is size; soundness; \lean{Gat.gpwR_size}, \lean{Gat.gpwSound}, \lean{Gat.gpwConsistent0}]\label{thm:sound}
+Every proof without hypotheses costs exactly its size: $\Pf_{\Ax}(\tri, t, s, c)$ implies $c = \sz{t}$. If every output of $\Ax$ is true ($\mathrm{ap}_n\,\Ax\,Y = s$ implies $\mathrm{True}_{\Ax}(s)$, \lean{Gat.GpwAxTrue}), every sentence the system proves is true. For the trivial scheme, whose only output is $\bot \imp \bot$, $\bot$ has no proof at any cost.
+\end{theorem}
+
+The costs in the table are sizes: a proof writes out its formulas, its fuels and its numerals, so its cost grows with the size of the formulas and with $\log k$, as Critch's proof length in characters does. Inside a template, a hypothesis counts its grade and not its size, which is why the cost of a template is called nominal below.
+
+\subsection{One generic rule for the internal conditions}
+
+The template rule is the one rule from which the internal conditions of L\"ob's argument come. A template $T$ is a proof with holes: the hypotheses $hs = [(k_1, s_1), \dots, (k_n, s_n)]$ are listed in the rule, and inside $T$ the proof $\mathrm{hyp}\;i$ stands for an unknown proof of $s_i$ of cost at most $k_i$. If the checker, run on $T$ under $hs$, accepts it as a proof of $s$ of nominal cost at most $k$, the rule concludes $\bx{k_1}s_1 \imp \dots \imp \bx{k_n}s_n \imp \bx{k}s$.
+
+\begin{theorem}[Filling a template; \lean{Gat.gpwFill}]\label{thm:fill}
+If $\Pf_{\Ax}(\Gamma, t, s, c)$ and every hypothesis $(k_i, s_i)$ of $\Gamma$ satisfies $\prv{\Ax}{k_i} s_i$ (\lean{Gat.GpwCtxOK}), then $\prv{\Ax}{c} s$.
+\end{theorem}
+
+One run of the checker on a proof with holes thus stands for every filling of the holes by real proofs. The proof is an induction on the checker's rules, in the Lean metatheory. With it the template rule is sound, and the three internal conditions are instances of it, with no axiom of their own:
+
+\begin{theorem}[Internal conditions; \lean{Gat.gpwPrv_dist}, \lean{Gat.gpwPrv_intNec}, \lean{Gat.gpwPrv_mono_box}]\label{thm:internal}
+For every scheme $\Ax$, grades $a \le b$, $k$ and sentences $\varphi$, $\psi$:
+\begin{align*}
+&\prv{\Ax}{n_1}\; \bx{a}(\varphi \imp \psi) \imp \bx{b}\varphi \imp \bx{a+b+5}\psi, && n_1 = 2\sz{\varphi} + \sz{\psi} + \sz{\quo a} + \sz{\quo b} + \sz{\quo{a+b+5}} + 44;\\
+&\prv{\Ax}{n_2}\; \bx{k}\varphi \imp \bx{k + \sz{\quo{k}} + 7}\,\bx{k}\varphi, && n_2 = \sz{\varphi} + 2\sz{\quo k} + \sz{\quo{k + \sz{\quo k}+7}} + 30;\\
+&\prv{\Ax}{n_3}\; \bx{a}\varphi \imp \bx{b}\varphi, && n_3 = \sz{\varphi} + \sz{\quo a} + \sz{\quo b} + 23.
+\end{align*}
+\end{theorem}
+
+The templates are $\mathrm{mp}\,(\mathrm{hyp}\,0)\,(\mathrm{hyp}\,1)$, $\mathrm{nec}\,(\mathrm{hyp}\,0)$ and $\mathrm{hyp}\,0$ at a larger grade. Provability of provability costs a grade shift of $\sz{\quo{k}} + 7$, because checking a proof of a box costs the size of its numeral.
+
+What ``derived'' means here should be said plainly. In arithmetic the internal conditions are derived inside the theory from a description of its proof predicate, through formalized $\Sigma_1$-completeness \standard. Here they are instances of one rule of the system, and that rule is proved sound by a Lean theorem about the checker (\cref{thm:fill}), in the metatheory. The system itself does not derive them from a description of its checker, and it has no quantifiers in which it could. The rules \rl{cong} and \rl{axiom} remain primitive.
+
+\subsection{Finite search, and the checker and search as trees}
+
+Because a proof costs its size, the proofs within a budget are finitely many.
+
+\begin{theorem}[Finite search; \lean{Gat.gpwPrv_finite}, \lean{Gat.gpwSearch_iff}]\label{thm:finite}
+Every proof of cost at most $k$ is in the finite list $\mathrm{All}(k)$ of trees (\lean{Gat.gpwAll}), and the function that checks every entry of $\mathrm{All}(k)$, \lean{Gat.gpwSearch}, answers true exactly when $\prv{\Ax}{k} s$.
+\end{theorem}
+
+The list is defined by $\mathrm{All}(0) = []$ and $\mathrm{All}(k+1) = $ the leaf, the stems of entries of $\mathrm{All}(k)$ and the forks of pairs of them. Its length $L_k$ thus satisfies $L_{k+1} = 1 + L_k + L_k^2$, so it is doubly exponential in $k$. That is an artefact of the enumeration, which lists every tree of height less than $k$, most of them of size larger than $k$; the cost check discards those. There are only exponentially many trees of size at most $k$ \standard. The checker and the search are then compiled into trees. They are written as one first-order program of twenty-one functions (\lean{Gat.gpwProg}): tree equality, binary increment, addition and size, comparisons of numerals, the fuel-bounded evaluator, lookup of a hypothesis, the conclusion of the template rule, the checker, the acceptance test, and the enumeration and loop of the search. The repository's compiler turns it into closed trees $\Chk$ (\lean{Gat.gpwCT}) and $\Search$ (\lean{Gat.gpwSearchT}). Each function is proved to compute a Lean mirror of it, by building its runs, and each mirror to compute the intended value.
+
+\begin{theorem}[The checker and the search are trees; \lean{Gat.gpwCT_tt}, \lean{Gat.gpwCT_ff}, \lean{Gat.gpwCT_total}, \lean{Gat.gpwSearchT_tt}, \lean{Gat.gpwSearchT_ff}, \lean{Gat.gpwPrv_iff_CT}, \lean{Gat.gpwBox_true_CT}]\label{thm:checker}
+For all trees $\Ax$, $k_N$, $t$, $s$:
+\begin{align*}
+\Eval(\Chk, \tri\,\Ax\,(\tri\,k_N\,(\tri\,t\,s)), \tru) &\iff \exists c,\ \Pf_{\Ax}(\tri, t, s, c) \wedge c \le \mathrm{val}(k_N),\\
+\Eval(\Search, \tri\,\Ax\,(\tri\,k_N\,s), \tru) &\iff \prv{\Ax}{\mathrm{val}(k_N)} s,
+\end{align*}
+both trees answer $\fls$ exactly in the other case, and $\Chk$ always answers. Hence $\prv{\Ax}{k} s$ iff some $t$ makes $\Chk$ answer $\tru$ on $(\Ax, \quo{k}, t, s)$, and a box is true iff its program runs to some $c$ for which $\Chk$ accepts some proof of $c$ within its grade.
+\end{theorem}
+
+So bounded provability is a statement about one tree of the calculus, on every input. The box is still \emph{defined} through the rules in Lean; that it is a statement about $\Chk$ is a theorem. No bound on the running time of $\Chk$ or $\Search$ is proved. Since $\Search$ walks the enumeration, its running time on budget $k$ is at least the length of $\mathrm{All}(k)$, doubly exponential in $k$ \argued. For scale, $\Search$ has $226{,}865$ nodes \observed.
+
+\subsection{The diagonal by self-application}\label{sec:diag}
+
+L\"ob's proof needs a sentence $\lambda$ with $\lambda \Leftrightarrow (\bx{a}\lambda \imp \psi)$. In arithmetic it comes from the diagonal lemma, through a numbering of formulas. Here it comes from self-application. Let $A$ be the closure, by bracket abstraction, of the program $x \mapsto \mathrm{box}(\quo{a}, x, x) \imp \psi$, which builds that sentence tree from $x$ (\lean{Gat.gpwDiagA}), and $\lambda = \mathrm{box}(\quo{a}, A, A) \imp \psi$ (\lean{Gat.gpwFix}): a sentence whose box names, by the program $A$ applied to $A$, the sentence $\lambda$ itself.
+
+\begin{theorem}[The diagonal; \lean{Gat.gpwDiag_run}, \lean{Gat.gpwDiagFwd}, \lean{Gat.gpwDiagBwd}]\label{thm:diag}
+For every grade $a$ and sentence $\psi$, $\EvalC(A, A, \lambda, 37)$, whatever $a$ and $\psi$. And for every scheme, both $\lambda \imp (\bx{a}\lambda \imp \psi)$ and $(\bx{a}\lambda \imp \psi) \imp \lambda$ are provable within $300\sz{\psi} + 300 B(a) + 6000$.
+\end{theorem}
+
+The equivalence is proved inside the system: \rl{cong}, with the $37$-step run of $A$ on $A$ and the one-step run of the constant program $\tri\,\tri\,\lambda$ written as fuel in the proof, identifies $\mathrm{box}(\quo a, A, A)$ with the quoted box $\bx{a}\lambda$, and suffixing ($\psi$ fixed) turns that into the two implications. So the diagonal rests on a run of a tree, checked by the primitive rule \rl{cong}, rather than on a primitive formula or a postulated equivalence. This is Kleene's recursion theorem in combinatory form \standard, carried out inside the system.
+
+An earlier system of the series counted inferences rather than proof size, so that its bounded search was not a finite loop; I do not use it.
+
+\subsection{Notation}\label{sec:notation}
+
+\Cref{tab:notation} collects the notation of this and the following sections. Several letters have more than one conventional role in the literature this paper draws on; the table says which glyph is used for which.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.7\linewidth}@{}}
+\caption{Notation.}\label{tab:notation}\\
+\toprule
+notation & meaning \\
+\midrule
+\endfirsthead
+\toprule
+notation & meaning \\
+\midrule
+\endhead
+$\tri$, $\tru$, $\fls$ & the leaf; the booleans $\tri\,\tri$ (cooperate) and $\tri$ (defect) \\
+$\cK$, $\cS$ & the combinators, and the reduction rules (K) and (S) of \cref{eq:rules}; $\cK\,a = \tri\,\tri\,a$ \\
+$\Eval$, $\EvalC$, $\mathrm{ap}_n$ & evaluation; evaluation with its exact step count; the Lean evaluator with fuel $n$ \\
+$\sz{t}$, $\quo{k}$, $B(k)$ & the size of a tree; the binary numeral of $k$, a tree; a bound on $\sz{\quo{k}}$, logarithmic in $k$ \\
+$\varphi \imp \psi$, $\evc{f}{x}{v}$, $\bx{k}\varphi$ & the three kinds of sentence: implication, evaluation claim, quoted box with numeral $\quo{k}$ \\
+$\Ax$ & an axiom scheme: a tree whose outputs are axioms \\
+$\Pf_{\Ax}(\Gamma, t, s, c)$ & the proof relation: $t$ proves $s$ at cost $c$ under the hypotheses $\Gamma$ \\
+$\Chk$, $\Search$ & the checker tree and the search tree, which decide $\Pf$ and provability \\
+$\prv{X}{n}\varphi$ & $\varphi$ has a proof of cost at most $n$ in the system $X$: a scheme $\Ax$, the levels $\Sone$ and $\Stwo$ (\cref{sec:prudent}) or the variant $V$ (\cref{sec:sealed}); $X$ is omitted in the abstract structure of \cref{sec:lob} \\
+\rl{A1}, \rl{A2}, \rl{mp}, \rl{run}, \rl{nec}, \rl{cong}, \rl{tmpl}, \rl{hyp}, \rl{axiom} & the nine proof rules \\
+$\kappa_{\ast}$, $\kappa$ & the constants of the abstract structure of \cref{sec:lob}, and their sum ($\kappa = 6384$ for the system over trees) \\
+$\FB_k$, $\PB_k$, $\DB$, $\CB$ & FairBot, PrudentBot, DefectBot, CooperateBot \\
+R1--R4 & the outputs of the axiom-scheme trees (\cref{sec:fairbot,sec:prudent}) \\
+$\Sone$, $\Stwo$, $\Con_{\cg}$ & PrudentBot's base system; its second level $\Sone + \Con_{\cg}$; bounded consistency at the consistency grade $\cg$ \\
+$\nb_r(w)$, $\GN$ & neighbourhoods at budget $r$; the graded Hilbert system (\cref{sec:budgets}) \\
+\bottomrule
+\end{longtable}
+}

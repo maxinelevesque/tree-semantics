@@ -1,0 +1,21 @@
+\section{A family of calculi indexed by arity}\label{app:arity}
+
+Nothing in this appendix is formalized. Every claim is \argued{} unless marked otherwise, and the numbers are computed by a short script in the repository.
+
+Take one operator that computes once it has $k$ arguments. Its values are the operator applied to fewer than $k$ values, so the datatype of values satisfies $D \cong 1 + D + \cdots + D^{k-1}$, the geometric series truncated at the arity, and a calculus of arity $k$ is one partial operation $D^k \rightharpoonup D$ on that datatype. Tree calculus is the case $k = 3$, with values $1 + D + D^2$ and the five rules. Without truncation, $1 + D + D^2 + \cdots = \mathrm{List}\,D$ is the datatype of terms, in which nothing computes. Several operators change the coefficients but not the exponents: the coefficient of $D^j$ is the number of operators of arity greater than $j$, so $S$ and $K$ together give $2 + 2D + D^2$, and the SF-calculus of \citet{JayGivenWilson2011} gives $2 + 2D + 2D^2$. With one operator every coefficient is $1$, and shape alone carries all the information.
+
+\begin{observation}[Why three]
+A value about to fire has $k-1$ children and, in the triage form, branches on the shape of the first. If that child has $j$ children, the value holds $j + k - 2$ things, so the sizes available are $k-2, \ldots, 2k-3$. Each of the three structural rules needs a fixed size: $K$ holds one thing, $S$ two, and a case analysis one branch for each constructor, which is $k$. At $k = 2$ the values are unary numerals, and $S$ has nowhere to keep two things. At $k = 3$ the fit is exact, with three shapes of first child for three rules and no field unused. At $k = 4$ there is slack. Thus $3$ is the smallest arity at which closures fit.
+\end{observation}
+
+This is a counting argument, not a uniqueness theorem. It assumes rules that inspect one level of the first child, as the triage rules do, and it has not been shown that no cleverer set of rules at arity $2$ is universal. The checked theorems behind the reading of the triage form as canonical are \lean{TreeAlgebra.Poly.case_spec}, \lean{Tree.app_definable} and \lean{Tree.exact_correspondence}: each rule is one structural principle, $K$ discarding, $S$ sharing, and triage the eliminator of $1 + D + D \times D$.
+
+\begin{observation}[Density]
+Counting values by number of nodes, arity $2$ has one value of each size, arity $3$ is counted by the Motzkin numbers, which grow like $3^n$, and every arity is bounded by the Catalan numbers, which grow like $4^n$ [computed]. Representation thus becomes positional at arity $3$, and every higher arity improves density by at most a factor $2/\log_2 3 \approx 1.26$. Fanout $k - 1$ makes lookups shallower (depth proportional to $1/\log_2(k-1)$), makes Merkle-style inclusion proofs larger ($(k-2)/\log_2(k-1)$ siblings per bit), and costs $\binom{k-1}{2}$ pointer copies to build a node by successive immutable partial applications; the minimum number of rules is $k + 2$.
+\end{observation}
+
+All arities above $2$ simulate one another within constant factors, so the question of an optimal arity concerns constants, which asymptotic complexity does not see and the exact cost semantics of \cref{sec:cost} does. For a fixed program and a cost model that charges for width it is a finite comparison; for a function it is undecidable by \cref{thm:intensional}(3). The reading I would offer for a language built on the calculus is that arity $3$ is the appropriate specification, having the smallest rule set and the smallest inclusion proofs, and that wider nodes belong to the runtime representation, with binary chains fused into wide nodes beneath unchanged semantics. Under such a representation the theorems about meaning are unaffected, and the cost theorems shift by a simulation constant.
+
+\begin{conjecture}
+For every $k \geq 3$, the calculus of arity $k$ with $K$, $S$ and a shape discrimination that recovers components has the same computable maps and the same realizability tripos as tree calculus. The proofs of \lean{Tree.church_turing} and \lean{Tree.entK_iff_trees} use only $K$, $S$, quoting, and the computability of application.
+\end{conjecture}

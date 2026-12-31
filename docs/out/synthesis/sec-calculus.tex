@@ -1,0 +1,57 @@
+\section{The calculus}\label{sec:calculus}
+
+Tree calculus has one operator $\tri$ and application, written by juxtaposition and associating to the left. I use the five rules of the triage form \citep{TreeCalcSpec}:
+\begin{equation}\label{eq:rules}
+\begin{aligned}
+\tri\,\tri\, y\, z &\to y && \text{(K)}\\
+\tri\,(\tri\, x)\, y\, z &\to x\, z\, (y\, z) && \text{(S)}\\
+\tri\,(\tri\, w\, x)\, y\, \tri &\to w && \text{(triage: leaf)}\\
+\tri\,(\tri\, w\, x)\, y\, (\tri\, u) &\to x\, u && \text{(triage: stem)}\\
+\tri\,(\tri\, w\, x)\, y\, (\tri\, u\, v) &\to y\, u\, v && \text{(triage: fork)}
+\end{aligned}
+\end{equation}
+A tree applied to an argument may thus discard it (K), share it between two computations whose results are then combined (S), or examine its shape (the three triage rules). Jay's book \citep{Jay2021} uses three rules instead: (K), $\tri(\tri x) y z \to y z (x z)$, and $\tri(\tri w x) y z \to z w x$, in which a fork hands its two components to its argument. The specification page credits the five-rule form to Johannes Bader, and \citet{JayBlog2024} explains the motivation: in the original calculus a triage is a large term whose many reduction steps must each be typed, whereas in the triage form each rule does one thing. Everything in this paper concerns the triage form. I expect the results about maps, types and the topos to transfer to the original form through an interpretation in each direction \argued; no such interpretation is formalized, and results about particular trees and step counts are specific to the triage form.
+
+\begin{definition}[Terms and trees]
+Terms with variables from a type $\alpha$ are given by the grammar $\Tm\,\alpha \ni t ::= \tri \mid x \mid t\,t$ (\lean{Tm}). A closed term of the form $\tri$, $\tri\,a$ or $\tri\,a\,b$, with $a$ and $b$ of the same form, matches no rule. These are the \emph{values}; they are the finite binary trees (\lean{Tree}), with constructors \emph{leaf}, \emph{stem} and \emph{fork}, and every closed normal form is one (\lean{Tm.normal_closed}). The numeral $\overline{n}$ is $\tri^n\tri$, the leaf under $n$ stems (\lean{Tree.num}).
+\end{definition}
+
+Some trees recur below. The tree $K = \tri\tri$ is the constant-function former, and a tree of the form $\tri\tri w$ is a \emph{constant function}, or K-closure. Two trees compute the identity, $I = \tri(\tri(\tri\tri))\tri$ and $I' = \tri(\tri(\tri\tri))(\tri\tri)$; the \emph{triage identity} $\tri(\tri\tri\tri)\tri$ is a third, which uses no S step. The tree $\delta = \tri(\tri I)I$ applies its argument to itself, and $\delta\,\delta$ diverges.
+
+Two notions of execution are used. \emph{Reduction} rewrites an instance of a left-hand side anywhere in a term, possibly under free variables. I use parallel reduction $\mathrm{Par}$ (\lean{Tm.Par}) and its reflexive transitive closure $\mathrm{Red}$ (\lean{Tm.Red}), with convertibility $\mathrm{Conv}$ the equivalence relation it generates. \emph{Eager evaluation} is a relation on trees only.
+
+\begin{definition}[Eager evaluation]\label{def:eval}
+$\Eval\, a\, b\, r$ (\lean{Tree.Eval}) is the least relation closed under the seven clauses
+\begin{align*}
+&\Eval\, \tri\, z\, (\tri z) \qquad \Eval\,(\tri u)\, z\, (\tri u z) \qquad \Eval\,(\tri\tri y)\, z\, y\\
+&\Eval\, x\, z\, x' \;\wedge\; \Eval\, y\, z\, y' \;\wedge\; \Eval\, x'\, y'\, r \;\Rightarrow\; \Eval\,(\tri(\tri x) y)\, z\, r\\
+&\Eval\,(\tri(\tri w x) y)\,\tri\, w \qquad \Eval\, x\, u\, r \Rightarrow \Eval\,(\tri(\tri w x) y)\,(\tri u)\, r\\
+&\Eval\, y\, u\, y' \;\wedge\; \Eval\, y'\, v\, r \;\Rightarrow\; \Eval\,(\tri(\tri w x) y)\,(\tri u v)\, r .
+\end{align*}
+\end{definition}
+Read as a defunctionalized program in the sense of \citet{Reynolds1972}, a tree $\tri\tri y$ is a K-closure, $\tri(\tri x)y$ an S-closure and $\tri(\tri w x)y$ a triage closure, and $\Eval$ is the single \texttt{apply} function.
+
+\begin{proposition}\label{prop:evalbasic}
+$\Eval$ is a partial function: $\Eval\,a\,b\,c$ and $\Eval\,a\,b\,c'$ imply $c = c'$ (\lean{Tree.Eval.det}). It is simulated by reduction: $\Eval\,a\,b\,c$ implies $\mathrm{Red}\,(a\,b)\,c$ on the corresponding closed terms (\lean{Tree.Eval.red}). There is a tree $x$ that has no value on any argument (\lean{Tree.exists_divergent}).
+\end{proposition}
+
+\subsection{The evaluator with the K-discard}\label{sec:evald}
+
+Implementations of tree calculus that evaluate eagerly commonly add one shortcut to the S rule: having computed $x\,z$, if the result is a constant function $\tri\tri w$, they answer $w$ without evaluating $y\,z$. Each of disp's evaluators does this, and its type checker depends on it. I write $\EvalD$ (\lean{Tree.EvalD}) for the relation given by the clauses of \cref{def:eval} with the S clause replaced by two mutually exclusive ones,
+\begin{align*}
+&\EvalD\, x\, z\, (\tri\tri w) \Rightarrow \EvalD\,(\tri(\tri x)y)\, z\, w,\\
+&\EvalD\, x\, z\, x' \;\wedge\; (\forall w.\ x' \neq \tri\tri w) \;\wedge\; \EvalD\, y\, z\, y' \;\wedge\; \EvalD\, x'\, y'\, r \Rightarrow \EvalD\,(\tri(\tri x)y)\, z\, r .
+\end{align*}
+
+\begin{theorem}\label{thm:evald}
+\begin{enumerate}
+\item $\EvalD$ is a partial function (\lean{Tree.EvalD.det}) and extends $\Eval$ (\lean{Tree.Eval.evalD}).
+\item Every $\EvalD$ step is a reduction (\lean{Tree.EvalD.red}), so $\EvalD$ is correct for the lazy meaning of \cref{sec:lazy} (\lean{Tree.EvalD.den}).
+\item It is strictly more defined than $\Eval$: with $x$ as in \cref{prop:evalbasic}, $\tri(\tri(\tri\tri(\tri\tri\tri)))\,x\,\tri$ has no $\Eval$ value and has $\EvalD$ value $\tri$ (\lean{Tree.evalD_strictly_more_defined}).
+\item It is strictly less defined than reduction. Let $c = \tri(\tri(\tri\tri\tri))(\tri\tri\tri)$, a constant function that is not a K-closure. Then $\tri(\tri(\tri\tri c))\,\delta\,\delta$ reduces to $\tri\tri$ and has no $\EvalD$ value (\lean{Tree.evalD_incomplete}).
+\item The trees under $\EvalD$ form a partial combinatory algebra with the same $K$ and $S$ (\lean{Tree.pcaD}).
+\item $\EvalD$ is a first-order program over trees (\lean{Tree.appD_definable}), so for every tree $e$ some tree computes under $\Eval$ exactly the graph of $e$ under $\EvalD$ (\lean{Tree.evalD_interpreter}), and realizability over $\EvalD$ coincides with realizability over $\Eval$ on every set (\lean{Tree.entails_evalD_iff}; \cref{sec:tripos}).
+\end{enumerate}
+\end{theorem}
+
+In item (4) the S step evaluates $\tri\tri c\,\delta$ to $c$, which is not syntactically a K-closure, and so goes on to evaluate $\delta\,\delta$. By item (6), Part~\ref{part:meaning} does not depend on the choice between the two evaluators; Part~\ref{part:cost} does.

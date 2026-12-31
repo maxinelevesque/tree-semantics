@@ -1,0 +1,102 @@
+\section{Bounded L\"ob for provability}\label{sec:lob}
+
+This section proves L\"ob's theorem for bounded provability in Critch's shape \citep{Critch2019}, applied pointwise (\cref{cor:thr}), first for an abstract structure that lists the conditions with their costs, then for the system of \cref{sec:system}.
+
+\subsection{Sized graded provability systems}
+
+A \emph{sized graded provability system} (\lean{Gat.GpwSys}) has sentences with an implication and a box $\bx{k}\varphi$, a size $\sz{\cdot}$ of sentences, a bound $B(k)$ on the size of the numeral of $k$, monotone in $k$, and a provability relation $\vdash_n \varphi$ (``$\varphi$ has a proof of cost at most $n$''), monotone in $n$. Its conditions bound every cost linearly in the sizes of the formulas and the numerals involved, with constants $\kappa_\ast$:
+\begin{itemize}
+\item sizes: $\sz{\varphi \imp \psi} \le \sz{\varphi} + \sz{\psi} + \kappa_I$ and $\sz{\bx{k}\varphi} \le \sz{\varphi} + B(k) + \kappa_B$;
+\item the axioms \rl{A1} and \rl{A2} cost the sizes of their formulas plus $\kappa_{A1}$, $\kappa_{A2}$, and modus ponens adds $c_{MP}$;
+\item necessitation: $\vdash_n \varphi$ and $n \le k$ give $\vdash_{n + B(k) + \kappa_N} \bx{k}\varphi$;
+\item monotonicity: $\vdash \bx{a}\varphi \imp \bx{b}\varphi$ for $a \le b$, at cost $\sz{\varphi} + B(a) + B(b) + \kappa_M$;
+\item distribution: $\vdash \bx{a}(\varphi \imp \psi) \imp \bx{b}\varphi \imp \bx{a+b+g_D}\psi$, at cost $2\sz{\varphi} + \sz{\psi} + B(a) + B(b) + B(a+b+g_D) + \kappa_{Di}$;
+\item provability of provability: $\vdash \bx{k}\varphi \imp \bx{k + g_E(k)}\bx{k}\varphi$, at cost $\sz{\varphi} + 2B(k) + B(k + g_E(k)) + \kappa_{In}$, with a grade shift $g_E(k) \le B(k) + \kappa_E$ that may grow with the numeral;
+\item a diagonal: for each grade $a$ and sentence $\psi$ a sentence $\lambda = \mathrm{diag}(a, \psi)$ of size at most $4\sz{\psi} + 4B(a) + \kappa_L$, with $\lambda \imp (\bx{a}\lambda \imp \psi)$ and $(\bx{a}\lambda \imp \psi) \imp \lambda$ both at cost $300\sz{\psi} + 300B(a) + \kappa_{Dg}$.
+\end{itemize}
+The coefficients $2$, $4$ and $300$ are fixed in the structure: they are what the system over trees needs, with room to spare, and the theorems below hold for every instance of the structure with these coefficients, not for every system with costs linear in sizes. Only the constants are free. Let $\kappa$ be their sum (\lean{Gat.gpwK}).
+
+\begin{theorem}[Bounded L\"ob; \lean{Gat.gpwLob}]\label{thm:lob}
+In every sized graded provability system, if $\vdash_m \bx{k}\psi \imp \psi$ and
+\[
+2m + 1700\sz{\psi} + 1800B(k) + 500\kappa \le k,
+\]
+then $\vdash_{2m + 1100\sz{\psi} + 1200B(k) + 300\kappa}\; \psi$.
+\end{theorem}
+
+The proof is L\"ob's, through the diagonal sentence $\lambda \Leftrightarrow (\bx{a}\lambda \imp \psi)$, with every cost bounded. Write $s = \sz{\psi}$ and $b = B(k)$, and fix the diagonal grade $a = m + 700s + 730b + 200\kappa$. Let $d = 300s + 300B(a) + \kappa_{Dg}$ be the cost of the diagonal, $j = d + a + g_D$, $e = a + g_E(a)$ and $g = j + e + g_D$; the hypothesis on $k$ gives $g \le k$, so every grade below is at most $k$ and every numeral costs at most $b$. The derivation, with an upper bound on the cost of each line (\lean{Gat.gpwLob}):
+\begin{center}\footnotesize
+\begin{tabular}{@{}rlll@{}}
+\toprule
+ & sentence & by & cost at most \\
+\midrule
+1 & $\lambda \imp (\bx{a}\lambda \imp \psi)$ & diagonal & $d$ \\
+2 & $\bx{d}(\lambda \imp (\bx{a}\lambda \imp \psi))$ & \rl{nec}, 1 & $300s + 301b + 2\kappa$ \\
+3 & $\bx{d}(\lambda \imp (\bx{a}\lambda \imp \psi)) \imp \bx{a}\lambda \imp \bx{j}(\bx{a}\lambda \imp \psi)$ & distribution & $13s + 16b + 6\kappa$ \\
+4 & $\bx{a}\lambda \imp \bx{j}(\bx{a}\lambda \imp \psi)$ & \rl{mp} 3, 2 & $313s + 317b + 9\kappa$ \\
+5 & $\bx{j}(\bx{a}\lambda \imp \psi) \imp \bx{e}\bx{a}\lambda \imp \bx{g}\psi$ & distribution & $9s + 13b + 5\kappa$ \\
+6 & $\bx{a}\lambda \imp \bx{e}\bx{a}\lambda \imp \bx{g}\psi$ & syllogism 4, 5 & $350s + 366b + 42\kappa$ \\
+7 & $\bx{a}\lambda \imp \bx{e}\bx{a}\lambda$ & prov.\ of provability & $4s + 7b + 2\kappa$ \\
+8 & $\bx{a}\lambda \imp \bx{g}\psi$ & \rl{A2} and \rl{mp}, 6, 7 & $363s + 385b + 53\kappa$ \\
+9 & $\bx{g}\psi \imp \bx{k}\psi$ & monotonicity & $s + 2b + \kappa$ \\
+10 & $\bx{a}\lambda \imp \bx{k}\psi$ & syllogism 8, 9 & $376s + 401b + 68\kappa$ \\
+11 & $\bx{a}\lambda \imp \psi$ & syllogism 10, hypothesis & $m + 388s + 413b + 80\kappa$ \\
+12 & $\lambda$ & diagonal, \rl{mp} 11 & $m + 688s + 713b + 82\kappa$ \\
+13 & $\bx{a}\lambda$ & \rl{nec}, 12 (cost $\le a$) & line 12 $+\, b + \kappa$ \\
+14 & $\psi$ & \rl{mp} 11, 13 & $2m + 1100s + 1200b + 300\kappa$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hypothetical syllogism is derived from \rl{A1}, \rl{A2} and \rl{mp}, with a cost linear in the sizes of its formulas (\lean{Gat.gpwSyl}). The two constraints are visible in the table. The box grade $k$ must exceed $g$, about twice the diagonal grade, because lines 3 and 5 are two distributions. The diagonal grade $a$ must pay for the whole proof of $\lambda$ in line 12, which contains the proof of the hypothesis. This is Critch's shape: the budget must exceed a linear function of the cost of the hypothesis, of the size of $\psi$ and of $\log k$.
+
+\begin{corollary}[Explicit threshold; \lean{Gat.gpwLob_thr}, \lean{Gat.gpwLob_eventually}]\label{cor:thr}
+If $B(k)^2 \le 16k + 16$ for every $k$, the condition of \cref{thm:lob} holds as soon as
+\[
+k \;\ge\; 2(2m + 1700\sz{\psi} + 500\kappa) + 64\cdot 1800^2.
+\]
+For a family $\psi(k)$ with $\vdash_{m(k)} \bx{k}\psi(k) \imp \psi(k)$ for every $k$, $m(k) \le M + c\,B(k)$ and $\sz{\psi(k)} \le s_0 + c' B(k)$, $\psi(k)$ is provable for every $k$ at or above an explicit threshold computed from $M$, $c$, $s_0$, $c'$ and $\kappa$ (\lean{Gat.gpwThr}).
+\end{corollary}
+
+The family version is Critch's ``for all large enough $k$'', with a weaker form of hypothesis. It asks for a proof of $\bx{k}\psi(k) \imp \psi(k)$ at each $k$, with bounded cost, whereas Critch's parametric theorem asks for one proof of $\forall k\, (\bx{f(k)}\,p(k) \to p(k))$ in a theory with quantifiers. The structure has no quantifiers, and the family version is the non-parametric theorem applied at each $k$. In exchange the threshold is a number, not an existential: Critch's conclusion is $\exists \hat k\; \vdash \forall k > \hat k\; p(k)$ \citep{Critch2019}.
+
+\subsection{The system over trees}
+
+The system of \cref{sec:system} is a sized graded provability system (\lean{Gat.gpwSys}), with the template-rule instances of \cref{thm:internal} for monotonicity, distribution ($g_D = 5$) and provability of provability ($g_E(k) = \sz{\quo{k}} + 7$), the diagonal of \cref{thm:diag}, and $\kappa = 6384$ (\lean{Gat.gpwSys_K}).
+
+\begin{theorem}[Bounded L\"ob over trees; \lean{Gat.gpwTreeLob}, \lean{Gat.gpwTreeLob_thr}]\label{thm:lobtree}
+For every axiom scheme $\Ax$, if $\prv{\Ax}{m} \bx{k}\psi \imp \psi$ and either
+\[
+2m + 1700\sz{\psi} + 1800B(k) + 500\kappa \le k
+\qquad\text{or}\qquad
+2(2m + 1700\sz{\psi} + 500\kappa) + 64\cdot 1800^2 \le k,
+\]
+with $\kappa = 6384$, then $\prv{\Ax}{n}\psi$ with $n = 2m + 1100\sz{\psi} + 1200B(k) + 300\kappa$.
+\end{theorem}
+
+The theorem holds for every scheme, sound or not. With soundness (\cref{thm:sound}) its conclusion is true. With $\psi = \bot$ it is a bounded second incompleteness theorem: since $\bot$ is not provable for the trivial scheme, the system cannot cheaply prove its own bounded consistency.
+
+\begin{corollary}[Bounded second incompleteness; \lean{Gat.gpwTree_no_cheap_consistency}]\label{thm:g2}
+For the trivial scheme, $\bx{k}\bot \imp \bot$ has no proof of cost $m$ whenever $2m + 1700 + 1800B(k) + 500\kappa \le k$.
+\end{corollary}
+
+\Cref{sec:prudent} uses the same argument for the base system of PrudentBot, where it separates the system from its own second level.
+
+\paragraph{Explicit thresholds.} The thresholds are explicit and crude. The constant $64\cdot 1800^2 \approx 2.1\times 10^8$ comes from the bound $B(k)^2 \le 16k+16$, used to absorb $1800B(k)$, and the coefficients $1700$ and $1100$ are what the proof gives, not optimal. \citet{Levine2026} asks for explicit overheads in bounded L\"ob for a standard system. This is an explicit overhead for one system, which is not a standard arithmetic theory, and I make no claim about its relation to his question beyond that.
+
+\paragraph{The nonstandard-model objection.} \citet{StevensNote2016} argued that the application of Critch's theorem may be less direct than it seems, since the threshold $\hat k$ and the proofs it provides may be nonstandard in a nonstandard model of arithmetic. In the setting of this paper the objection does not arise \argued. Provability is a predicate of the Lean metatheory over concrete finite trees, \cref{thm:lobtree} gives a proof tree of explicit cost for each standard $k$ above a threshold that is a numeral, and soundness is a Lean theorem about the standard evaluation relation. What the objection would say about an arithmetized version of this system I have not considered.
+
+\subsection{Robust cooperation in the abstract}
+
+Critch's application is that two different agents, each of which cooperates when it can prove the other does, cooperate with each other. In the abstract it needs no conjunction.
+
+\begin{theorem}[Robust cooperation; \lean{Gat.gpwRobust}, \lean{Gat.gpwRobust_both}]\label{thm:robust}
+In every sized graded provability system, let $A$ and $B$ be sentences with $\vdash_{m_A} \bx{k}B \imp A$ and $\vdash_{m_B} \bx{l}A \imp B$. With $s = \sz{A} + \sz{B}$ and $b = B(k) + B(l)$, if
+\[
+2m_A + 2m_B + 1760s + 1880b + 620\kappa \le l
+\quad\text{and}\quad
+2m_A + 3m_B + 1770s + 1890b + 640\kappa \le k,
+\]
+then $\vdash A$, at cost $2m_A + 2m_B + 1200s + 1300b + 420\kappa$. Symmetrically, both $A$ and $B$ are provable when both budgets exceed $3m_A + 3m_B + 1770s + 1890b + 640\kappa$.
+\end{theorem}
+
+The proof applies \cref{thm:lob} at an intermediate grade $n \le l$. Provability of provability gives $\bx{n}A \imp \bx{}\bx{n}A$, monotonicity and the second hypothesis give $\bx{n}A \imp B$ under the box, and monotonicity again and the first hypothesis close $\bx{n}A \imp A$. The conditions involve $\log k$ and $\log l$ through the numerals, and they must \argued: a FairBot whose budget is below the size of the other's code cannot read the sentence it searches a proof of. \Cref{sec:fairbot} instantiates the theorem for FairBots with budgets within a factor $2$ of each other. That factor comes from bounding $B(l)$ by $B(k)$, not from the theorem, and it is weaker than Critch's robust cooperation for all large budgets under his fairness condition \citep{Critch2019}.

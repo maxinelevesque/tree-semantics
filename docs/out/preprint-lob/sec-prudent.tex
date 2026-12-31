@@ -1,0 +1,115 @@
+\section{PrudentBot over a two-level system}\label{sec:prudent}
+
+PrudentBot \citep{BaraszEtAl2014} cooperates with $X$ iff PA proves that $X$ cooperates with it and PA$+\Con(\text{PA})$ proves that $X$ defects against DefectBot. The second condition is what keeps it from cooperating with CooperateBot. Against an opponent like FairBot it is an unprovability claim: FairBot defects against DefectBot because a search fails. A system cannot cheaply prove that its own searches fail, by bounded second incompleteness, so PrudentBot needs a stronger system for its second search, as PA$+\Con(\text{PA})$ is stronger than PA. This section builds the bounded analogue and the bot, in \texttt{GatPrudentBotAx}, \texttt{GatPrudentBotSys}, \texttt{GatPrudentBot} and \texttt{GatPrudentBotGames}. The constants of its side conditions and costs are collected in \cref{app:constants}.
+
+\subsection{The base system}
+
+The base system $\Sone$ is the sized system with a new axiom-scheme tree $\Ax_P$ (\lean{Gat.gpbAx}), again a fixed point. I write $\prv{\Sone}{n}$ for $\prv{\Ax_P}{n}$. The outputs of $\Ax_P$ are R1 and R2 of \cref{sec:fairbot}, now with $\Ax_P$ in the query, and two more (\lean{Gat.gpbR3}, \lean{Gat.gpbR4}, \lean{Gat.gpbAx_eval}):
+\begin{align*}
+&\text{(R3, converse search reflection)} && (\bx{k_N}\varphi \imp \bot) \imp \evc{\Search}{(\tri\,\Ax_P\,(\tri\,k_N\,\varphi))}{\fls},\\
+&\text{(R4, determinism)} && \evc{f}{x}{\tru} \imp \evc{f}{x}{\fls} \imp \psi.
+\end{align*}
+
+\begin{theorem}[The base system is sound; \lean{Gat.gpbAx_true}, \lean{Gat.gpbConsistent}]\label{thm:s1}
+Every output of $\Ax_P$ is true; so everything $\Sone$ proves is true, and $\Sone$ proves no $\bot$.
+\end{theorem}
+
+R1 is true because the search finds every proof, R3 because it answers $\fls$ when there is none (\cref{thm:checker}), R2 by rule (S) of evaluation, and R4 because evaluation is deterministic and $\tru \ne \fls$. None of these uses the soundness of the system. R3 is harmless: its premise $\bx{k}\varphi \imp \bot$ is an unprovability claim, which $\Sone$ cannot establish cheaply (\cref{thm:separation}). The runs of the scheme on each kind of input are bounded (\lean{Gat.gpbRun1}). R4's premises are the two specific answers $\tru$ and $\fls$. General determinism would need the scheme to decide tree inequality, and is not a rule.
+
+FairBot over $\Sone$ is the construction of \cref{sec:fairbot} with this scheme, $\FB_j$ (\lean{Gat.gpbFB}). It is a different tree from the FairBot of \cref{sec:fairbot}, over a different system, and nothing is proved about games between bots of the two systems. Exactly, $\FB_j$ cooperates with $Y$ iff $\prv{\Sone}{j} \evc{Y}{\FB_j}{\tru}$ (\lean{Gat.gpbFB_coop_iff}). Both of its defining facts are theorems of $\Sone$, at a cost linear in $\sz{\FB_j}$ and $\sz{Y}$: the cooperation clause by R1, and the defection clause $(\bx{j}(\evc{Y}{\FB_j}{\tru}) \imp \bot) \imp \evc{\FB_j}{Y}{\fls}$ by R3 (\lean{Gat.gpbFB_defC}, \lean{Gat.gpbFB_defD}).
+
+\subsection{The second level}
+
+Let $\Con_{\cg} = (\bx{\cg}\bot \imp \bot)$ (\lean{Gat.gpbCon}), bounded consistency at the \emph{consistency grade} $\cg$. Let $\prv{\Stwo}{n}\psi$ mean $\prv{\Sone}{n} \Con_{\cg} \imp \psi$ (\lean{Gat.gpbPrv2}), with $\cg$ understood. So $\Stwo = \Sone + \Con_{\cg}$, and a search for an $\Stwo$-proof is the same search tree on the query for $\Con_{\cg} \imp \psi$ (\lean{Gat.gpbSearch2_tt}). This is what lets a bot over $\Sone$ check PrudentBot's second condition with R1 alone.
+
+\begin{theorem}[The second level is sound; \lean{Gat.gpbCon_true}, \lean{Gat.gpbPrv2_sound}, \lean{Gat.gpbPrv2_consistent}, \lean{Gat.gpbPrv2_of}, \lean{Gat.gpbPrv2_mp}]\label{thm:s2}
+$\Con_{\cg}$ is true for every $\cg$; every $\Stwo$-theorem is true; $\Stwo$ proves no $\bot$; $\Stwo$ contains $\Sone$ and is closed under modus ponens, with explicit costs.
+\end{theorem}
+
+Soundness of $\Stwo$ follows from that of $\Sone$: $\Sone$ proves no $\bot$, so $\Con_{\cg}$ is true, so every $\Sone$-theorem $\Con_{\cg} \imp \psi$ has a true conclusion.
+
+\begin{theorem}[Reflection for unprovability in $\Stwo$; \lean{Gat.gpbRefute}, \lean{Gat.gpbS2_searchFF}]\label{thm:refute}
+If $\prv{\Sone}{m} \evc{f}{x}{\fls}$, and $\cg$ exceeds $m + j$ by an explicit amount linear in $\sz{f} + \sz{x}$, then $\Sone$ proves
+\[
+\Con_{\cg} \imp (\bx{j}(\evc{f}{x}{\tru}) \imp \bot)
+\]
+at a cost linear in $m$, $\sz{f} + \sz{x}$ and $B(\cg)$, and $\Stwo$ proves, at a cost linear in $m$, $\sz{f} + \sz{x}$, $B(\cg)$, $B(j)$ and the sizes of $\Search$ and $\Ax_P$, that the search on $\evc{f}{x}{\tru}$ with budget $j$ answers $\fls$.
+\end{theorem}
+
+The proof is inside $\Sone$. Determinism (R4) refutes $\evc{f}{x}{\tru}$ at some cost $M_1$, necessitation boxes the refutation, distribution gives $\bx{j}(\evc{f}{x}{\tru}) \imp \bx{M_1+j+5}\bot$, monotonicity raises the grade to $\cg$, and suffixing turns $\bx{\cg}\bot$ into the hypothesis $\Con_{\cg}$. Converse search reflection (R3) then gives the search's answer.
+
+\begin{theorem}[$\Stwo$ is stronger at bounded proof cost; \lean{Gat.gpbPrv2_con}, \lean{Gat.gpbS1_noCon}, \lean{Gat.gpbS1_cannot}, \lean{Gat.gpbS2_FB_DB}, \lean{Gat.gpbS1_FB_DB}]\label{thm:separation}
+\leavevmode
+\begin{enumerate}
+\item $\Stwo$ proves $\Con_{\cg}$ within $10\sz{\Con_{\cg}} + 30$, while $\Sone$ does not prove it at any cost $m$ with $2m + 1700 + 1800B(\cg) + 500\kappa \le \cg$.
+\item If $f\,x$ does not evaluate to $\tru$, $\Sone$ does not prove that the search on $\evc{f}{x}{\tru}$ with budget $j$ answers $\fls$ at any cost $m$ for which $j$ exceeds an explicit linear function of $m$, $\sz{f} + \sz{x}$, $B(j)$ and the sizes of $\Search$ and $\Ax_P$.
+\item In particular, for FairBot's search against DefectBot: $\Stwo$ proves that it answers $\fls$ when $\cg$ exceeds $j$ by an explicit amount linear in $\sz{\FB_j}$, at a cost linear in $\sz{\FB_j}$, $B(\cg)$, $B(j)$ and the sizes of $\Search$ and $\Ax_P$; and $\Sone$ does not prove it at any cost $m$ meeting the bound of item~2 with $f = \DB$ and $x = \FB_j$.
+\end{enumerate}
+\end{theorem}
+
+Both negative items are bounded L\"ob for $\Sone$ (\cref{thm:lobtree}). For item~2: from a cheap proof that the search answers $\fls$, R1 and R4 give $\bx{j}\varphi \imp \varphi$ for the false $\varphi = \evc{f}{x}{\tru}$, and bounded L\"ob would then prove $\varphi$, contradicting soundness. So what $\Sone$ cannot cheaply refute is a cooperation claim, through the search that would certify it.
+
+The separation is at bounded proof cost, and only there. With proof budgets unbounded, $\Sone$ proves the same theorems as $\Stwo$ \argued. For each fixed $\cg$, the search for a proof of $\bot$ within $\cg$ is finite and fails, by consistency and \cref{thm:checker}. That run is an $\Sone$-proof by the rule \rl{run}, and R1 with R4 then derive $\Con_{\cg}$, at a cost that is the length of a doubly exponential run. This argument is in the module's documentation and is not a Lean theorem. Budgets are what PrudentBot's searches see, so the bounded separation is the one that matters for it. The language has no quantifiers, so unbounded reflection, $\bx{}\varphi \imp \varphi$ at every grade, is not even expressible.
+
+\subsection{PrudentBot}
+
+PrudentBot with budgets $k$ (first search) and $k'$ (second search) and consistency grade $\cg$, written $P_{k,k',\cg}$ (\lean{Gat.gpbP}), does the following when applied to $X$:
+\begin{enumerate}
+\item it builds $q_1 = \tri\,\Ax_P\,(\tri\,\quo{k}\,(\evc{X}{P}{\tru}))$, naming itself through the fixed point, and runs $\Search$ on it;
+\item if that answers $\tru$, it builds $q_2 = \tri\,\Ax_P\,(\tri\,\quo{k'}\,(\Con_{\cg} \imp \evc{X}{\DB}{\fls}))$ and answers what $\Search$ answers on it; if the first search answers $\fls$, it answers $\fls$.
+\end{enumerate}
+As a tree it is an S node whose head composes the first search, after its query builder, with a triage that maps $\tru$ to the second search and $\fls$ to the constant $\fls$. The bot of the games is $\PB_k = P_{k,k,4k}$ (\lean{Gat.gpbPB}): both searches with budget $k$, the second in $\Stwo$ with consistency grade $4k$.
+
+\begin{theorem}[PrudentBot, exactly; \lean{Gat.gpbP_coop_iff}, \lean{Gat.gpbP_defect_iff}, \lean{Gat.gpbP_total}, \lean{Gat.gpbPB_size}]\label{thm:pbexact}
+For all budgets and every tree $X$,
+\[
+\Eval(P_{k,k',\cg}, X, \tru) \iff \prv{\Sone}{k} \evc{X}{P_{k,k',\cg}}{\tru} \;\wedge\; \prv{\Stwo}{k'} \evc{X}{\DB}{\fls},
+\]
+with $\Stwo$ at consistency grade $\cg$; $P_{k,k',\cg}$ answers $\fls$ in the other case, and always answers. Its size is $\sz{\PB_k} = c_P + 5\sz{\quo{k}} + 3\sz{\quo{4k}}$ for a constant $c_P$ (\lean{Gat.gpbPc}).
+\end{theorem}
+
+\begin{theorem}[PrudentBot's defining facts, in $\Sone$; \lean{Gat.gpbP_defC}, \lean{Gat.gpbP_defD1}, \lean{Gat.gpbP_defD2}]\label{thm:pbdef}
+With $P = P_{k,k',\cg}$, each of the following has an $\Sone$-proof of cost linear in $\sz{P}$ and $\sz{Y}$:
+\begin{align*}
+&\bx{k}(\evc{Y}{P}{\tru}) \imp \bx{k'}(\Con_{\cg} \imp \evc{Y}{\DB}{\fls}) \imp \evc{P}{Y}{\tru},\\
+&(\bx{k}(\evc{Y}{P}{\tru}) \imp \bot) \imp \evc{P}{Y}{\fls},\\
+&\bx{k}(\evc{Y}{P}{\tru}) \imp (\bx{k'}(\Con_{\cg} \imp \evc{Y}{\DB}{\fls}) \imp \bot) \imp \evc{P}{Y}{\fls}.
+\end{align*}
+\end{theorem}
+
+They are proved by reading PrudentBot's code, with R1, R3 and R2, never by running a search. The second box is a box of $\Sone$ about the implication $\Con_{\cg} \imp \dots$, which is exactly $\Stwo$-provability. There is no conjunction in the language, so the facts are three separate implications; the third is not used in the games.
+
+\begin{theorem}[Unexploitability; \lean{Gat.gpbP_unexploitable}, \lean{Gat.gpbFB_unexploitable}, \lean{Gat.gpbF_unexploitable}]\label{thm:unexploit}
+For every opponent tree $X$ and all budgets: if PrudentBot cooperates with $X$, then $X$ cooperates with PrudentBot; the same holds for FairBot over $\Sone$, and for the FairBot of \cref{sec:fairbot}.
+\end{theorem}
+
+\subsection{The table}
+
+\begin{theorem}[The classic bots; \lean{Gat.gpbDB_any}, \lean{Gat.gpbCB_any}, \lean{Gat.gpbFB_DB}, \lean{Gat.gpbP_DB}, \lean{Gat.gpbP_CB}, \lean{Gat.gpbTable}]\label{thm:table}
+For every budget, DefectBot defects and CooperateBot cooperates against everyone, FairBot over $\Sone$ and PrudentBot defect against DefectBot, and PrudentBot $P_{k,k',\cg}$ defects against CooperateBot for all $k$, $k'$, $\cg$. For every $k \ge T_P$, an explicit threshold linear in $c_P$ and $c_{FB}$ (the sizes of $\PB_k$ and of FairBot over $\Sone$, less their numerals), the outcomes are as follows (row: the bot that answers; C cooperate, D defect):
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & vs $\DB$ & vs $\CB$ & vs $\FB_k$ & vs $\PB_k$\\
+\midrule
+DefectBot $\DB$ & D & D & D & D\\
+CooperateBot $\CB$ & C & C & C & C\\
+FairBot $\FB_k$ over $\Sone$ & D & C & C & C\\
+PrudentBot $\PB_k$ & D & D & C & C\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+The cells above the threshold come from four lemmas, each under one condition, linear in $\sz{\PB_k}$, $\sz{\FB_k}$ and $B(k)$, which every $k \ge T_P$ meets (\lean{Gat.gpbBig_of}):
+\begin{itemize}
+\item PrudentBot cooperates with itself (\lean{Gat.gpbPB_self_of}, \lean{Gat.gpbPB_self}). $\Sone$ proves $\evc{\PB_k}{\PB_k}{\tru}$ by bounded L\"ob from the cooperation clause, its second hypothesis discharged by necessitation of an $\Sone$-proof of $\Con_{4k} \imp \evc{\PB_k}{\DB}{\fls}$. That proof comes from the first defection clause and \cref{thm:refute} (\lean{Gat.gpbConDB}), which needs the consistency grade to exceed $k$ by an amount linear in $\sz{\PB_k}$; this is why the consistency grade is $4k$.
+\item FairBot cooperates with itself (\lean{Gat.gpbFB_self_of}), by bounded L\"ob from its defining fact.
+\item PrudentBot and FairBot cooperate with each other, both ways (\lean{Gat.gpbMutual_of}, \lean{Gat.gpbMutual}), by robust cooperation (\cref{thm:robust}) with $\Con_{4k} \imp \evc{\FB_k}{\DB}{\fls}$ discharged the same way.
+\item FairBot cooperates with CooperateBot (\lean{Gat.gpbFB_CB_of}), when $\sz{\FB_k} + 13 \le k$.
+\end{itemize}
+PrudentBot's defection against CooperateBot is the point of the construction: $\Stwo$ is sound, so it cannot prove the false $\evc{\CB}{\DB}{\fls}$, and the second search fails at every budget.
+
+\paragraph{Which facts are theorems of which system.} Theorems of $\Sone$: the defining facts of FairBot and PrudentBot; $\Con_{4k} \imp \evc{X}{\DB}{\fls}$ for $X$ FairBot and PrudentBot, so that $\evc{X}{\DB}{\fls}$ is a theorem of $\Stwo$; and the cooperation sentences $\evc{\PB_k}{\PB_k}{\tru}$, $\evc{\FB_k}{\FB_k}{\tru}$, $\evc{\PB_k}{\FB_k}{\tru}$, $\evc{\FB_k}{\PB_k}{\tru}$ and $\evc{\FB_k}{\CB}{\tru}$, by bounded L\"ob inside $\Sone$ or by running $\CB$. Lean metatheorems: every evaluation fact of the table, from those theorems by soundness or from the bots' exact behaviour; the defections against DefectBot and PrudentBot's defection against CooperateBot, by soundness of $\Sone$ and $\Stwo$; and the bots' behaviour (\cref{thm:fbexact,thm:pbexact}).
+
+\paragraph{What the table does not say.} The threshold $T_P$ is a closed expression in the constants $c_P$ and $c_{FB}$, which are sizes of particular trees. They are not computed, and neither is the size of $\Ax_P$. $T_P$ is at least $7.7\times 10^{13}$, far beyond any budget at which these trees could be run, and nothing is said below it. The table is for one common budget $k$; FairBot and PrudentBot with different budgets are not treated. Nothing is proved about PrudentBot with $\cg \le k$. In particular, whether a PrudentBot whose consistency grade equals its budget defects against itself, as the single-tier bounded PrudentBot of \citet{DuclauxEtAl2026} does, is open here: the proof above needs the consistency grade to exceed the budget by an amount linear in $\sz{\PB_k}$.

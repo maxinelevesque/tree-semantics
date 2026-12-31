@@ -1,0 +1,37 @@
+\section{Suspensions and proved fragments of call by need}\label{sec:lazy}
+
+\subsection{Erasing syntax before evaluation}
+
+An eager eraser waits for a producer. If an argument is an active divergent computation, no choice of interaction order can make the full eager net terminate by ignoring it: the adequacy theorem identifies full normalization with strict evaluation. A suspension instead stores application syntax behind a producer-like boundary. The frozen extension \lean{Ix.Lazy.lazyTable} adds a binary suspension $P$ and a unary normalizer. A consumer that needs a suspended value starts application and retains its continuation; an eraser propagates through the stored syntax without starting that application. The extension's well-formedness and determinism are checked (\lean{Ix.Lazy.lazyTable_wellFormed}, \lean{Ix.Lazy.lazyTable_deterministic}).
+
+\begin{proposition}[A discarded divergent argument; \checked]\label{prop:discard}
+The specialized compilation of $\cK\,\tri\,(\omega\,\omega)$ finishes in $27$ interactions, with leaf output and no other agents or loops, while the strict closed expression has no value. Every prefix extends to that same output (\lean{Ix.Lazy.discarded_divergence}, \lean{Ix.Lazy.discarded_no_strict_value}, \lean{Ix.Lazy.discarded_every_run}).
+\end{proposition}
+
+The general specialized K theorem charges $3+\mathit{treeSize}(f)+\mathit{treeSize}(x)$ to discard the stored application $f\,x$ (\lean{Ix.Lazy.k_suspension_sound}). This is syntax volume, not the cost of evaluating $f\,x$. It proves a particular compiler and a particular erasure mechanism, rather than normalization of arbitrary lazy programs.
+
+There is also strict soundness for one demanded root suspension applied to two tree values. Its D/E driver copies the result to one output and erases the other; all later S branches use the frozen eager rules. Every prefix extends to the same complete result \checked{} (\lean{Ix.Lazy.demand_sound}, \lean{Ix.Lazy.demand_every_run}). The extra driver work is charged. Neither the driver nor the later eager branches can be silently identified with the general need compiler.
+
+\subsection{A need table and an infinite sound fragment}
+
+The newer \lean{Ix.Lazy.Need.needTable} keeps the old plane literally and introduces distinct A/T/Sel/D/N dispatchers. Its S rule creates two suspended branches sharing their argument through D. D meeting P starts one application and retains one D on its result; it does not clone the unevaluated P syntax. All $44$ rules pass the finite wiring, determinism, port-polarity and coverage checks (\lean{Ix.Lazy.Need.needTable_wellFormed}, \lean{Ix.Lazy.Need.needTable_deterministic}, \lean{Ix.Lazy.Need.needTable_portChecked}, \lean{Ix.Lazy.Need.needTable_covers}). Those checks are table invariants, not a general evaluation simulation.
+
+The fragment \lean{Ix.Lazy.Spine} contains leaf, stem, and application of leaf to a further spine; such applications can be suspended at arbitrary nesting depth. It excludes recursive fork application, S and general triage. Let $a(s)$ count stored applications and $v(s)$ be its structurally determined strict value.
+
+\begin{theorem}[Nested suspension soundness; \checked]\label{thm:spine}
+The N-driven compilation of every spine finishes with exactly $v(s)$ in
+\[
+2a(s)+\sz{v(s)}
+\]
+interactions, with correct readback, no additional agents and zero loops. Every prefix extends to the same named output, every finishing length agrees, and there is no infinite run (\lean{Ix.Lazy.Need.nested_spine_sound}, \lean{Ix.Lazy.Need.nested_spine_every_run}). A two-output driver returns two complete copies at the same count (\lean{Ix.Lazy.Need.spine_sound}).
+\end{theorem}
+
+An audit records the actual rule and event label of each body or copy step. The checked sharing statement credits $a(s)$ forcings and $a(s)$ leaf applications to the suspended body once, while the constructor copies are charged separately (\lean{Ix.Lazy.Need.spine_sharing}). It is inhabited at every nesting depth: a tower of $n$ suspended leaf applications takes $3n+1$ interactions, for either the normalized-output or two-copy version (\lean{Ix.Lazy.Need.tower_sound}, \lean{Ix.Lazy.Need.tower_shared}). This is unbounded body work in a restricted infinite fragment, not a proof for arbitrary source terms.
+
+\subsection{Name linearity is insufficient for sharing}
+
+Consumption of a particular suspension name occurs at most once (\lean{Ix.Lazy.Need.consumed_at_most_once}). This follows from the general ancestry invariant and holds even for a table that copies P into fresh names. It therefore cannot establish that the body's work is performed only once. Occurrence identity and equality of application keys are different notions.
+
+A concrete common S program makes the distinction operational. The need table takes $18$ interactions; filtering by its specified argument-body label list gives $2$ attributed events \checked{} (\lean{Ix.Lazy.SharingExample.need_cost}, \lean{Ix.Lazy.SharingExample.need_body_work}). A checked call-by-name variant takes $21$ interactions; its supplied body-label list gives $4$ attributed events (\lean{Ix.Lazy.SharingExample.name_cost}, \lean{Ix.Lazy.SharingExample.name_body_work}). Both return the same complete value in every finishing schedule. The original P is consumed once in both tables; the name variant forces two fresh descendants. The exported body-count statements use explicit lists; they do not yet characterize those lists as all body events by a structural filter. The total $18$ versus $21$ comparison is independent of that remaining completeness obligation. It tests a table-specific work difference that name nonrepetition misses.
+
+General soundness of the new-dispatcher compiler, a recursive S/triage suspended simulation, arbitrary fanout without an additional tail certificate, and completeness for every normalizing source expression remain \openproblem. No L\'evy-family optimality theorem follows from either the spine result or the finite S comparison. The comparisons in \cref{sec:cost} use only the supplied terminating runs and their stated compilers.

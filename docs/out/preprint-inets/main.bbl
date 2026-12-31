@@ -1,0 +1,192 @@
+\begin{thebibliography}{27}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abramsky et~al.(2002)Abramsky, Haghverdi, and Scott]{AHS02}
+S.~Abramsky, E.~Haghverdi, and P.~Scott.
+\newblock Geometry of interaction and linear combinatory algebras.
+\newblock \emph{Mathematical Structures in Computer Science}, 12\penalty0
+  (5):\penalty0 625--665, 2002.
+\newblock \doi{10.1017/S0960129502003730}.
+
+\bibitem[Asperti and Guerrini(1998)]{AG98}
+A.~Asperti and S.~Guerrini.
+\newblock \emph{The Optimal Implementation of Functional Programming
+  Languages}, volume~45 of \emph{Cambridge Tracts in Theoretical Computer
+  Science}.
+\newblock Cambridge University Press, 1998.
+
+\bibitem[Bader(2026)]{TreeCalcSpec}
+Johannes Bader.
+\newblock Tree calculus: Specification.
+\newblock \url{https://treecalcul.us/specification/}, 2026.
+\newblock Accessed 9 October 2026 in the repository's existing bibliography.
+
+\bibitem[Birkedal et~al.(2012)Birkedal, M{\o}gelberg, Schwinghammer, and
+  St{\o}vring]{BMSS12}
+L.~Birkedal, R.~E. M{\o}gelberg, J.~Schwinghammer, and K.~St{\o}vring.
+\newblock First steps in synthetic guarded domain theory: step-indexing in the
+  topos of trees.
+\newblock \emph{Logical Methods in Computer Science}, 8\penalty0 (4:1), 2012.
+\newblock \doi{10.2168/LMCS-8(4:1)2012}.
+
+\bibitem[Cremer(2026)]{CremerInets}
+Nils Cremer.
+\newblock lean-inets.
+\newblock \url{https://github.com/nilscrm/lean-inets}, 2026.
+\newblock Source observations in the repository literature survey, 11 November
+  2026.
+
+\bibitem[de~Falco(2010)]{deF10}
+M.~de~Falco.
+\newblock An explicit framework for interaction nets.
+\newblock \emph{Logical Methods in Computer Science}, 6\penalty0 (4), 2010.
+\newblock arXiv:1010.1066.
+
+\bibitem[de~Moura and Ullrich(2021)]{deMouraUllrich2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {L}ean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer
+  Science, pages 625--635, 2021.
+\newblock \doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem[disp()]{disp}
+disp.
+\newblock disp.
+\newblock \url{https://github.com/libdither/disp}, 2026.
+\newblock Source observations via the repository survey at commit 26e2509.
+
+\bibitem[Gimenez and Moser(2016)]{GM16}
+S.~Gimenez and G.~Moser.
+\newblock The complexity of interaction.
+\newblock In \emph{POPL 2016}, pages 243--255, 2016.
+\newblock \doi{10.1145/2837614.2837646}.
+\newblock arXiv:1511.01838.
+
+\bibitem[Gimenez and Obwaller(2016)]{GO16}
+S.~Gimenez and D.~Obwaller.
+\newblock Interaction automata and the ia2d interpreter.
+\newblock In \emph{FSCD 2016}, volume~52 of \emph{Leibniz International
+  Proceedings in Informatics}, pages 35:1--35:11, 2016.
+\newblock \doi{10.4230/LIPIcs.FSCD.2016.35}.
+
+\bibitem[Gonthier et~al.(1992)Gonthier, Abadi, and L{\'e}vy]{GAL92a}
+G.~Gonthier, M.~Abadi, and J.-J. L{\'e}vy.
+\newblock The geometry of optimal lambda reduction.
+\newblock In \emph{POPL 1992}, pages 15--26, 1992.
+\newblock \doi{10.1145/143165.143172}.
+
+\bibitem[Hassan et~al.(2010)Hassan, Jiresch, and Sato]{HJS10}
+A.~Hassan, E.~Jiresch, and S.~Sato.
+\newblock An implementation of nested pattern matching in interaction nets.
+\newblock \emph{Electronic Proceedings in Theoretical Computer Science},
+  21:\penalty0 13--25, 2010.
+\newblock arXiv:1003.4562.
+
+\bibitem[Jay(2021)]{Jay2021}
+Barry Jay.
+\newblock Reflective programs in tree calculus, 2021.
+\newblock Draft monograph with Coq proofs,
+  \url{https://github.com/barry-jay-personal/tree-calculus}.
+
+\bibitem[Jay(2024)]{JayBlog2024}
+Barry Jay.
+\newblock Calculus or calculi.
+\newblock Blog post,
+  \url{https://github.com/barry-jay-personal/blog/blob/main/2024-12-12-calculus-calculi.md},
+  December 2024.
+
+\bibitem[Jiresch(2012)]{Jir12}
+Eugen Jiresch.
+\newblock Extending the interaction nets calculus by generic rules.
+\newblock In \emph{Proceedings of LINEARITY 2012}, volume 101 of
+  \emph{Electronic Proceedings in Theoretical Computer Science}, pages 12--24,
+  2012.
+\newblock arXiv:1211.4102.
+
+\bibitem[Lafont(1990)]{Laf90}
+Y.~Lafont.
+\newblock Interaction nets.
+\newblock In \emph{POPL 1990}, pages 95--108, 1990.
+\newblock \doi{10.1145/96709.96718}.
+
+\bibitem[Lafont(1997)]{Laf97}
+Y.~Lafont.
+\newblock Interaction combinators.
+\newblock \emph{Information and Computation}, 137\penalty0 (1):\penalty0
+  69--101, 1997.
+\newblock \doi{10.1006/inco.1997.2643}.
+
+\bibitem[Lamping(1990)]{Lam90}
+J.~Lamping.
+\newblock An algorithm for optimal lambda calculus reduction.
+\newblock In \emph{POPL 1990}, pages 16--30, 1990.
+\newblock \doi{10.1145/96709.96711}.
+
+\bibitem[Mazza(2006)]{Maz06}
+D.~Mazza.
+\newblock \emph{Interaction Nets: Semantics and Concurrent Extensions}.
+\newblock PhD thesis, Universit{\'e} de la M{\'e}diterran{\'e}e / Roma Tre,
+  2006.
+\newblock URL \url{https://lipn.univ-paris13.fr/~mazza/papers/Thesis-1.0.pdf}.
+
+\bibitem[Mazza(2009)]{Maz09}
+D.~Mazza.
+\newblock Observational equivalence and full abstraction in the symmetric
+  interaction combinators.
+\newblock \emph{Logical Methods in Computer Science}, 5\penalty0 (4:6), 2009.
+\newblock \doi{10.2168/LMCS-5(4:6)2009}.
+\newblock arXiv:0906.0380.
+
+\bibitem[Mazza(2018)]{Maz18}
+D.~Mazza.
+\newblock The true concurrency of differential interaction nets.
+\newblock \emph{Mathematical Structures in Computer Science}, 28\penalty0
+  (7):\penalty0 1097--1125, 2018.
+\newblock \doi{10.1017/S0960129516000402}.
+\newblock Published online 2016; key Maz16 in lit-core.md.
+
+\bibitem[Nielsen et~al.(1981)Nielsen, Plotkin, and Winskel]{NPW81}
+M.~Nielsen, G.~Plotkin, and G.~Winskel.
+\newblock Petri nets, event structures and domains, part {I}.
+\newblock \emph{Theoretical Computer Science}, 13:\penalty0 85--108, 1981.
+\newblock \doi{10.1016/0304-3975(81)90112-2}.
+
+\bibitem[Perrinel(2014)]{Per14}
+M.~Perrinel.
+\newblock On context semantics and interaction nets.
+\newblock In \emph{CSL-LICS 2014}, 2014.
+\newblock \doi{10.1145/2603088.2603155}.
+
+\bibitem[Rokop(2026)]{RokopInets}
+Terence Rokop.
+\newblock geb-mathlib.
+\newblock \url{https://github.com/rokopt/geb-mathlib}, 2026.
+\newblock Geb/Prototypes/InteractionNet; source observations in the repository
+  literature survey, 11 November 2026.
+
+\bibitem[Salikhmetov(2018)]{Sal18}
+A.~Salikhmetov.
+\newblock Upward confluence in the interaction calculus.
+\newblock arXiv:1806.07275, 2018.
+\newblock Unrefereed preprint; version 4 used by the Lean module notes.
+
+\bibitem[Sato(2024)]{Sat24}
+S.~Sato.
+\newblock Conditional nested pattern matching in interaction net.
+\newblock \emph{Electronic Proceedings in Theoretical Computer Science},
+  408:\penalty0 90--106, 2024.
+\newblock \doi{10.4204/EPTCS.408.6}.
+\newblock DCM 2023; arXiv:2410.00540.
+
+\bibitem[Sinot(2006)]{Sin06}
+F.-R. Sinot.
+\newblock Call-by-need in token-passing nets.
+\newblock \emph{Mathematical Structures in Computer Science}, 16\penalty0
+  (4):\penalty0 639--666, 2006.
+\newblock \doi{10.1017/S0960129506005408}.
+
+\end{thebibliography}

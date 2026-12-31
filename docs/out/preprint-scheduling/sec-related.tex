@@ -1,0 +1,22 @@
+\section{Related work}\label{sec:related}
+
+\paragraph{Löb and step-indexing.}
+The formula $(\Box A \to A) \to A$ is Löb's theorem for provability \citep{Loeb1955}; the rule used here is its reading for a later modality, introduced by \citet{Nakano2000}. Indexing types by a step count is the method of \citet{AppelMcAllester2001} and \citet{Ahmed2006}; \citet{DreyerAhmedBirkedal2011} internalize the induction on indices as a Löb rule of a logic, and \citet{BirkedalEtAl2012} study the topos of trees, the presheaf model of guarded recursion, whose internal logic validates the Löb axiom; \cref{sec:guarded} checks the GL axioms directly for step-indexed types over trees. What is specific here is the index: the cost of a particular evaluator, disp's, with its shortcuts, and the fact that the unfolding of one closed combinator pays for the induction.
+
+\paragraph{Usage and coeffects.}
+Usage grades descend from linear logic \citep{Girard1987}; the judgement of \cref{sec:usage} follows quantitative type theory \citep{McBride2016,Atkey2018}, and its general form is close to the coeffect calculi of \citet{PetricekOrchardMycroft2014}. Realizability models that bound resources, such as those of \citet{DalLagoHofmann2011}, are the natural setting for the cost grades this paper does not yet have. I do not claim novelty for the usage theorem as such; the contributions are its proof for a language whose constants are trees, the compiler to tree calculus with its essential-copy count, and the identification of strictness with the lower end of usage under the K-discard.
+
+\paragraph{Work, span and scheduling.}
+The work-span cost model for functional languages is that of \citet{BlellochGreiner1995}, and the scheduling bound is Brent's \citep{Brent1974}. The tree-calculus fact that the copying rule is the only rule with independent premises, and so bounds the parallelism, I have not found stated elsewhere. The lower bounds of \cref{sec:parallel}, which make greedy scheduling two-competitive, are the standard ones for list scheduling \standard.
+
+\paragraph{Improvement.}
+\citet{MoranSands1999} develop improvement for call-by-need, where rewrites must not make programs slower; \cref{sec:improve} proves improvement induction for one fixed-point combinator on disp's evaluator, with the unfolding cost computed by a sealed run.
+
+\paragraph{Parametricity.}
+Logical relations are the usual route to parametricity, and step-indexed ones the usual route in the presence of recursion \citep{Ahmed2006,DreyerAhmedBirkedal2011}. \Cref{sec:sealing} avoids both: because tree terms have no binders, a sealed hypothesis is an atom, and a simulation of the evaluator on trees with holes proves the free theorem with the step count included.
+
+\paragraph{Resources and complexity.}
+\citet{DalLagoHofmann2011} build realizability models that bound resources; the bound of \cref{sec:complexity} is a single inequality in the copy count rather than a model, and what is specific to tree calculus is that inspection by triage costs nothing in it.
+
+\paragraph{Tree calculus.}
+The calculus is Jay's \citep{Jay2021}, in the five-rule form of its specification \citep{TreeCalcSpec}; the semantics this paper builds on is in the companion paper \citep{Levesque2026}.

@@ -1,0 +1,28 @@
+\section{The guarded logic, and where it is needed}\label{sec:guarded}
+
+\paragraph{The later modality is a provability modality.}
+Give step-indexed types over trees Kripke implication, $(A \Rightarrow B)_n = \{ t \mid \forall m \leq n.\ t \in A_m \to t \in B_m\}$ (\lean{SType.imp}), and call a type valid if it holds at every index for every tree (\lean{Valid}).
+
+\begin{theorem}[\lean{valid_K}, \lean{valid_4}, \lean{valid_nec}, \lean{valid_lob}, \lean{valid_lob_GL}, \lean{not_valid_refl}]
+The later modality satisfies the axioms of Gödel--Löb provability logic: $\later(A \Rightarrow B) \Rightarrow \later A \Rightarrow \later B$, $\later A \Rightarrow \later\later A$, necessitation, and the Löb axiom, both as $(\later A \Rightarrow A) \Rightarrow A$ and as $\later(\later A \Rightarrow A) \Rightarrow \later A$, each valid as an internal formula. It is not reflexive: $\later\bot \Rightarrow \bot$ is not valid.
+\end{theorem}
+
+The formula $(\Box A \to A) \to A$ is the one \citet{Loeb1955} proved about provability, the theorem behind what disp's design calls the ``Löbian ceiling'' of self-verification. Here it is a statement about ``one step later'', valid in the logic of the step-indexed model \citep{Nakano2000,BirkedalEtAl2012}.
+
+\paragraph{Unique fixed points.}
+A transformer $F$ of indexed predicates is contractive if its value at $n$ depends only on its argument below $n$ (\lean{Contractive}).
+
+\begin{theorem}[\lean{gfix_eq}, \lean{gfix_unique}]
+Every contractive transformer has a fixed point, and any two fixed points agree at every index.
+\end{theorem}
+
+This is the guarded form of Banach's fixed-point theorem, and guarded recursive types are its instances.
+
+\paragraph{Streams: where the later modality cannot be dropped.}
+For function types the later modality is redundant: every call costs a step, and the step pays for the induction (\lean{slob_now_le}). Data is different. On an eager evaluator an infinite stream must be a thunk that answers $\tri$ with a pair of a head and a tail. Let $\mathsf{Str}_A(n)$ hold of $s$ when $s$ produces at least $n$ elements of $A$ (\lean{StrT}); it is the unique fixed point of a contractive transformer (\lean{StrT_gfix}), the guarded recursive type $\mathsf{Str}\,A \cong A \times \later\,\mathsf{Str}\,A$ with the later modality counted in elements. A stream is productive if it is in $\mathsf{Str}_A(n)$ for every $n$, and then it answers with a head in $A$ and a productive tail (\lean{Productive.unfold}).
+
+\begin{theorem}[\lean{stream_lob}, \lean{unguarded_fails}]
+If a generator $f$ turns every stream good for $n$ elements into one good for $n + 1$, then $X_f$ is productive. The guard is necessary: the identity turns a stream good for $n$ elements into one good for $n$ elements, and its fixed point produces nothing.
+\end{theorem}
+
+The stream of ones, $X_f$ for $f = \lambda X.\,\tri\,\tri\,(\tri\,1\,X)$, is productive (\lean{ones_productive}), and the kernel checks that its first answer is the pair of $1$ and the stream itself (\lean{ones_unfolds}).

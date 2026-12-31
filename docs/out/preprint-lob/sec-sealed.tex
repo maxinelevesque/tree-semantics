@@ -1,0 +1,41 @@
+\section{Sealed evaluation, and the S step as an instance}\label{sec:sealed}
+
+FairBot's defining fact uses R2, rule (S) of evaluation with its three sub-runs as hypotheses, as a primitive output of the axiom scheme. R2 is the simplest case of a general principle: a run of a program on an unknown input, that never inspects the unknown, stands for every run on a known one. The companion paper proves this principle for disp's evaluator \citep{LevesqueChecker}, which differs from $\Eval$ in two ways: it does not evaluate an argument that rule (K) will discard, and it counts steps differently (\cref{sec:calculus}). The evaluation claims of the provability systems are about the plain evaluator $\Eval$, with the cost $\EvalC$ of \cref{sec:calculus}, so this section gives plain tree calculus a sealed evaluation of its own, makes it one proof rule of a variant system, and derives R2 and FairBot's defining fact from it. The material is in \texttt{GatSealEval}, \texttt{GatSealEvalSys} and \texttt{GatSealEvalBot}.
+
+\subsection{Trees with variables}
+
+A tree with variables (\lean{Gat.GsvT}) is a leaf, a stem, a fork or a variable $v_i$; a variable stands for an unknown tree, an input of the run or the answer of a call. A filling $\sigma : \mathbb N \to \mathrm{Tree}$ gives a tree $\sigma a$ (\lean{Gat.gsvFill}). \emph{Sealed evaluation} $\mathrm{Sealed}(a, b, r, n, cs)$ (\lean{Gat.GsvEval}) has the rules of $\EvalC$ on trees with variables, with the same count $n$, and one more: a variable applied to $z$ is a \emph{call} $\langle v_i, z, r\rangle$, recorded in the list $cs$, whose answer $r$ is a tree with variables that the run names. No rule triages on a variable or reads the kind of a rule from one (\lean{Gat.gsvEval_triage_var}, \lean{Gat.gsvEval_head_var}); a variable can be copied, built into data, and called. Naming a call's answer $\tru$ continues the run on that shape, under the hypothesis that the call returns $\tru$; this is how a run takes one branch on a call's answer.
+
+\begin{theorem}[Filling a sealed run; \lean{Gat.GsvEval.fill}, \lean{Gat.GsvEval.fill_eval}]\label{thm:sealfill}
+If $\mathrm{Sealed}(a, b, r, n, cs)$, then for every filling $\sigma$ and costs $m(c)$ of the calls, if each call $c \in cs$, filled, evaluates to its filled answer at cost $m(c)$, then $\EvalC(\sigma a, \sigma b, \sigma r, n + \sum_{c \in cs} m(c))$.
+\end{theorem}
+
+A walker computes sealed runs with fuel, taking the answers of the calls from a list; it is sound, and complete for sealed runs given enough fuel and the answers the run names (\lean{Gat.gsvRun_sound}, \lean{Gat.GsvEval.run}). Closures built by bracket abstraction run on unknown arguments at the same static overhead as on known ones (\lean{Gat.gsvLam_cost}).
+
+\subsection{A generic proof rule}
+
+The variant system $V$ (\lean{Gat.GsvR}) has three rules: every proof of the sized system without hypotheses, at the same cost (so all of its rules, including the axiom scheme); modus ponens between proofs of $V$; and the generic rule \rl{sev}, for ``sealed evaluation''. A \rl{sev} node names two trees with variables $a$, $b$, a filling $\sigma$, the answers of the calls and a fuel; if the walker finds the sealed run of $a$ on $b$ with result $r$ and calls $c_1, \dots, c_n$, the node proves
+\[
+\sigma c_1 \imp \dots \imp \sigma c_n \imp \evc{\sigma a}{\sigma b}{\sigma r},
+\]
+where $\sigma c_i$ is the evaluation claim that the filled call evaluates to its filled answer. Every cost in $V$ is the size of the proof. $V$ reads sentences by the same $\mathrm{True}_{\Ax}$; in particular its boxes are the provability of the sized system, which the search tree decides.
+
+\begin{theorem}[The variant is sound, and the step rules are instances; \lean{Gat.gsvSound}, \lean{Gat.gsvSev}, \lean{Gat.gsvStepS}, \lean{Gat.gsvStepTS}, \lean{Gat.gsvStepTF}, \lean{Gat.gsvRunInst}]\label{thm:sev}
+If every output of $\Ax$ is true, everything $V$ proves is true; \rl{sev} is sound by \cref{thm:sealfill}. A sealed run found once gives the rule for every filling. In particular R2 is an instance, at cost $\Sigma + 67$ where $\Sigma$ is the sum of the sizes of the six trees (against $\Sigma + 2736$ as an instance of the axiom scheme); so are the two triage steps with their sub-runs as hypotheses, for which the sized system has no rule, and every closed run of cost $n$, at cost at most $n + 2\sz{f} + 2\sz{x} + 18$.
+\end{theorem}
+
+\subsection{FairBot's defining fact from one sealed run}
+
+FairBot is $\tri\,(\tri\,(\cK\,\Search))\,Q$ for the search tree $\Search$ and a query builder $Q$. In the template $\tri\,(\tri\,(\cK\,v_0))\,Q$, the search is the variable $v_0$ and $Q$ is written out. Run on an unknown opponent $v_1$, the sealed run takes the step (S), discards by (K) as in \cref{ex:fbstep}, runs $Q$ on $v_1$ symbolically (only building $v_1$ into the query, never inspecting it), and calls $v_0$ on the query, naming its answer $\tru$ (\lean{Gat.gsvQ_run}, \lean{Gat.gsvFB_run}). It has one call and a count of at most $222$, whatever the opponent. So one sealed run stands for every opponent, in the branch where the search answers $\tru$ (\lean{Gat.gsvFB_fill}).
+
+\begin{theorem}[The defining fact through \rl{sev}; \lean{Gat.gsvFB_prv}, \lean{Gat.gsvDef}]\label{thm:gsvdef}
+For every budget $k$ and opponent $Y$, $V$ proves FairBot's defining fact:
+\[
+\prv{V}{12\sz{\FB_k} + 8\sz{Y} + 1000}\;\; \bx{k}(\evc{Y}{\FB_k}{\tru}) \imp \evc{\FB_k}{Y}{\tru},
+\]
+by a proof built from search reflection R1, one \rl{sev} node and hypothetical syllogism, without R2 or the rule \rl{run}.
+\end{theorem}
+
+The sentence is the one of \cref{thm:fbdef}, proved there at cost $16\sz{\FB_k} + 12\sz{Y} + 3600$, and by soundness it is true.
+
+\paragraph{What this does not give.} $V$ is not the system FairBot searches. Its boxes read the provability of the sized system, not its own, so a proof that uses \rl{sev} cannot be boxed. Necessitation and the template rule apply only to proofs of the sized system, and bounded L\"ob is not claimed for $V$'s own provability. So the games of \cref{sec:fairbot}, which apply bounded L\"ob to the defining fact, are not redone in $V$. Putting \rl{sev} inside the sized system would need the walker to be a tree emitted by the axiom scheme, with a bound on its fuel, which is not done. Search reflection is not an instance of \rl{sev}, since it reads a box rather than an evaluation claim. The internal conditions of \cref{thm:internal} remain instances of the template rule, since a template check compares the sentences its hypotheses prove, which a sealed run may not do. There is no converse of \cref{thm:sealfill}, and no theorem combines the branches of a case split on a call's answer.

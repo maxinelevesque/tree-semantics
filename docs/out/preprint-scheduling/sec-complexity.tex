@@ -1,0 +1,12 @@
+\section{Copies bound cost, and reflection is free}\label{sec:complexity}
+
+The companion paper shows that an evaluation that never copies runs in time linear in its input. Every evaluation obeys a bound exponential in its copies and linear in its input.
+
+\begin{theorem}[\lean{EvalP.cost_le}, \lean{cost_le_copies}]
+For every evaluation of $a$ on $b$ with result $r$, work $w$ and $k$ copies,
+\[ w + 2\,|r| \;\leq\; 2^{k}\,\bigl(2\,(|a| + |b|) + 1\bigr). \]
+\end{theorem}
+
+The proof is an induction with $w + 2|r|$ as potential: the S rule contributes the factor $2$, because it is the only rule that duplicates its argument, and the triage rules contribute nothing. If $2^k \leq N^c$ for the input measure $N = 2(|a| + |b|) + 1$, the work is at most $N^{c+1}$ (\lean{poly_of_log_copies}): logarithmically many copies give polynomial time.
+
+Triage is the rule by which a program inspects the structure of another program, and it makes no copies. So the bound is indifferent to how much a program inspects code. As an example, the tree \lean{isForkT}, a triage that tells forks from leaves and stems, inspects its argument and makes no copy (\lean{isForkT_no_copies}), so it runs in time linear in its input however large the inspected tree (\lean{isForkT_linear}). Reflection is free in the resource that bounds cost. A typing discipline that bounds copies, which would turn the theorem into a complexity class for typed programs, is not given.

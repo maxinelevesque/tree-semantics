@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------------------
+% Lean names. \lean{fix_total} typesets the name and, when leanindex.tex knows
+% it, links to the source line at a fixed commit of the repository.
+\newcommand{\leancommit}{research-preview}
+\newcommand{\leanbase}{https://github.com/maxinelevesque/tree-semantics/blob/\leancommit}
+\IfFileExists{leanindex.tex}{\input{leanindex.tex}}{\newcommand{\leanindextable}{(Run \texttt{make} to generate the index.)}}
+\makeatletter
+% Long names may break after a dot or an underscore.
+\g@addto@macro\UrlBreaks{\do\_}
+\newcommand{\leanname}[1]{{\urlstyle{tt}\nolinkurl{#1}}}
+\newcommand{\lean}[1]{%
+  \ifcsname leanfile@#1\endcsname
+    \href{\leanbase/\csname leanfile@#1\endcsname\#L\csname leanline@#1\endcsname}{\leanname{#1}}%
+  \else\leanname{#1}\fi}
+\makeatother
+\newcommand{\standard}{\textsc{[standard]}}
+\newcommand{\argued}{\textsc{[argued]}}
+\newcommand{\observed}{\textsc{[observed]}}
+\newcommand{\tri}{\triangle}
+\newcommand{\later}{\mathord{\triangleright}}
+\DeclareMathOperator{\work}{work}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\forks}{forks}
+\DeclareMathOperator{\rounds}{rounds}
+\newcommand{\EvalD}{\mathsf{EvalD}}
+\newcommand{\EvalDisp}{\mathsf{EvalDisp}}
+\newcommand{\EvalC}{\mathsf{EvalC}}
+\newcommand{\fixT}{\mathsf{fix}}
+\newcommand{\kc}{\mathsf{kc}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Recursion, usage and parallel scheduling for tree calculus,\\ checked in Lean against a running evaluator}
+\author{Maxine Levesque\thanks{Independent Researcher. The Lean development and this text were produced with Claude, an AI model made by Anthropic; see the statement on the use of AI at the end.}}
+\date{Draft of 10 October 2026}
+
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+disp is a dependently typed language built on tree calculus whose design lowers a pair of grades on function types, a usage grade and a strictness bit, to the controls of a parallel reducer: which duplicator an argument needs, and which work may start early. I prove, in Lean~4, the facts that design relies on, over a formal model of disp's own evaluator. I first formalize disp's step count exactly, including two shortcuts of its S rule, and check it against disp's TypeScript evaluator on ten kernel-checked vectors and 6{,}132 random ones; all agree. On that model, recursion is licensed four ways: a Löb rule for partial correctness, an induction licence for total correctness with a cost recurrence, a relational Löb rule for rewriting a recursive body, and improvement induction for rewriting it without slowing it down, made possible by an exact cost for one unfolding of the fixed point. The later modality satisfies the axioms of Gödel--Löb provability logic, and guarded recursive streams show where it cannot be dropped. In tree calculus the rule that copies is the only rule with independent premises, so parallelism is paid for in copies; every run of disp's evaluator has a cost graph whose work is disp's count, greedy scheduling is within Brent's bound and within a factor of two of every schedule, and speculation with a fuel bound never hangs. A graded language with closures, compiled to trees by a correct compiler, reads each input at most as often as its grade allows, in any grade algebra, and a binder of grade at most one compiles to copies that only route. The strictness bit is the lower end of the usage grade. Sealing preserves parametricity, by a simulation rather than a step-indexed logical relation, and the proof shows that disp's K-discard inspects a value it tests, so a sealed evaluator must refuse there too. Finally, copies bound cost: work is at most $2^{\mathit{copies}}$ times the input size, so reflection, which copies nothing, is free. The development is 34 Lean modules and 914 theorems with no unproved step; it was produced by an AI model working with the author and has not been reviewed by a specialist.
+\end{abstract}
+
+\input{sec-intro}
+\input{sec-evaluation}
+\input{sec-recursion}
+\input{sec-guarded}
+\input{sec-parallel}
+\input{sec-usage}
+\input{sec-copies}
+\input{sec-strictness}
+\input{sec-sealing}
+\input{sec-complexity}
+\input{sec-disp}
+\input{sec-related}
+\input{sec-limits}
+\input{sec-ack}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Index of Lean names}\label{sec:index}
+Every name cited in this paper, with its fully qualified Lean name and its module (in \texttt{TreeCalculus/}) and line at release tag \texttt{\leancommit}.
+
+\leanindextable
+
+\end{document}

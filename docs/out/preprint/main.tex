@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------------------
+% Lean names. \lean{Tree.rice} typesets the name and, when leanindex.tex knows
+% it, links to the source line at a fixed commit in the public repository.
+\newcommand{\leancommit}{research-preview}
+\newcommand{\leanbase}{https://github.com/maxinelevesque/tree-semantics/blob/\leancommit}
+\IfFileExists{leanindex.tex}{\input{leanindex.tex}}{}
+\makeatletter
+% Long names may break after a dot or an underscore.
+\g@addto@macro\UrlBreaks{\do\_}
+\newcommand{\leanname}[1]{{\urlstyle{tt}\nolinkurl{#1}}}
+\newcommand{\lean}[1]{%
+  \ifcsname leanfile@#1\endcsname
+    \href{\leanbase/\csname leanfile@#1\endcsname\#L\csname leanline@#1\endcsname}{\leanname{#1}}%
+  \else\leanname{#1}\fi}
+\makeatother
+\newcommand{\standard}{\textsc{[standard]}}
+\newcommand{\argued}{\textsc{[argued]}}
+\newcommand{\tri}{\triangle}
+\renewcommand{\Box}{\square}
+\DeclareMathOperator{\Ent}{Ent}
+\DeclareMathOperator{\Eval}{Eval}
+\DeclareMathOperator{\EvalD}{EvalD}
+\newcommand{\Tm}{\mathrm{Tm}}
+\newcommand{\PER}{\mathrm{PER}}
+\newcommand{\Asm}{\mathbf{Asm}}
+\newcommand{\RT}{\mathbf{RT}}
+\newcommand{\Eff}{\mathbf{Eff}}
+\newcommand{\Set}{\mathbf{Set}}
+\newcommand{\catC}{\mathcal{C}}
+\newcommand{\lift}[1]{{#1}_{\bot}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{convention}[theorem]{Convention}
+
+\title{A machine-checked categorical semantics of tree calculus}
+\author{Maxine Levesque\thanks{Independent Researcher. The Lean development and this text were produced with Claude, an AI model made by Anthropic; see the statement on the use of AI at the end.}}
+\date{9 October 2026}
+
+\setlength{\emergencystretch}{4em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tree calculus is Barry Jay's one-operator combinatory calculus in which a program can inspect the structure of another program without any quotation mechanism. I ask what tree calculus means categorically, the analogue of the correspondence between cartesian closed categories and the lambda calculus, and I answer with a Lean~4 development checked against Mathlib. A model of the five rules is a \emph{tree algebra}; every nontrivial one is rigid, non-extensional and necessarily partial, and the natural categorical notion of model is not a reflexive object $U \cong U^U$ but an object $D \cong \lift{(1 + D + D \times D)}$ with application defined by recursion, so no function space is needed. Reduction is confluent; the lazy-tree model is adequate and its theory is the unique maximal consistent theory identifying divergent terms. Trees compute exactly the partial recursive functions, and tree application is itself a first-order program. Types are partial equivalence relations; a modality $\Box$ separates code from behaviour, obeys the S4 laws except $A \to \Box A$, and yields an abstraction theorem that licenses rewriting in behaviour positions only. Realizability over trees is a tripos whose topos has finite limits, a subobject classifier and exponentials, each instantiated against Mathlib's definitions, so that the category is an elementary topos in Mathlib's vocabulary; it is presented by partitioned assemblies, and its tripos is the tripos of Kleene's first algebra, proved against Mathlib's enumeration of the partial recursive functions, so the topos is the effective topos. The main result is therefore deflationary: tree calculus singles out no new class of categories, and its intensionality lives in the presentation, as the projective cover $\Box$, not in a categorical invariant. The firm contribution is the mechanization: 12{,}325 lines and 577 theorems with no unproved step, tied to Mathlib by a 1{,}876-line bridge, and the development was produced by an AI model working with the author and has not been reviewed by a specialist.
+\end{abstract}
+
+\input{sec-intro}
+\input{sec-calculus}
+\input{sec-algebra}
+\input{sec-meaning}
+\input{sec-programs}
+\input{sec-types}
+\input{sec-tripos}
+\input{sec-topos}
+\input{sec-effective}
+\input{sec-formalization}
+\input{sec-arity}
+\input{sec-design}
+\input{sec-related}
+\input{sec-limits}
+\input{sec-ack}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sec-appendix}
+
+\end{document}

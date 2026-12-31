@@ -1,0 +1,36 @@
+\section{Strictness is the lower end of usage}\label{sec:strictness}
+
+\paragraph{Speculation and its certificates.}
+On disp's evaluator, $y\,z$ in $\tri\,(\tri x)\,y\,z$ is evaluated only once $x\,z$ is known not to be a constant function. Starting $y\,z$ alongside $x\,z$ is therefore speculation: if $x\,z$ turns out to be a constant function the work was wasted, and if $y\,z$ diverges a scheduler that waits for it hangs on a program the evaluator finishes. A certificate $c$ marks pairs of an S node and an argument at which a scheduler speculates. The relation \lean{EvalSp} evaluates $\EvalD$ under $c$ with a work and a span: at a marked node both branches start together, and a speculated $y\,z$ must finish even when its result is thrown away; at an unmarked node $y\,z$ starts after $x\,z$, or not at all. It computes what $\EvalD$ computes (\lean{EvalSp.evalD}).
+
+\begin{definition}[\lean{CertOK}]
+A certificate is correct when, at every marked node and argument, $x\,z$ is never a constant function $\tri\,\tri\,w$.
+\end{definition}
+
+\begin{theorem}
+With a correct certificate, every run of disp's evaluator is a run of the schedule, with the same work (\lean{evalSp_of_evalDC}); every run of the schedule does exactly the evaluator's work (\lean{EvalSp.evalDC}); and a larger correct certificate never lengthens the span (\lean{EvalSp.span_antitone}). Without a correct certificate speculation is unsafe: speculating at every node hangs on a program disp's evaluator finishes, because a discarded branch diverges (\lean{speculation_can_diverge}).
+\end{theorem}
+
+A certificate can come from the shape of results: a function whose results are never forks, numbers and booleans for instance, is safe to speculate past (\lean{returnsData_ok}). The more useful source is types.
+
+\paragraph{Usage intervals.}
+Give function types an interval $A \to_{[\mathit{lo}, \mathit{hi}]} B$ (\lean{Usage.ITy}). The upper end is the usage grade of \cref{sec:usage}; the lower end is checked on the source of each $\lambda$, whose body must mention its variable at least $\mathit{lo}$ times (\lean{Usage.ITyped}). Forgetting the lower end gives back the judgement of \cref{sec:usage} (\lean{Usage.ITyped.toU}), so the upper end keeps its meaning (\lean{Usage.ITyped.inputs_bounded}).
+
+The link to strictness is the K-discard itself. In compiled code, $x\,z$ at an S node is the value of the function position of an application, and a compiled closure (\cref{sec:copies}) is a constant function only when its body never mentions its variable. Evaluating expressions as compiled closures do on disp's evaluator (\lean{Expr.EvK}, \lean{Expr.lamA_evalD_conv}), typed programs compute typed values, where a value of a function type with $\mathit{lo} \geq 1$ is never a constant function (\lean{Usage.TV}, \lean{Usage.ITyped.tv}).
+
+\begin{theorem}[\lean{Usage.relCert_ok}, \lean{Usage.relevant_speculation}]
+The certificate ``the S node is the compiled function position of an application whose function has a type with $\mathit{lo} \geq 1$, and the argument met there is well typed'' (\lean{Usage.relCert}) is correct. So speculating at such nodes adds neither divergence nor work, and the S node compiled from such an application meets the certificate (\lean{Usage.compiled_node_certified}).
+\end{theorem}
+
+Combined with \cref{sec:parallel}, a run of typed code scheduled greedily with this certificate satisfies Brent's bound with work exactly disp's count (\lean{typed_schedule}). The strictness bit is thus the lower end of the usage interval, and the duplicator choice its upper end: one interval drives both, which is the slogan of disp's design made into a theorem for this model.
+
+The certificate relies on the argument being well typed, which typed code guarantees; an untyped tree constant called from typed code receives no certificate. For a literal $\lambda$ the lower end is a syntactic check an elaborator can make for free; for an abstract function it comes from the function's type.
+
+\paragraph{Without a certificate: a fuel bound.}
+Where no certificate is available, disp's design backs off adaptively. The simplest such policy has a guarantee. With fuel $k$, start $y\,z$ alongside $x\,z$ at every S node but give it at most $k$ steps: stop it if $x\,z$ is a constant function, use it if it finished, and otherwise throw its steps away and run it after $x\,z$ (\lean{EvalB}).
+
+\begin{theorem}[\lean{EvalB.evalD}, \lean{evalB_of_evalDisp}, \lean{EvalB.bounds}, \lean{bounded_schedule}]
+The policy computes what disp computes; every run of disp's evaluator is a run of the policy, so it never hangs; and the work of any run is disp's count plus at most $k$ per fork. A greedy scheduler with $p+1$ cores finishes it within $(n + k \cdot \forks)/(p+1) + \spn$ rounds.
+\end{theorem}
+
+With no fuel nothing is wasted (\lean{EvalB.zero_waste}), and on the program on which unbounded speculation hangs the policy finishes (\lean{bounded_finishes_where_unbounded_hangs}).

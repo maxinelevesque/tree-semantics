@@ -1,0 +1,71 @@
+\section{Recursion}\label{sec:recursion}
+
+A type theory over trees needs a rule for recursive definitions. The rule one would try first, with the code modality of \cref{sec:types} in the role of the provability modality, is unsound.
+
+\begin{proposition}[\lean{Tree.lob_total_fails}]
+There is a partial equivalence relation $A$ such that $\Box A \to A$ is inhabited and $A$ is empty.
+\end{proposition}
+
+The rule ``from $\Box A \to A$ infer $A$'' is therefore unsound for the total types of \cref{sec:types}. A sound rule is obtained by making correctness partial and indexing it by cost, which replaces $\Box$ by a modality ``one step later'', written $\later$ below. Let $\mathrm{PC}_n(B, C, t)$ say that every call of $t$ on an input in $B$ that finishes within $n$ steps of strict evaluation returns an output in $C$ (\lean{Tree.Approx}).
+
+\begin{theorem}[Löb for partial correctness, \lean{Tree.lob}]\label{thm:lobplain}
+Suppose that for all $n$ and $t$, $\mathrm{PC}_n(B, C, t)$ implies that $f\,t$ evaluates to some $f_t$ with $\mathrm{PC}_n(B, C, f_t)$. Then there is a tree $x$ such that $\Eval\,x\,b\,r$ implies $C\,r$ for every $b$ in $B$, and $x$ answers every call that $f\,x$ answers.
+\end{theorem}
+
+The proof is an induction on $n$. It uses a quantitative form of the recursion theorem: the fixed point $x$, built by self-application, costs strictly more on each call than the call of $f\,x$ to which it unfolds (\lean{Tree.second_recursion_cost}). This is step-indexing in the sense of \citet{AppelMcAllester2001}, with the evaluator's step count as the index; compare the guarded modality of \citet{Nakano2000}. The rest of this section develops the observation for one closed fixed-point combinator, over strict evaluation and over disp's count.
+
+\subsection{The fixed-point combinator}
+
+Let $\omega_f = \lambda w.\, f\,(\lambda v.\, w\,w\,v)$ and $X_f = \lambda v.\,\omega_f\,\omega_f\,v$, compiled to trees by bracket abstraction. There is a tree $\fixT$ with $\fixT\,f = X_f$ (\lean{fixT_eval}). A call $X_f\,v$ runs $\omega_f\,\omega_f$, which runs $f\,X_f$, and applies the result to $v$. This is the shape of disp's \texttt{fix}, in which \texttt{wait} plays the part of the outer $\lambda v$.
+
+\begin{theorem}[Unfolding, with cost]\label{thm:unfold}
+If a call $X_f\,v$ returns $r$ at cost $m$, then $f\,X_f$ evaluates to some $f_x$, and $f_x\,v$ returns $r$ at a cost $m' < m$. This holds for the cost of strict evaluation (\lean{fixT_unfold}) and for disp's count on $\EvalD$ (\lean{fixT_unfold_disp}). Conversely, $X_f\,v$ returns whatever $f_x\,v$ returns (\lean{fixT_fold}), on $\EvalD$ at a cost at most $33$ steps of disp's count above the cost of the two calls together (\lean{fixT_fold_disp}, \lean{fixOverhead_eq}).
+\end{theorem}
+
+\Cref{thm:fixcost} in \cref{sec:improve} replaces the bound $33$ by an exact cost; its proof needs the sealed evaluation of \cref{sec:sealing}, and improvement induction, which depends on it, is given there.
+
+\subsection{Step-indexed types and the Löb rule}
+
+Types are now step-indexed predicates on trees (\lean{SType}): families $A_n$ of predicates, closed downwards in $n$, where $t \in A_n$ is read as ``$t$ behaves as an inhabitant of $A$ for as long as $n$ steps can observe'' \citep{AppelMcAllester2001,Ahmed2006}. The later modality is $(\later A)_n = \bigcap_{m<n} A_m$ (\lean{SType.later}) \citep{Nakano2000}. A dependent function type spends the cost of a call from the index (\lean{SType.pi}); here $f\,a \Downarrow_m r$ means that strict evaluation of $f\,a$ returns $r$ at cost $m$:
+\[
+  f \in (\Pi\, A\, B)_n \iff \forall j \leq n.\ \forall a \in A_j.\ \forall r, m.\ \bigl(f\,a \Downarrow_m r \wedge m \leq j\bigr) \implies r \in (B\,a)_{j-m}.
+\]
+
+\begin{theorem}[Löb in the model, \lean{slob}]\label{thm:slob}
+If for every $n$ the step function $f$ sends every $X \in (\later \Pi\,A\,B)_n$ to some $f\,X \in (\Pi\,A\,B)_n$, then $X_f \in (\Pi\,A\,B)_n$ for every $n$.
+\end{theorem}
+\begin{proof}[Sketch]
+Induction on $n$. A call of $X_f$ at cost $m \leq j$ unfolds by \cref{thm:unfold} to a call of $f_x$ at cost strictly less than $m$; the induction hypothesis places $X_f$ in $(\later\Pi\,A\,B)_n$, so $f_x = f\,X_f \in (\Pi\,A\,B)_n$, and the result lies in $(B\,a)_{j-m'} \subseteq (B\,a)_{j-m}$.
+\end{proof}
+
+The strict decrease in cost makes the modality unnecessary for function types: the hypothesis may be weakened to ``$f$ maps $(\Pi\,A\,B)_n$ into itself'' (\lean{slob_now_le}). The modality remains necessary for guarded recursive data (\cref{sec:streams}), and, I expect, in any cost model in which unfolding is free \argued.
+
+The rule is internal to a typing judgement \lean{GTyped} with rules for variables, constants, application, application of a later function (whose result is later), abstraction whose body may return a later value (the call that enters the body pays for the modality), subsumption, and $\fixT$, whose recursive variable has type $\later(\Pi\,A\,B)$. Every rule is sound (\lean{GTyped.sound}), and a closed derivation at a function type between predicates that do not depend on the index amounts to partial correctness (\lean{GTyped.partial_correct}). The derivation \lean{loop_typed} of $\fixT\,g\,y.\,g\,y$ at every function type illustrates that partial correctness says nothing about calls that do not return. \Cref{thm:lobplain} is the instance of \cref{thm:slob} with constant predicates (\lean{lob_of_slob}).
+
+On disp's evaluator the semantic rule holds in disp's units. With function types indexed by $\EvalDisp$ (\lean{SType.piD}), the same induction places the fixed point in every index (\lean{slob_disp}), and membership at every index is partial correctness on $\EvalD$ (\lean{piD_ofPred_iff}).
+
+\subsection{Total correctness}\label{sec:total}
+
+\begin{theorem}[Induction rule, \lean{fix_total}]\label{thm:fixtotal}
+Let $\mu$ be a measure on trees. Suppose that for every $X$ and every argument $a$ satisfying $A$ the following holds: if $X$ answers every argument $a'$ satisfying $A$ with $\mu\,a' < \mu\,a$ by a result related to it by $B$, then $f\,X$ evaluates to a function that answers $a$ by a result related to $a$ by $B$. Then $X_f$ answers every argument satisfying $A$ by a related result on $\EvalD$; in particular every such call terminates.
+\end{theorem}
+
+\begin{theorem}[With a cost recurrence, \lean{fix_total_cost}]\label{thm:fixtotalcost}
+Suppose in addition that the calls fit a recurrence $T$, in the sense that $f\,X$ and its application to $a$ cost $m_1$ and $m_2$ steps of disp's count with $m_1 + m_2 + 33 \leq T(\mu\,a)$ whenever $X$ answers each smaller argument $a'$ within $T(\mu\,a')$ steps. Then $X_f$ answers each argument $a$ within $T(\mu\,a)$ steps.
+\end{theorem}
+
+Recursion on proper subtrees is the instance in which $\mu$ is the size (\lean{fix_structural}). For example, the step function \lean{countStep} builds a triage that answers $\tri$ on zero and calls its argument on the predecessor of a numeral; its fixed point answers every numeral $n$ within $c\,(n+1)$ steps for a fixed constant $c$ (\lean{count_total}). \observed{} disp's evaluator takes $20\,(n+1)$ steps for $n = 0$ and $n = 3$, the two conformance vectors that exercise it; \cref{sec:improve} derives the $20$.
+
+\subsection{When two recursive programs agree}
+
+A step-indexed relation between trees (\lean{SRel}) is closed downwards in the index. Between relations $A$ and $B$, the function type is an approximation (\lean{SRel.arr}):
+\begin{multline*}
+  (f, g) \in (A \to B)_n \iff \forall j \leq n.\ \bigl((a, b) \in A_j \wedge f\,a \Downarrow_m r \wedge m \leq j\bigr)\\ \implies \exists r'.\ g\,b \Downarrow r' \wedge (r, r') \in B_{j-m},
+\end{multline*}
+for all $a, b, r, m$, where now $f\,a \Downarrow_m r$ means that $\EvalD$ returns $r$ at cost $m$ in disp's count.
+
+\begin{theorem}[Relational Löb, \lean{rlob}]\label{thm:rlob}
+If at every index the step functions $f$ and $f'$ send related functions to related functions, then $X_f$ and $X_{f'}$ are related at every index.
+\end{theorem}
+
+Between relations that do not depend on the index, relatedness at every index means that every result of the first program on an argument is matched by a result of the second on any related argument (\lean{arr_ofRel_iff}). Approximation in both directions, under the identity relation on a set $D$ of trees, makes the two fixed points have the same results on $D$ (\lean{rlob_agree}). For example, two count-downs that differ in what they answer on a fork agree on every numeral (\lean{count_variants_agree}), and the kernel checks that they differ on a fork (\lean{count_variants_differ}). This is the form of a licence to rewrite a recursive definition: if the new body is related to the old whenever the recursive calls are, then the fixed points are related. Improvement induction (\cref{thm:ilob}) adds a comparison of cost.

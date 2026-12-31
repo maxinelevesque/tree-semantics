@@ -1,0 +1,30 @@
+\section{Tree calculus and its cost}\label{sec:calculus}
+
+Tree calculus \citep{Jay2021} has one operator $\tri$ and application, written by juxtaposition and associating to the left. Its values are the finite unlabelled binary trees (\lean{Tree}), built from the \emph{leaf} $\tri$, \emph{stems} $\tri\,u$ and \emph{forks} $\tri\,u\,v$. The size $\sz{t}$ of a tree is its number of nodes (\lean{Tree.size}). I use the five rules of the triage form \citep{TreeCalcSpec,JayBlog2024}, written for the order of the triage cases used in the repository:
+\begin{equation}\label{eq:rules}
+\begin{aligned}
+\tri\,\tri\, y\, z &\to y && \text{(K)}\\
+\tri\,(\tri\, x)\, y\, z &\to x\, z\, (y\, z) && \text{(S)}\\
+\tri\,(\tri\, w\, x)\, y\, \tri &\to w && \text{(triage: leaf)}\\
+\tri\,(\tri\, w\, x)\, y\, (\tri\, u) &\to x\, u && \text{(triage: stem)}\\
+\tri\,(\tri\, w\, x)\, y\, (\tri\, u\, v) &\to y\, u\, v && \text{(triage: fork)}
+\end{aligned}
+\end{equation}
+A fork applied to an argument dispatches on its left child: a leaf discards the argument (K), a stem shares it between two computations (S), and a fork examines the argument's shape (triage). A leaf or a stem applied to an argument only builds a larger tree. So every value is a function, and every function can read the shape of its argument, including when the argument is a program.
+
+\paragraph{Evaluation and its cost.}
+$\Eval(a, b, r)$ says that applying $a$ to $b$ gives $r$ (\lean{Tree.Eval}); it is the least relation closed under the five rules and the two building cases, read as a big-step semantics, and it is deterministic (\lean{Tree.Eval.det}). $\EvalC(a, b, r, n)$ is the same relation with an exact count $n$ of rule applications (\lean{Tree.EvalC}): every rule counts one, including the two building cases, and an S step costs one plus the costs of its three sub-runs. Every $\EvalC$ run is an $\Eval$ run (\lean{Tree.EvalC.eval}). This is the cost model of the whole paper. It is not the step count of disp, the dependently typed language over tree calculus of \cref{sec:intro}, which charges only dispatches on a fork and skips work in two shortcuts; disp's evaluator appears only in \cref{sec:sealed,sec:budgets,sec:disp}, where I say so. Proofs that ask for a run do so through an evaluator $\mathrm{ap}_n$ with \emph{fuel} $n$ (\lean{Tree.ap}), a Lean function that gives up when the depth of its recursion exceeds $n$ and whose answers are correct (\lean{Tree.ap_sound}); the fuel bounds the depth of the recursion, not the number of steps.
+
+\paragraph{Booleans, pairs and programs.}
+The booleans are $\fls = \tri$ and $\tru = \tri\,\tri$ (\lean{Tree.ff}, \lean{Tree.tt}). In the games, $\tru$ is \emph{cooperate} and $\fls$ is \emph{defect}, and a bot $A$ plays against $B$ by being applied to $B$'s tree: $\Eval(A, B, \tru)$ reads ``$A$, given $B$'s code, cooperates''. A pair is a fork, $\tri\,a\,b$, and a program takes it apart by triage. I write $\cK\,a = \tri\,\tri\,a$ for the constant function, by rule (K). Programs written with variables are compiled to trees by bracket abstraction (\lean{Tree.Expr.lam}), with an exact static overhead (\lean{Tree.Expr.lam_cost}); the larger programs of this paper, the checker and the search, are first-order programs compiled by the repository's compiler \citep{LevesqueSynthesis}.
+
+\begin{example}[Reading an opponent's tree]\label{ex:triage}
+\emph{DefectBot} is $\DB = \cK\,\fls = \tri\,\tri\,\tri$ (\lean{Gat.gfbDB}). Applied to any tree $Y$, rule (K) discards $Y$ and answers $\fls$, in one step: $\EvalC(\DB, Y, \fls, 1)$. The program
+\[
+\mathit{isLeaf} \;=\; \tri\,(\tri\,\tru\,(\cK\,\fls))\,(\cK\,(\cK\,\fls))
+\]
+is a triage with $w = \tru$, $x = \cK\,\fls$ and $y = \cK\,(\cK\,\fls)$. It answers $\tru$ on the leaf (one step), and $\fls$ on a stem (two steps: triage, then $\cK\,\fls$ on the stem's child) and on a fork (three steps). So $\mathit{isLeaf}$ applied to $\DB$, which is a fork, answers $\fls$ in three steps: $\mathit{isLeaf}$ has read the shape of DefectBot's code. The bots below read their opponents in the same way, except that what they inspect, through the proof checker, is a claim built from the opponent's whole tree. (The runs in this example are computed by hand from the rules; $\mathit{isLeaf}$ is not in the development.)
+\end{example}
+
+\paragraph{Naming oneself.}
+For a tree $W$, let $\mathrm{self}(W) = \tri\,(\tri\,W)\,(\tri\,\tri\,W)$ (\lean{Gat.gfbSelf}). By the S and K rules, $\mathrm{self}(W)\,Y$ runs $W\,Y$ and applies the result to $W$, at a cost of two steps plus the two sub-runs (\lean{Gat.gfbSelf_run}). So a program built as $\mathrm{self}(W)$ hands $W$ its own code, from which $W$ can rebuild the whole program. This is how FairBot, PrudentBot and the axiom-scheme trees below name themselves. The diagonal sentence of L\"ob's proof is obtained in the same spirit, by applying a closure to itself (\cref{thm:diag}). Both are Kleene's recursion theorem in combinatory form \standard. Sentences are still coded, as tagged trees (\cref{sec:system}), but there is no arithmetization: programs and the data they inspect are the same trees.
