@@ -1,0 +1,25 @@
+name: Public source checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  source-check:
+    name: Offline source consistency
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the public event commit anonymously
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          git init -q
+          git -c credential.helper= fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Check sources, topic coverage and document inputs
+        run: env -i PATH=/usr/bin:/bin python3 -I -B scripts/check-release.py
