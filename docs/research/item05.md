@@ -1,6 +1,6 @@
 # When can a search reuse old work?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Proofs and checking](../learn/evidence.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 A service answers a series of proof requests. It could start over each time or save earlier results. If the rules change between requests, which saved answers can it still trust?
 

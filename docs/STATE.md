@@ -6,7 +6,7 @@ The word “checked” has several meanings here. For example, Lean can prove th
 
 ## Find the statement
 
-1. Choose a [question](research/README.md) and follow its **Read the proof** link. For a known result, try the [claims index](../index/CLAIMS.md) or search the repository for its theorem name.
+1. Start with the [main results](RESULTS.md), [find a theorem by name](FIND.md), or choose a [research question](research/README.md) and follow its **Read the proof** link.
 2. Read the assumptions and the conclusion before the proof. Are the program, input, budget and observations the ones you care about? [See a short example](START.md#read-a-theorem).
 3. Look up the [units](GLOSSARY.md#costs). If a result connects two stages, check whether the second uses the state the first actually returned.
 4. Record the revision you read. Check which build included that file. Some source comments still describe the drafting stage.
@@ -33,7 +33,7 @@ Lean 4.34.1 may warn about four deprecated uses of `if_neg` in [GatFormationPush
 
 ## Manuscripts
 
-For an overview, start with [Meaning and cost](out/synthesis/main.tex). It connects what a program denotes with the steps used to evaluate it. The links here open LaTeX sources. For prose you can read directly in the browser, try the [historical guide for disp readers](out/for-disp/tree-calculus-for-disp.md).
+The [manuscript guide](PAPERS.md) links the six papers to [lessons and exercises](README.md). For an overview, start with [Meaning and cost](out/synthesis/main.tex). It connects what a program denotes with the steps used to evaluate it. The links here open LaTeX sources. For prose you can read directly in the browser, try the [historical guide for disp readers](out/for-disp/tree-calculus-for-disp.md).
 
 | Question | Manuscript |
 | --- | --- |

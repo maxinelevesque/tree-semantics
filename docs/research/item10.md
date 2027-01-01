@@ -1,6 +1,6 @@
 # What changes when a program can ask an oracle?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Computability](../learn/programs.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 Suppose a program can ask a helper for the answer to a numerical question. In the source language, each call to this oracle is one abstract request. What does it take to run the same computation as a tree?
 

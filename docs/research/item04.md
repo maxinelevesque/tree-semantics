@@ -1,6 +1,6 @@
 # How much memory does sharing save?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Counting work](../learn/cost.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 If a calculation uses the same result twice, it can keep one copy and refer to it twice. That can make the final answer small. How much storage was needed while building and checking it?
 

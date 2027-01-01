@@ -1,6 +1,6 @@
 # How much evidence does a refusal need?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Proofs and checking](../learn/evidence.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 A program can refuse a dangerous request for a good reason and still lack the budget to prove that its refusal was safe. Where does the checker first accept the evidence?
 

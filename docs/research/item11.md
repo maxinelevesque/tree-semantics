@@ -1,6 +1,6 @@
 # Can a program check its own resource bounds?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Counting work](../learn/cost.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 If the answer needs a thousand storage units, a machine that holds the whole answer needs at least that many. How much extra space does it need while computing?
 

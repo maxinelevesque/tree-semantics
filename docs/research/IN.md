@@ -1,6 +1,6 @@
 # Can two rewrites be undone together?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Graph rewriting](../learn/nets.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 An interaction net is a graph of cells connected by wires. A step replaces a pair of connected cells. Imagine two different graphs that both reach the same result in one step. Is there an earlier graph that can reach either of them in one step? [See the two diagrams](EXAMPLES.md#why-can-two-failed-inverse-tests-have-different-outcomes).
 

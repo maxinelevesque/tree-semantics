@@ -1,6 +1,6 @@
 # Your first tree program
 
-[Home](../README.md) · [Glossary](GLOSSARY.md) · [Research by subject](research/README.md)
+[Home](../README.md) · [Handbook](README.md) · [Glossary](GLOSSARY.md) · [Research by subject](research/README.md)
 
 Suppose you want a program that always returns the same value, whatever input it gets. In tree calculus you can build that program from three shapes.
 
@@ -50,7 +50,11 @@ Lean checks the proof after `:= by`. On a first reading, stop there. Identify wh
 
 Now consider a program that costs more to install but less to run. [Work out when the savings cover the installation](research/EXAMPLES.md#when-does-an-installation-pay-for-itself). The same distinction between an answer and the work needed to get it matters for [reusing proofs](research/item05.md) and [sharing memory](research/item04.md).
 
-## Choose a direction
+## Continue with the main material
+
+[Learn all seven rules](learn/application.md) and try the two identity programs. Then [read a proof](learn/proofs.md) or [choose a route through the original papers](PAPERS.md). The [handbook](README.md) has worked answers and a problem you can take through the whole course.
+
+## Later applications
 
 - **Programming languages.** Follow [program changes](research/item06.md) into [running certified code](research/item11.md).
 - **Logic.** Start with [a rejected proof](research/N3.md), then ask [what a checker can prove about itself](research/item07.md).

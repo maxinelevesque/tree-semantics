@@ -1,6 +1,6 @@
 # What can a checker prove about itself?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Proofs and checking](../learn/evidence.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 An outside mathematician can verify that a checker handles a particular case correctly. Can the reasoning system that contains the checker express and prove that fact using its own rules?
 

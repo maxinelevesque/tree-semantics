@@ -1,6 +1,6 @@
 # What fits in a proof budget?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Proofs and checking](../learn/evidence.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 Two programs each look for a proof about the other. Both have a limit on proof size. You find a way of proving a claim that soon exceeds that limit. Could another proof of the same claim still fit?
 

@@ -2,6 +2,8 @@
 
 [Home](../../README.md) · [First tree program](../START.md) · [Five examples](EXAMPLES.md) · [Glossary](../GLOSSARY.md)
 
+These investigations extend the [main development](../README.md). For the original results, see the [six manuscripts](../PAPERS.md) and [claims by subject](../RESULTS.md).
+
 Choose a question. The pages introduce the problem before the formal terms. Where a result is available, follow the short reading guide or expand the full source list. The short codes in the [catalog](catalog.json) are stable references for people working with the source.
 
 ## Programs, time and memory

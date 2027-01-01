@@ -1,6 +1,6 @@
 # When is it worth replacing a program?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Counting work](../learn/cost.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 An upgrade costs more at installation but saves work on every later request. [Try the arithmetic](EXAMPLES.md#when-does-an-installation-pay-for-itself) before opening the proof.
 
