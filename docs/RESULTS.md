@@ -1,21 +1,88 @@
-# Results by question
+# Main results in tree semantics
 
-[Handbook](README.md) · [Original manuscripts](PAPERS.md) · [Search every declaration](FIND.md)
+[Handbook](README.md) · [Manuscripts](PAPERS.md) · [67 claims by subject](#browse-the-claims-index-by-subject) · [Search the library](FIND.md)
 
-## Six starting points in the main development
+## Which calculus?
 
-| Question | A result to look for | Where to read it |
-| --- | --- | --- |
-| Can two rewrites yield different finished trees? | Convertible terms have a common reduct. Compare normal forms using `church_rosser`. | [Reduction](../TreeCalculus/Algebra.lean) |
-| Can trees express every partial recursive function? | `church_turing` gives both directions on numeral graphs. | [Computability](../TreeCalculus/Machine.lean) |
-| Can a compiler expose useful parallelism? | `work_le` bounds work by span times one plus the S count. | [Parallel evaluation](../TreeCalculus/Parallel.lean) |
-| Can one run represent many? | `EvalH.fill` preserves the result under filling and the disp step count. | [Sealing](../TreeCalculus/Sealing.lean) |
-| What do proof-searching programs decide? | `gpbTable` gives the ordered encounters under its threshold hypothesis. | [Bot outcomes](../TreeCalculus/GatPrudentBotGames.lean) |
-| What does a graph implementation charge? | `exact_cost` fixes the number of interactions for finishing eager compilations of strict calls. | [Net costs](../TreeCalculus/IxTreeCost.lean) |
+In the triage presentation of Barry Jay’s tree calculus, terms consist of variables, a constant `△` and left-associative application. The finite values are `△`, `△ u` and `△ u v` with value children. The five rules below generate reduction in arbitrary contexts. The last three let a program inspect its argument without quotation.
+
+```text
+△ △ y z             → y                   K
+△ (△ x) y z         → x z (y z)           S
+△ (△ w x) y △       → w                   leaf
+△ (△ w x) y (△ u)   → x u                 stem
+△ (△ w x) y (△ u v) → y u v               fork
+```
+
+Write `t →* u` for zero or more reductions and `f · x ⇓ v` for strict evaluation on trees. Strict S evaluates both branches before combining the results. The [rule card](learn/application.md) translates the notation into the seven clauses of `Tree.Eval`. The [synthesis](out/synthesis/sec-calculus.tex) compares this presentation with the earlier three-rule calculus. The term “strict” below refers to evaluation order for programs and to the treatment of bottom for mathematical models.
+
+## Meaning and equality
+
+**Confluence and adequacy.** Convertible terms have a common reduct. For any term `t` and finite tree `v`, equality of their denotations in the lazy model holds iff `t →* v`. Strict evaluation implies reduction to the same value. The converse fails when a discarded branch diverges. See [`church_rosser`](../TreeCalculus/Algebra.lean), [`den_eq_tree_iff`](../TreeCalculus/ToposCore.lean), [`Eval.red`](../TreeCalculus/Meaning.lean) and [the counterexample](learn/evaluation.md).
+
+**Maximality.** Two terms are lazy-tree equal when they expose the same finite partial trees. This is the largest consistent theory identifying all pairs of terms without head normal form. Adding any further equation to it collapses the theory. Failure of eager evaluation alone does not imply lack of head normal form. See [`sensible_le_bt`](../TreeCalculus/ToposCore.lean) and [`bt_maximal`](../TreeCalculus/Meaning.lean).
+
+**Observation.** Write `f ≈ g` when `f · x ⇓ v ↔ g · x ⇓ v` for all trees x and v. Two distinct identities satisfy this relation, yet a tree separates them by inspection. Every total Boolean tree test invariant under ≈ is constant. No tree selects a canonical representative for each behaviour. See [`intensional_observation`](../TreeCalculus/Meaning.lean), [`rice` and `no_canonical_code`](../TreeCalculus/Programs.lean) and [the typed replacement principle](../index/CLAIMS.md#optimizerrewrite-positions).
+
+**Typed replacement.** In a well-typed expression with an argument of type A and result type B, replacing an argument by an A-related tree produces B-related results in any fixed well-typed environment. For the code type `□A`, related arguments must be literally equal. See [`rewrite_sound`](../TreeCalculus/Programs.lean) and [the worked example](learn/types.md).
+
+## Models and computability
+
+**Rigidity.** In every nontrivial algebra satisfying the five equations, finite trees embed injectively, distinct elements can agree on every argument, and some element has none of the three constructor shapes. See [`embed_injective`, `not_extensional` and `exists_not_factorable`](../TreeCalculus/Algebra.lean).
+
+**Completeness.** A tree-reflexive model has a [retraction onto shapes](learn/models.md) and a recursive application operation. The strict equations prescribe bottom when an inspected shape is bottom. Dropping those three clauses gives the lax models. Here a theory is a congruence containing convertibility. A theory is realized by a lax model iff it is consistent and closed under substitution. In particular, convertibility is validity in all lax models and is the theory of no strict model. For continuous models on ω-complete partial orders with least-fixed-point application, the closed theory is exactly lazy-tree equality. See [`lax_theory_iff`, `conv_iff_lax` and `conv_sharp`](../TreeCalculus/Lax.lean) and [`least_closed_iff`](../TreeCalculus/LeastFix.lean).
+
+**Computability.** Let `n̄` be a leaf under n stems. The graphs `{(m,n) ∣ t · m̄ ⇓ n̄}` are exactly the unary partial recursive functions. In the direction from a partial recursive function to a tree, the witness returns only numerals on numeral inputs whenever it returns. See [`church_turing`](../TreeCalculus/Machine.lean) and [why the qualification matters](learn/programs.md).
+
+## Realizability
+
+[`elementaryTopos`](../mathlib/TreeCalculusMathlib/Exponentials.lean) gives finite limits, cartesian closure and a subobject classifier for the category of sets with realized equality. [`effective_tripos`](../mathlib/TreeCalculusMathlib/Partrec.lean) identifies entailment over Kleene’s first algebra with tree entailment after pulling predicates back along `Tree.code`. The same module proves that coding and decoding are mutually inverse exact applicative morphisms (`trees_iso_kleeneFirst`).
+
+The [paper’s identification with the effective topos](out/preprint/sec-effective.tex) additionally invokes the standard tripos-to-topos construction and its functoriality. That passage remains outside the mechanization. [Work through a recoding](learn/realizability.md).
+
+## Recursion and parallel cost
+
+**Recursion.** For the model of disp, [`fix_total_cost`](../TreeCalculus/Total.lean) derives termination and a cost recurrence from a decreasing measure and a bound covering one unfolding. [`count_improves`](../TreeCalculus/Improve.lean) proves that on each numeral the replacement countdown preserves any returned answer at no greater cost. On 3 the counts are 80 and 106 disp steps. [Partial correctness and stream productivity](learn/recursion.md) have separate hypotheses.
+
+**Work and scheduling.** For a strict derivation write W for rule count, L for span and s for S occurrences. Then `L ≤ W ≤ (s + 1)L`. For a series-parallel cost graph on p processors with p ≥ 1, greedy time G satisfies `pG ≤ W + pL` and `G ≤ 2T` for every feasible schedule of length T on those processors. Here W and L belong to that graph. Applying this to disp requires the [corresponding certified graph](../index/CLAIMS.md#schedulingbrent). See [`EvalP.work_le`](../TreeCalculus/Parallel.lean), [`brent`](../TreeCalculus/Schedule.lean) and [`greedy_two_competitive`](../TreeCalculus/Optimal.lean).
+
+## Symbolic checking
+
+For every sealed run `EvalH a b r n` and every filling σ, [`EvalH.fill`](../TreeCalculus/Sealing.lean) gives `EvalDisp (σa) (σb) (σr) n`. This preserves the exact count even when the output contains holes. The implication goes from a successful symbolic run to all instances. For the extended machine, [stuttering bisimulation](../index/CLAIMS.md#checkerbisimulation) requires truthful answers, a typed filling and a run that never gets stuck. [Compare two identities on a hole](learn/symbolic.md).
+
+## Bounded provability
+
+In the sized system of [`gpwLob`](../TreeCalculus/GatProvLobX.lean), suppose `□ₖ ψ → ψ` has a proof of cost m. Let a be the size of ψ, b the system’s numeral size B(k), and K the sum of system constants `gpwK`. The theorem gives a sufficient budget and a resulting proof bound.
+
+```text
+If    2m + 1700a + 1800b + 500K ≤ k,
+then  ψ has a proof of cost at most 2m + 1100a + 1200b + 300K.
+```
+
+For `k ≥ gpbThr`, [`gpbTable`](../TreeCalculus/GatPrudentBotGames.lean) establishes all sixteen ordered outcomes in the [four-program game](learn/evidence.md). FairBot and PrudentBot cooperate with themselves and each other. Against the unconditional cooperator, FairBot cooperates and PrudentBot defects. A proof-size threshold gives no practical runtime guarantee for the search.
+
+## Graph execution
+
+[`finishes_with_iff_eval` and `stronglyNormalizing_iff_eval`](../TreeCalculus/IxTreeAdequateGeneral.lean) relate the eager compilation to strict evaluation. A compiled call reaches output v iff `f · x ⇓ v`, and it is strongly normalizing iff the call has a value. Every [finishing schedule](../TreeCalculus/IxTreeCost.lean) takes exactly
+
+```text
+strict rules + fork dispatches + triage cases + nodes copied + nodes erased
+```
+
+interactions ([`comparison_evalC`](../TreeCalculus/IxTreeCostCompare.lean)). For a well-formed deterministic table and well-formed source admitting a finishing run, the finishing event sequences are precisely the linear extensions of the order defined by precedence in every finishing run. See [the two directions](out/preprint-inets/sec-causal.tex) and [a three-interaction example](learn/nets.md).
+
+## Selected extensions
+
+The later projects test how much of a computation an observer can recover. The following results fix the programs or matrices as well as the observer.
+
+- **Upgrade cost.** For the [fixed installation benchmark](../TreeCalculus/IntRecNextPairNumeric.lean), the old driver and the driver selecting an upgraded state return the same query observations. Their strict costs are `157 + 688k` and `120920 + 628k`. The upgrade wins iff `k ≥ 2013` (`irnPairCrossover`).
+- **Transfer of proofs.** [`n3pMatched_evidence`](../TreeCalculus/GatDescentPushCommonProof.lean) compares two translations with a common target and query. They disagree on the carried proof. The host checker accepts a separate proof by symmetry for the same query.
+- **Quantum observation.** With the original adjoint as a fixed reference, the two [unitary completions](research/item12.md) give return probabilities 1 and 0 at inputs 5 and 6 despite agreeing on entry probabilities. Both give 1 at input 0. See [`qspReturn_observation`](../mathlib/TreeCalculusMathlib/QTreeSyncPushObservation.lean).
+- **Inverse rewriting.** In [two separate net examples](research/IN.md), both fail the isolated inverse test modulo the chosen equivalence. Only one admits a common predecessor. These are experimental results under the stated reading of the rules.
 
 ## Browse the claims index by subject
 
-The 67 entries below organize the [curated claims](../index/CLAIMS.md). Each link opens the statement, evidence and qualifications. **Checked** covers the statement. **Partly checked** includes an additional inference or standard result. **Argued** gives a reasoned proposal. Advice about an implementation is a separate reading. The six starting points above include work beyond that selection.
+The 67 entries below organize the [curated claims](../index/CLAIMS.md). Each link opens the statement, evidence and qualifications. **Checked** covers the statement. **Partly checked** includes an additional inference or standard result. **Argued** gives a reasoned proposal. Advice about an implementation is a separate reading. The results above include work beyond that selection.
 
 ### Running a program
 
@@ -156,35 +223,4 @@ The 67 entries below organize the [curated claims](../index/CLAIMS.md). Each lin
 
 ## Later research by subject
 
-The [research guide](research/README.md) explains each question and its scope. The communication question is open. The inverse net examples have their own experiment checks.
-
-### Programs, time and memory
-
-- [When is it worth replacing a program?](research/item06.md)
-- [When can a search reuse old work?](research/item05.md)
-- [How much memory does sharing save?](research/item04.md)
-- [Can a program check its own resource bounds?](research/item11.md)
-- [What changes when a program can ask an oracle?](research/item10.md)
-
-### Proofs and decisions
-
-- [Can a program safely delegate a decision?](research/item01.md)
-- [What fits in a proof budget?](research/item03.md)
-- [What can a checker prove about itself?](research/item07.md)
-- [How much evidence does a refusal need?](research/item09.md)
-- [How can a decision adapt to a reply?](research/item08.md)
-
-### Agents, messages and networks
-
-- [What counts as the same behavior?](research/N0.md)
-- [Can local agreements conflict around a cycle?](research/N1.md)
-- [Can a network explain why a test stopped?](research/N2.md)
-- [Can different proof systems cooperate?](research/item02.md)
-- [Can a proof survive a change of language?](research/N3.md)
-- [What does receiving a message establish?](research/N4.md)
-- [Can a message change what a receiver does?](research/N5.md)
-
-### Graphs and reversible computation
-
-- [Can two rewrites be undone together?](research/IN.md)
-- [Can two transformations with identical probabilities be told apart?](research/item12.md)
+Browse [all 19 questions by subject](research/README.md). [Five worked examples](research/EXAMPLES.md) give concrete outcomes and link to the proofs. [General communication](research/N4.md) remains open. [Inverse net experiments](research/IN.md) have a separate audit.

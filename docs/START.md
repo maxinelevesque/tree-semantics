@@ -32,6 +32,8 @@ Try the input `leaf`. The result is `stem leaf`. Now try the larger input `fork 
 
 These are two of the seven cases of [evaluation](../TreeCalculus/Algebra.lean). Some other cases make further applications. Those applications may continue indefinitely.
 
+Ready to run any tree? [Continue to the seven rules](learn/application.md). The two sections below show how Lean describes this first example.
+
 ## Read a theorem
 
 Search the same file for `Eval.det`. The essential part of its statement is
@@ -48,17 +50,6 @@ Lean checks the proof after `:= by`. On a first reading, stop there. Identify wh
 
 [EvalC](../TreeCalculus/Programs.lean) adds a fourth argument. In `EvalC a b c n`, the number `n` counts applications of evaluation rules, including those inside subcomputations. Given already constructed trees, returning the right child above costs one rule, regardless of the size of the input. Constructing, storing or transmitting that input is a different question.
 
-Now consider a program that costs more to install but less to run. [Work out when the savings cover the installation](research/EXAMPLES.md#when-does-an-installation-pay-for-itself). The same distinction between an answer and the work needed to get it matters for [reusing proofs](research/item05.md) and [sharing memory](research/item04.md).
+Try running `leaf` on that same input. Wrapping a tree in one stem also costs one rule. These two programs charge the same amount and can give different answers.
 
-## Continue with the main material
-
-[Learn all seven rules](learn/application.md) and try the two identity programs. Then [read a proof](learn/proofs.md) or [choose a route through the original papers](PAPERS.md). The [handbook](README.md) has worked answers and a problem you can take through the whole course.
-
-## Later applications
-
-- **Programming languages.** Follow [program changes](research/item06.md) into [running certified code](research/item11.md).
-- **Logic.** Start with [a rejected proof](research/N3.md), then ask [what a checker can prove about itself](research/item07.md).
-- **Distributed computation.** Try [a cycle of three agents](research/N1.md) and [a receiver that changes its policy](research/N5.md).
-- **Reversible computation.** Compare [two ways to undo a graph rewrite](research/IN.md) with [recovering phase information](research/item12.md).
-
-For the formal development, [find a claim and check its scope](STATE.md) or [run the checks](BUILDING.md).
+[Next → The seven evaluation cases](learn/application.md) · [Handbook](README.md)

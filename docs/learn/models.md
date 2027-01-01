@@ -1,6 +1,6 @@
 # What does an unfinished program mean?
 
-[Handbook](../README.md) · [Previous](cost.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part II](../README.md#programs-and-models) · Lesson 7 of 13 · [Result](../RESULTS.md#models-and-computability) · [Paper](../PAPERS.md#categorical-semantics)
 
 A program may reveal the top of a tree long before it finishes its children. Imagine receiving a picture over a slow connection. You have seen a fork and its left leaf. The right half is still blank.
 
@@ -20,7 +20,15 @@ A **model** assigns mathematical objects to expressions and gives an operation i
 
 The lazy model records every finite observation that reduction makes possible. A single result may have infinitely many levels. You can also have a stem whose child never reveals any shape. A strict evaluator waiting for a finished tree can miss that distinction.
 
-Read `D ≅ (1 + D + D × D)⊥` in the [algebra chapter](../out/preprint/sec-algebra.tex) from the inside out. The 1 offers a single leaf choice. A D supplies one child. A product `D × D` supplies an ordered pair. The plus signs keep the choices distinct. The bottom marker adds the possibility of no answer yet. The symbol `≅` says that unpacking and repacking go both ways.
+The [algebra chapter](../out/preprint/sec-algebra.tex) asks how an evaluator can read a shape from an object. Write D for the collection of objects. The shapes are a blank, a leaf, a stem containing one D, or a fork containing an ordered pair of D’s. A map `c` packs a shape into an object. Another map `d` inspects an object. The [formal definition](../../TreeCalculus/Meaning.lean) requires a **retraction**.
+
+```text
+shape s  →  pack with c  →  inspect with d  →  the same shape s
+```
+
+Does the reverse trip always recover the same object? Imagine objects with an extra colour tag. Inspection forgets the tag and packing always chooses blue. Every shape still survives its round trip, but a red object returns blue. This illustrates the one required equation `d(c(s)) = s`. A full model must also define application and satisfy its recursive equations.
+
+The introduction to the paper uses an isomorphism symbol `≅`, which would require both round trips. The definition of `TreeReflexive` used in the proofs only needs the direction drawn above.
 
 [`Tm.den_eq_tree_iff`](../../TreeCalculus/ToposCore.lean) gives a test for the model. An expression has the meaning of a given finite tree exactly when it reduces to that tree. This connection between the model and computation is called **adequacy**.
 
@@ -39,4 +47,4 @@ Apply the [probe](equality.md) to each. The proposed equation would also identif
 
 For a deeper question, ask [which theories actually come from models](../../index/CLAIMS.md#foundationstheories). Allowing [weaker structure](../../index/CLAIMS.md#foundationslax-completeness) changes the answer.
 
-[Next → Realizability](realizability.md) · [Result finder](../RESULTS.md)
+[← Previous](types.md) · [Next → Evidence, categories and recoding](realizability.md) · [Glossary](../GLOSSARY.md)

@@ -1,6 +1,6 @@
 # How the original manuscripts fit together
 
-[Handbook](README.md) · [Results](RESULTS.md) · [Evidence](STATE.md)
+[Handbook](README.md) · [Main theorems and hypotheses](RESULTS.md) · [Evidence](STATE.md)
 
 The original question was what mathematical structures can interpret a language in which programs can read other programs. A second question grew alongside it. If we know a replacement has the right meaning, how do we know whether running it takes more work? The semantics and scheduling manuscripts approach these questions from opposite ends. **Meaning and cost** brings their arguments together. Three further manuscripts develop a checker, a logic of bounded proofs and a graph implementation.
 
@@ -22,7 +22,7 @@ Finish with the [implementation readings](out/synthesis/sec-readings.tex) and [l
 
 [Full manuscript](out/preprint/main.tex) · [Models](learn/models.md) · [Evidence as computation](learn/realizability.md)
 
-Start with [tree algebras](out/preprint/sec-algebra.tex). What must a model remember about a value so that all five rules remain valid? Then follow [meaning](out/preprint/sec-meaning.tex) into [programs](out/preprint/sec-programs.tex). A model can distinguish the shapes of two identities even when both compute the same function on numbers.
+Start with [tree algebras](out/preprint/sec-algebra.tex). When reading the introduction’s shape isomorphism, use the definition in that section for the exact assumption. It requires [one direction of the round trip](learn/models.md#from-observations-to-meaning). What must a model remember about a value so that all five rules remain valid? Then follow [meaning](out/preprint/sec-meaning.tex) into [programs](out/preprint/sec-programs.tex). A model can distinguish the shapes of two identities even when both compute the same function on numbers.
 
 Read the detailed [tripos](out/preprint/sec-tripos.tex), [topos](out/preprint/sec-topos.tex) and [effective comparison](out/preprint/sec-effective.tex) sections together. Follow a single piece of evidence as a tree, then as a number coding that tree. Check where the argument invokes the standard tripos-to-topos construction. [The evidence record](../index/CLAIMS.md#foundationseffective-topos) explains the qualification on the final identification.
 

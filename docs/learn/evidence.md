@@ -1,6 +1,6 @@
 # How much proof can a program afford?
 
-[Handbook](../README.md) · [Previous](symbolic.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part IV](../README.md#checking-and-proofs) · Lesson 12 of 13 · [Result](../RESULTS.md#bounded-provability) · [Paper](../PAPERS.md#bounded-löb)
 
 Imagine a game between two programs. Each gets to see the other’s code. Each chooses whether to cooperate. Always trusting the other side is risky. What if a program cooperates precisely when it can find a short proof that its opponent will cooperate with it?
 
@@ -18,7 +18,9 @@ Call the policy above FairBot. For a meeting of identical bots, write P for the 
 
 Why does that help? An ordinary implication alone does not supply its premise. The [bounded Löb argument](../out/preprint-lob/sec-lob.tex) uses the proof system’s ability to describe its own proofs, build self-referential statements and bound the cost of combining proofs. When the defining implication has a sufficiently short proof and the budget covers the construction, the argument produces a proof of P. The [FairBot chapter](../out/preprint-lob/sec-fairbot.tex) tracks those conditions. The thresholds are enormous. The outcomes are proved mathematically without executing a search of that size.
 
-[PrudentBot](../out/preprint-lob/sec-prudent.tex) asks a further question about the opponent’s response to a defector. Here is the [outcome table](../../TreeCalculus/GatPrudentBotGames.lean) for the common system, assuming the budget k meets `gpbThr ≤ k`. Each entry is the **row player’s** action against the column player. C means cooperate and D means defect.
+[PrudentBot](../out/preprint-lob/sec-prudent.tex) asks a further question about the opponent’s response to a defector. In the four-program game, FairBot and PrudentBot share a base proof system. PrudentBot also searches for a proof that its opponent defects against an unconditional defector. This second search uses the base system extended by an assumption that there is no proof of contradiction within size 4k in the base system. Both searches have budget k.
+
+Here is the [outcome table](../../TreeCalculus/GatPrudentBotGames.lean) for the common system, assuming the budget k meets `gpbThr ≤ k`. Each entry is the **row player’s** action against the column player. C means cooperate and D means defect.
 
 | Player | Always defects | Always cooperates | FairBot | PrudentBot |
 | --- | --- | --- | --- | --- |
@@ -29,15 +31,17 @@ Why does that help? An ordinary implication alone does not supply its premise. T
 
 Read both directions of the second and fourth players’ meeting. The unconditional cooperator offers cooperation. PrudentBot declines because that opponent would also cooperate with a defector. Find `gpbTable` and compare its last four conclusions with the last row.
 
-**Try it.** A checker rejects a proof that `b = a` in a theory containing `a = b`. What can you conclude?
+**Try it.** Your bot has a proof of `□ₖ P → P` that costs m. Its search accepts proofs of size at most k. Does `m ≤ k` already guarantee cooperation?
 
 <details>
-<summary>Find another route</summary>
+<summary>Check what the search is looking for</summary>
 
-That submission failed. Cite the law and use symmetry to derive its reverse. In the [migration example](../research/EXAMPLES.md#what-did-the-negative-answer-reject), the host checker verifies a common proof even though two installed programs disagree about their carried evidence. Neither installed program automatically searches for that extra proof.
+The proof you hold concludes an implication. The search wants a proof of P itself. The [bounded theorem](../RESULTS.md#bounded-provability) charges for the extra reasoning needed to turn one into the other. Its sufficient condition budgets for twice m, the size of P, the cost of representing k and constants from the proof rules. If that condition holds, the proof it constructs fits within k. If the condition fails, a different proof might still fit.
 
 </details>
 
+A related question arises when [moving a proof between systems](../research/EXAMPLES.md#what-did-the-negative-answer-reject). A checker can reject the submitted proof even though another proof establishes the same conclusion.
+
 For what a budget permits you to infer, read the [logic of budgets](../out/preprint-lob/sec-budgets.tex). For the difference between the cost of one proof and a lower bound on all proofs, try [the cheaper alternative](../research/item03.md).
 
-[Next → Interaction nets](nets.md) · [Result finder](../RESULTS.md)
+[← Previous](symbolic.md) · [Next → Interaction nets and causal order](nets.md) · [Glossary](../GLOSSARY.md)

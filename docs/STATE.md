@@ -1,6 +1,6 @@
 # How to check a claim
 
-[Home](../README.md) · [First tree program](START.md) · [Build instructions](BUILDING.md)
+[Handbook](README.md) · [Library search](FIND.md) · [Build instructions](BUILDING.md)
 
 The word “checked” has several meanings here. For example, Lean can prove that a program uses exactly 688 evaluation rules per query in a given model. To predict seconds on a laptop, you would also need an implementation and measurements.
 
@@ -33,14 +33,4 @@ Lean 4.34.1 may warn about four deprecated uses of `if_neg` in [GatFormationPush
 
 ## Manuscripts
 
-The [manuscript guide](PAPERS.md) links the six papers to [lessons and exercises](README.md). For an overview, start with [Meaning and cost](out/synthesis/main.tex). It connects what a program denotes with the steps used to evaluate it. The links here open LaTeX sources. For prose you can read directly in the browser, try the [historical guide for disp readers](out/for-disp/tree-calculus-for-disp.md).
-
-| Question | Manuscript |
-| --- | --- |
-| What mathematical structures interpret tree programs? | [Categorical semantics](out/preprint/main.tex) |
-| When can independent work run in parallel? | [Recursion, usage and scheduling](out/preprint-scheduling/main.tex) |
-| What if some input values are unknown? | [Symbolic evaluation](out/checker/main.tex) |
-| How do limits on proof size affect programs reasoning about one another? | [Bounded Löb and proof budgets](out/preprint-lob/main.tex) |
-| What changes when computation runs on a graph? | [Interaction nets, cost and causal time](out/preprint-inets/main.tex) |
-
-The manuscripts reflect their dates of writing. Checking the names cited in a manuscript leaves its prose, interpretation, external experiments and typesetting for separate review.
+Use the [paper guide](PAPERS.md) to find the argument and the [main results](RESULTS.md) to identify the corresponding theorem. The seven document checks cover the six manuscripts and the [historical disp guide](out/for-disp/tree-calculus-for-disp.md). They check referenced Lean names. The prose, interpretation, external experiments and typesetting require separate review.

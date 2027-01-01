@@ -1,6 +1,6 @@
 # What can another program observe?
 
-[Handbook](../README.md) · [Previous](evaluation.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part I](../README.md#calculus-and-observation) · Lesson 4 of 13 · [Result](../RESULTS.md#meaning-and-equality) · [Paper](../PAPERS.md#meaning-and-cost)
 
 The [two identities](application.md#two-ways-to-do-nothing) return exactly the same tree for every input. That settles one possible question about equality. Try asking a different one. If we send their code to a program that expects data, will it give us the same answer?
 
@@ -40,4 +40,4 @@ The test accepts `idT` and rejects `idT'`. It terminates, but fails to respect b
 
 </details>
 
-[Next → Writing programs](programs.md) · [Result finder](../RESULTS.md)
+[← Previous](evaluation.md) · [Next → From variables to tree programs](programs.md) · [Glossary](../GLOSSARY.md)

@@ -1,6 +1,6 @@
 # A type says which differences matter
 
-[Handbook](../README.md) · [Previous](programs.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part II](../README.md#programs-and-models) · Lesson 6 of 13 · [Result](../RESULTS.md#meaning-and-equality) · [Paper](../PAPERS.md#meaning-and-cost)
 
 Suppose we encode zero as `leaf`, one as `stem leaf`, and each next number by adding a stem. The program `leaf` now serves as successor. If someone passes it a fork it still runs. The result falls outside our chosen number encoding.
 
@@ -20,7 +20,7 @@ The relation is **symmetric** (you can exchange the two sides) and **transitive*
 
 ## What does a function promise?
 
-For the function type `A → B`, give two functions any related inputs at A. They must return related outputs at B. For our number type, the two identities pass together, as do two copies of successor. Successor and identity fail together on zero. A program diverging on zero fails even when paired with itself.
+For the function type `A → B`, give two functions any related inputs at A. They must return related outputs at B. For our number type, the two identities pass together, as do two copies of successor. Compare successor with identity on zero. Both return, but one gives one and the other gives zero. Their outputs are unrelated. A program diverging on zero fails even when paired with itself.
 
 The **code type** `□A` keeps the values of A and requires literal equality between related values. A proof that two functions agree on numbers cannot promote them to identical code. The [probe](equality.md) explains the danger of doing so.
 
@@ -37,4 +37,4 @@ No. They pass the function test but fail the extra literal equality check. A spe
 
 In a **dependent** function type, written `Π x : A, B x`, the output specification can depend on the input. For example, given a number n, return a list of length n. This is one reason a [checker working with unknown inputs](symbolic.md) needs to track what it has learned.
 
-[Next → Recursion](recursion.md) · [Result finder](../RESULTS.md)
+[← Previous](programs.md) · [Next → The meaning of a partial result](models.md) · [Glossary](../GLOSSARY.md)
