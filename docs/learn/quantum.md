@@ -1,6 +1,6 @@
 # What a measurement can miss
 
-[Handbook](../README.md) · [Previous](nets.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Extension](../README.md#extensions) · [Result](../RESULTS.md#selected-extensions) · [Glossary](../GLOSSARY.md)
 
 This extension takes a familiar question from [program equality](equality.md) into a different mathematical setting. Two processes look identical under one test. Can a larger experiment distinguish them?
 
@@ -23,15 +23,19 @@ This is **interference**. The two contributions can cancel because we combine th
 
 [`qspReturn_observation`](../../mathlib/TreeCalculusMathlib/QTreeSyncPushObservation.lean) compares two choices of a full unitary matrix that agree on the success rows. At inputs 5 and 6, each part carries half the probability. Applying one fixed reference inverse after each choice separates them perfectly. At input 0, changing the sign of the only occupied part changes the entire vector by a common sign. That change is invisible here.
 
-**Try it.** Suppose success has probability ¾ and failure has probability ¼. Keep the same sign change and the same reference. What return probability do you predict?
+**Try it.** Change both states to give success probability ¾ and failure probability ¼. The new reference is `(√3/2, 1/2)`. Test `(√3/2, −1/2)` against it. Then keep the test state and switch back to the original reference `(1/√2, 1/√2)`. Does the answer change?
 
 <details>
-<summary>Keep amplitudes and probabilities separate</summary>
+<summary>Multiply corresponding amplitudes before adding</summary>
 
-The overlap is ¾ − ¼ = ½. The probability is ¼. Unequal weights leave a detectable difference but no longer give perfect separation. This variation is a calculation for the lesson.
+With the new reference the overlap is `¾ − ¼ = ½`. The return probability is `¼`.
+
+With the original reference the overlap is `(√3 − 1)/(2√2)`. Squaring gives `(2 − √3)/4`, about 0.067. The test state is identical in both trials. Changing which operation you undo changes the question the measurement answers.
+
+These two variations are calculations for the lesson.
 
 </details>
 
 The [research page](../research/item12.md) distinguishes this matrix observation from a circuit model and a two-stage channel with fresh storage. The proof does not supply a physical experiment or a tree program implementing the measurement.
 
-[Next → Research by subject](../research/README.md) · [Result finder](../RESULTS.md)
+[More on the phase experiment](../research/item12.md) · [All investigations](../research/README.md)

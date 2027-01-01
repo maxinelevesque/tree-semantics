@@ -1,6 +1,6 @@
 # How to run any tree by hand
 
-[Handbook](../README.md) · [Previous](../START.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part I](../README.md#calculus-and-observation) · Lesson 1 of 13 · [Result](../RESULTS.md#which-calculus) · [Paper](../PAPERS.md#meaning-and-cost)
 
 A tree is a finished value. An **application** is a request to do something with two such values. Write `a @ b` for “run a on b”. The sign is a pencil-and-paper convention for these lessons. Parentheses tell you which call supplies a value for another.
 
@@ -51,4 +51,4 @@ In the [manuscript](../out/synthesis/sec-calculus.tex), read `△` as `leaf` and
 
 The manuscript compares this triage calculus with Barry Jay’s earlier three-rule presentation. The order in the sharing rule and the treatment of a fork differ. Check the rules before carrying a program or a timing calculation between presentations.
 
-[Next → Reading proofs](proofs.md) · [Result finder](../RESULTS.md)
+[← Previous](../START.md) · [Next → Reading a proof by induction](proofs.md) · [Glossary](../GLOSSARY.md)

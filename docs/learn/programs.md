@@ -1,6 +1,6 @@
 # From expressions to computable functions
 
-[Handbook](../README.md) · [Previous](equality.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part II](../README.md#programs-and-models) · Lesson 5 of 13 · [Result](../RESULTS.md#models-and-computability) · [Paper](../PAPERS.md#meaning-and-cost)
 
 We have been building trees by hand. How would you write a program with an argument called x? Start by imagining an expression that uses x twice.
 
@@ -21,7 +21,28 @@ fork (stem leaf) I @ z
     → fork z z
 ```
 
-This construction illustrates **bracket abstraction**, the process of turning an expression with a free variable into a program that takes its value as input. The [two abstraction theorems](../out/synthesis/sec-programs.tex) relate evaluating the expression in an environment to applying the resulting closure. Their two directions matter. A translation could otherwise introduce successful runs the expression never had.
+## What the compiler actually builds
+
+**Bracket abstraction** turns an expression with a free variable into a program that accepts its value as input. The tree we just wrote is a shortcut. To reconstruct the library’s [`Expr.lam`](../../TreeCalculus/Programs.lean), abbreviate `fork (stem p) q` as `S(p,q)`. For this example the compiler uses three instructions.
+
+| Expression | Program the compiler builds |
+| --- | --- |
+| The argument x | The identity I |
+| A constant a | `fork leaf a` |
+| An application | `S(p,q)` where p and q are the programs for its two parts |
+
+Working from the innermost call outwards, `leaf @ x` becomes `S(fork leaf leaf,I)`. So `(leaf @ x) @ x` compiles to `S(S(fork leaf leaf,I),I)`. Compare that with our `S(leaf,I)`.
+
+**Try it.** Can you replace the inner `S(fork leaf leaf,I)` by `leaf`? Choose an observation before answering.
+
+<details>
+<summary>Compare the result, the code and the strict rule count</summary>
+
+On z the two branches return `leaf` and z. Applying the first to the second returns `stem z`, just as `leaf` would. The trees have different shapes. The inner S costs seven strict rules (one S, one K, four for I and one leaf application). The replacement costs one. We save six rules in the outer program without changing its answers. A code reader can still notice the change.
+
+</details>
+
+The [abstraction theorems](../out/synthesis/sec-programs.tex) relate evaluating the expression to applying the compiled closure in both directions. They guarantee agreement on answers. The cost comparison above comes from counting the individual calls.
 
 ## How much can trees compute?
 
@@ -45,4 +66,4 @@ It is empty. Every input gets an immediate answer, but the answer is always a fo
 
 </details>
 
-[Next → Types](types.md) · [Result finder](../RESULTS.md)
+[← Previous](equality.md) · [Next → Types and safe replacement](types.md) · [Glossary](../GLOSSARY.md)

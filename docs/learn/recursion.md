@@ -1,6 +1,6 @@
 # Why a recursive call is allowed
 
-[Handbook](../README.md) · [Previous](types.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part III](../README.md#recursion-and-cost) · Lesson 9 of 13 · [Result](../RESULTS.md#recursion-and-parallel-cost) · [Paper](../PAPERS.md#recursion-and-parallel-scheduling)
 
 Imagine a program that counts down. It returns a leaf on zero. Given a stem, it removes one layer and calls itself on the child. Why should we trust that second instruction? The very program we want to understand appears inside its own definition.
 
@@ -8,7 +8,15 @@ A **fixed point** of a recipe F behaves like what you get by giving F the finish
 
 ## Three different promises
 
-**Termination with a correct answer.** For our countdown, measure an input numeral by the number of stems. The [numeral encoding](programs.md) gives zero no stems at all. At zero the answer is immediate. At n + 1 the only recursive call has measure n, where we can use the result already proved. This is induction on a decreasing measure. If a base call costs at most b and each new layer adds at most c, the bounds start at b, b + c, b + 2c. After n layers the bound is b + nc. The [total recursion theorem](../../index/CLAIMS.md#recursiontotal) includes the work of unfolding in this accounting.
+**Termination with a correct answer.** Call the finished countdown C. Follow the recursive calls for the numeral two. Each row describes one call, which may itself take many evaluation steps.
+
+| Input to C | Size in nodes | What is left to do? |
+| --- | ---: | --- |
+| `stem (stem leaf)` | 3 | Return the answer of C on `stem leaf`. |
+| `stem leaf` | 2 | Return the answer of C on `leaf`. |
+| `leaf` | 1 | Return `leaf`. |
+
+Read upwards to justify each answer from a smaller input. This is induction on a decreasing measure. To bound work, let c cover one layer including the work of unfolding. The last row costs at most c, the middle at most 2c and the first at most 3c. [`count_total`](../../TreeCalculus/Total.lean) proves the bound `c(n + 1)` on numeral n with `c = overhead countBody + 34` in disp steps. The [loop](evaluation.md) lacks exactly this decrease. Its recursive call receives the entire original input.
 
 **A correct answer whenever one appears.** We can also induct on how much of a computation we observe. Imagine inspecting a successful call with a budget of ten steps. If one step has already been spent before the recursive call, that call can use at most nine. At index n the **later** operator `▷A` asks for A at all smaller indices. The [step-indexed argument](../out/preprint-scheduling/sec-recursion.tex) uses this gap to avoid assuming the very claim being proved. [`Tree.lob`](../../TreeCalculus/Further.lean) is a partial correctness result. A program that loops forever evades every finite test of its returned answers.
 
@@ -25,4 +33,4 @@ Starting with zero guaranteed elements gives zero again. The recipe preserves a 
 
 For changing a recursive program, read the [relational rule](../../index/CLAIMS.md#optimizerrelational-lob) for comparing answers, then [improvement induction](../../index/CLAIMS.md#optimizerimprovement) for comparing costs. The [other Löb theorem](evidence.md) concerns proof certificates and has a different budget.
 
-[Next → Cost and scheduling](cost.md) · [Result finder](../RESULTS.md)
+[← Previous](realizability.md) · [Next → Work, span, copying and demand](cost.md) · [Glossary](../GLOSSARY.md)

@@ -1,6 +1,6 @@
 # How much work can run at once?
 
-[Handbook](../README.md) · [Previous](recursion.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part III](../README.md#recursion-and-cost) · Lesson 10 of 13 · [Result](../RESULTS.md#recursion-and-parallel-cost) · [Paper](../PAPERS.md#recursion-and-parallel-scheduling)
 
 Return to the [identity calculation](application.md#two-ways-to-do-nothing). Draw one box per use of a strict evaluation rule. The S rule needs two independent answers before the final application can proceed. Count the outer S itself once.
 
@@ -32,13 +32,17 @@ In the [discard example](evaluation.md), starting both branches and waiting for 
 
 A **usage grade** bounds how often code reads an input. A function that remembers the input for later is a *closure*. Counting the single mention of the input in its definition misses the reads made by calling the closure twice. The [usage proof](../out/preprint-scheduling/sec-usage.tex) tracks those reads. The [strictness argument](../out/preprint-scheduling/sec-strictness.tex) asks for a lower bound on demand as well.
 
-**Try it.** The [symbolic evaluator](symbolic.md) reports one disp step for the first identity. Where did our four go?
+## Change the counter
+
+The language disp uses a shortcut and a different unit of work. Revisit `idT`. [In this model](../out/preprint-scheduling/sec-evaluation.tex), the outer S costs one step. Building `fork leaf z` on the left costs zero. The evaluator recognizes a constant function, skips the right branch and reads z directly. Total cost is one disp step. Compare [`idS_sealed`](../../TreeCalculus/Sealing.lean) with [`idS`](../../TreeCalculus/Reference.lean), the same tree as `idT`.
+
+**Try it.** Triage costs one disp step. Building a stem or fork costs zero. What does the [triage identity](application.md) cost on a leaf, stem and fork?
 
 <details>
-<summary>Check the counter and the strategy</summary>
+<summary>Charge only the operations this evaluator counts</summary>
 
-[`idS_sealed`](../../TreeCalculus/Sealing.lean) uses [`idS`](../../TreeCalculus/Reference.lean), the same tree as `idT`. The model of disp charges differently for building values and sees a constant function on the first branch. It can discard the other branch. [Compare the rules](../out/preprint-scheduling/sec-evaluation.tex). The [net compiler](nets.md) charges explicitly for erasure. None of these counters predicts seconds without more evidence.
+One step in all three cases. On a leaf, triage returns the answer immediately. On a stem it also rebuilds a stem. On a fork it builds a stem and then a fork. Strict evaluation counts these builds, giving one, two and three rules respectively. The [net compiler](nets.md) also charges for erasure.
 
 </details>
 
-[Next → Models](models.md) · [Result finder](../RESULTS.md)
+[← Previous](recursion.md) · [Next → Running on a placeholder](symbolic.md) · [Glossary](../GLOSSARY.md)

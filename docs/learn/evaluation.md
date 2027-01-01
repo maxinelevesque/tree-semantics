@@ -1,21 +1,31 @@
 # What if one branch never returns?
 
-[Handbook](../README.md) · [Previous](proofs.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part I](../README.md#calculus-and-observation) · Lesson 3 of 13 · [Result](../RESULTS.md#meaning-and-equality) · [Paper](../PAPERS.md#meaning-and-cost)
 
 To **evaluate** a call using the [rule card](application.md), finish every call required by the chosen row. To **reduce** an expression, find a piece matching a rewrite rule and replace it. You can often choose which piece to rewrite first. A **term** is an expression on which you can do this. It may still contain a variable or a pending call.
 
-## A call with a useless branch
+## A loop you can prove never finishes
 
-Take a program `bad` that never returns on any argument. Such a tree exists. Write `K` for `stem leaf`. Consider this instance of S with an arbitrary tree `z`.
+Let `I` be [the first identity](application.md#two-ways-to-do-nothing) and `D = fork (stem I) I`. What happens when we run D on itself?
 
 ```text
-fork (stem K) bad @ z
-    → (K @ z) @ (bad @ z)
-    → (fork leaf z) @ (bad @ z)
-    → z
+D @ D  →  (I @ D) @ (I @ D)
 ```
 
-The last line uses the K rewrite. It can discard an entire *expression*, even one with no value. Try drawing the eager derivation for the first line. One of the slips you need says `bad @ z` returns a tree. There is no such slip.
+Both inner calls return D. The final call therefore has to solve `D @ D` all over again. Suppose there were a finite [derivation](proofs.md) of this answer. Its last subcall would supply a smaller derivation of the very same answer. Even the smallest possible derivation would have to contain a smaller one. So there is none. The library calls D [`omegaT`](../../TreeCalculus/Eager.lean).
+
+## A call with a useless branch
+
+Now let `K = stem leaf`. Put the loop on the right of an S application.
+
+```text
+fork (stem K) D @ D
+    → (K @ D) @ (D @ D)          S
+    = (fork leaf D) @ (D @ D)    the same term in constructor notation
+    → D                          K
+```
+
+K can discard a whole expression. The equals sign simply recognizes `△ △ D` as a fork in the [manuscript notation](application.md#other-presentations). Strict evaluation, by contrast, requires a slip showing that `D @ D` returns a tree. We just proved why that slip cannot exist.
 
 Three questions now have precise, different answers.
 
@@ -42,4 +52,4 @@ None of them. The evaluator could finish on step 101. With a proved step-budget 
 
 </details>
 
-[Next → Observing programs](equality.md) · [Result finder](../RESULTS.md)
+[← Previous](proofs.md) · [Next → A program that inspects code](equality.md) · [Glossary](../GLOSSARY.md)

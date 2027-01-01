@@ -1,6 +1,6 @@
 # How to read a mathematical claim
 
-[Handbook](../README.md) · [Previous](application.md) · [Glossary](../GLOSSARY.md)
+[Handbook](../README.md) · [Part I](../README.md#calculus-and-observation) · Lesson 2 of 13 · [Result](../RESULTS.md#meaning-and-equality) · [Paper](../PAPERS.md#meaning-and-cost)
 
 Start with the claim “the same call cannot return two different answers.” To see what a proof must do, imagine writing down every successful call on a slip of paper. Each slip has three entries, the program, input and output.
 
@@ -54,4 +54,4 @@ The first promises an answer to every call. The second chooses one answer for al
 
 </details>
 
-[Next → Evaluation order](evaluation.md) · [Result finder](../RESULTS.md)
+[← Previous](application.md) · [Next → A loop and a discarded branch](evaluation.md) · [Glossary](../GLOSSARY.md)

@@ -1,33 +1,58 @@
-# A handbook of tree semantics
+# Tree semantics handbook
 
-[Home](../README.md) · [Manuscript guide](PAPERS.md) · [Results by question](RESULTS.md) · [Glossary](GLOSSARY.md) · [Library search](FIND.md)
+[Home](../README.md) · [Main results](RESULTS.md) · [Papers](PAPERS.md) · [Later research](research/README.md) · [Glossary](GLOSSARY.md)
 
-A tree can be a value, an instruction or a piece of code that another program reads. The original work asks how to give these trees a mathematical meaning, when one program can replace another, and how to account for the work of running them. Later projects use the answers to study proof budgets, changes of language, networks and reversible computation.
+**Start with [your first tree program](START.md).** One tree always returns the same answer. Another wraps its input in a new node. Find a test that tells them apart. Then try the harder problem of telling apart programs that agree on *every* input.
 
-Start with a pencil. No installation is needed. Each lesson includes a calculation to try, a folded answer and a route to the underlying argument. In a Lean file, search for the short name shown in the lesson. You can read the statement above `:= by` before learning the proof language.
+Follow the numbered lessons in order. Each has a calculation and a worked answer. The links after each group take you to the formal statements and the corresponding paper. No software is required.
 
-## First sitting
+## Calculus and observation
 
-1. [Draw and run a constant program](START.md). Change its input, then change the program.
-2. [Learn the seven evaluation cases](learn/application.md). Keep the rule card open. Run two different identity programs and circle the step where they disagree internally.
-3. [Read a proof](learn/proofs.md). Learn the symbols for “every” and “some”, and explain why a unique answer can still be missing.
-4. [Try a branch that never finishes](learn/evaluation.md). Decide which evaluator can skip it.
-5. [Build a program that reads code](learn/equality.md). Return to the opening question and explain how every input test can agree yet the programs can be distinguished.
+**Part I.** Two trees return the input unchanged. Build a third program that can tell them apart.
 
-If you can explain which of the two trees is the **program** in `probe @ idT` and in `idT @ probe`, you have the key distinction. The first call examines a piece of code. The second returns the probe unchanged.
+1. [The seven evaluation cases](learn/application.md) — run the two identities.
+2. [Reading a proof by induction](learn/proofs.md) — establish why a call has at most one answer.
+3. [Evaluation order](learn/evaluation.md) — construct a loop and discard it.
+4. [Inspecting code](learn/equality.md) — choose an observation that reveals the difference.
 
-## The main development
+[Meaning and equality](RESULTS.md#meaning-and-equality) · [Meaning and cost manuscript](PAPERS.md#meaning-and-cost)
 
-Read across a row for a short course, or follow the Next links through the whole sequence. The right column leads to the original publication manuscripts. The [paper guide](PAPERS.md) identifies where they overlap.
+## Programs and models
 
-| What you want to understand | Lessons, in order | Read alongside |
-| --- | --- | --- |
-| How a programming language emerges from trees | [Writing programs and computability](learn/programs.md) → [Types and safe replacement](learn/types.md) | [Meaning and cost](PAPERS.md#meaning-and-cost) |
-| What a recursive program promises | [Fixed points and streams](learn/recursion.md) → [Work, use and scheduling](learn/cost.md) | [Recursion and parallel scheduling](PAPERS.md#recursion-and-parallel-scheduling) |
-| What mathematical world the rules describe | [Partial information and models](learn/models.md) → [Realizability and categories](learn/realizability.md) | [Categorical semantics](PAPERS.md#categorical-semantics) |
-| How to check a function without knowing its input | [Types](learn/types.md) → [Sealed values and case splits](learn/symbolic.md) | [Symbolic evaluation](PAPERS.md#symbolic-evaluation) |
-| How a program reasons about another program | [Proofs](learn/proofs.md) → [Recursion](learn/recursion.md) → [Bounded proof search and games](learn/evidence.md) | [Bounded Löb](PAPERS.md#bounded-löb) |
-| How a graph implements a call | [Work and span](learn/cost.md) → [Interaction nets and causal order](learn/nets.md) | [Interaction nets](PAPERS.md#interaction-nets) |
+**Part II.** A compiler can replace one identity with another. Which promises must it keep?
+
+5. [Writing programs](learn/programs.md) — compile an expression that uses its argument twice.
+6. [Types](learn/types.md) — decide when a substitution is safe.
+7. [Models](learn/models.md) — compare the information in two unfinished results.
+8. [Realizability](learn/realizability.md) — follow a proof through a change of encoding.
+
+[Models and computability](RESULTS.md#models-and-computability) · [Realizability results](RESULTS.md#realizability) · [Categorical semantics manuscript](PAPERS.md#categorical-semantics)
+
+## Recursion and cost
+
+**Part III.** Even a replacement that preserves answers can change how long a call takes.
+
+9. [Recursion](learn/recursion.md) — prove a countdown finishes and a stream keeps producing values.
+10. [Work and span](learn/cost.md) — count the steps that have to happen in sequence.
+
+[Cost bounds](RESULTS.md#recursion-and-parallel-cost) · [Scheduling manuscript](PAPERS.md#recursion-and-parallel-scheduling)
+
+## Checking and proofs
+
+**Part IV.** What can a checker establish when it lacks an input or has a limited proof budget?
+
+11. [Unknown inputs](learn/symbolic.md) — run the identities on a hole and see which one gets stuck.
+12. [Bounded proof search](learn/evidence.md) — predict the outcome of two programs reading each other’s code.
+
+[Symbolic checking](RESULTS.md#symbolic-checking) · [Bounded provability](RESULTS.md#bounded-provability) · [Checker manuscript](PAPERS.md#symbolic-evaluation) · [Bounded Löb manuscript](PAPERS.md#bounded-löb)
+
+## Graph execution
+
+**Part V.** The evaluator can discard a whole argument in one step. What work does a graph implementation have to do?
+
+13. [Interaction nets](learn/nets.md) — follow the eraser through a tree and find two events that can trade places.
+
+[Compiler and causal order](RESULTS.md#graph-execution) · [Interaction nets manuscript](PAPERS.md#interaction-nets)
 
 ## A problem to carry through the course
 
@@ -49,8 +74,11 @@ For a further check, explain why these counts alone cannot predict memory use or
 
 </details>
 
-## Beyond the papers
+## Extensions
 
-The [result finder](RESULTS.md) groups the core claims and links to their evidence. For work outside that selection, [search the full declaration inventory](FIND.md). The [historical disp guide](DISP.md) separates language comparisons by revision.
+The [19 later investigations](research/README.md) start from the core results. Read [five worked examples](research/EXAMPLES.md), or follow the observation problem into a new setting in [phase and measurement](learn/quantum.md). The [selected results](RESULTS.md#selected-extensions) specify what the programs and observers can see.
 
-The [later research questions](research/README.md) can be read independently. Start with [five worked examples](research/EXAMPLES.md), or try [phase and measurement](learn/quantum.md) for a new version of the observation problem. For each question, identify what an observer receives, what the program computes and which cost is being counted. Then check the [evidence](STATE.md) before carrying the conclusion into a different setting.
+## Reference
+
+- [Find a declaration](FIND.md) by topic, theorem name or statement. The [curated claims](RESULTS.md#browse-the-claims-index-by-subject) record which parts were checked.
+- [Read the evidence](STATE.md) or [reproduce the checks](BUILDING.md). For comparisons with another language, identify the [disp revision](DISP.md) first.

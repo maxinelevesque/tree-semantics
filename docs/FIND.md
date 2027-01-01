@@ -1,8 +1,8 @@
 # Find a result in the library
 
-[Handbook](README.md) · [Manuscripts](PAPERS.md) · [Results by question](RESULTS.md) · [Evidence](STATE.md)
+[Handbook](README.md) · [Manuscripts](PAPERS.md) · [Main results](RESULTS.md) · [Evidence](STATE.md)
 
-If you remember a question, try the [results by subject](RESULTS.md). If you remember the proof’s name, search for the last part of it in the source file. In Lean, a **namespace** groups related names. A theorem called `Tree.Eval.det` may be written as `theorem Eval.det` inside `namespace Tree`.
+If you remember a question, try the [results by subject](RESULTS.md#browse-the-claims-index-by-subject). If you remember the proof’s name, search for the last part of it in the source file. In Lean, a **namespace** groups related names. A theorem called `Tree.Eval.det` may be written as `theorem Eval.det` inside `namespace Tree`.
 
 ## Follow one example
 
