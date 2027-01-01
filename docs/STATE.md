@@ -1,35 +1,46 @@
-# Evidence and scope
+# How to check a claim
 
-The [research catalog](research/README.md) distinguishes results in the modular library, open questions and source drafts. A library result refers to the precise theorem in the linked source. Comments such as “draft” or “compiled” can record an earlier stage. Check the exact revision you use with [the modular workflow](BUILDING.md).
+[Home](../README.md) · [First tree program](START.md) · [Build instructions](BUILDING.md)
 
-## What the index covers
+The word “checked” has several meanings here. For example, Lean can prove that a program uses exactly 688 evaluation rules per query in a given model. To predict seconds on a laptop, you would also need an implementation and measurements.
 
-The [generated index](../index/CLAIMS.md) covers 1,783 modules including the roots, 42,943 declarations and 24,704 theorems. The [module list](../index/modules.json) includes the roots. The [audit](../mathlib/TreeCalculusMathlib/AxiomAudit.lean) requests 8,049 reports for 8,047 distinct names. See the [index format](../index/README.md).
+## Find the statement
 
-Some older source comments describe an uncompiled draft or an earlier review. These are historical labels. Use the build at the revision under inspection for elaboration evidence. The [worked examples](research/EXAMPLES.md) identify which claims are library results and which require the separate experiment check.
+1. Choose a [question](research/README.md) and follow its **Read the proof** link. For a known result, try the [claims index](../index/CLAIMS.md) or search the repository for its theorem name.
+2. Read the assumptions and the conclusion before the proof. Are the program, input, budget and observations the ones you care about? [See a short example](START.md#read-a-theorem).
+3. Look up the [units](GLOSSARY.md#costs). If a result connects two stages, check whether the second uses the state the first actually returned.
+4. Record the revision you read. Check which build included that file. Some source comments still describe the drafting stage.
 
-## Reproduction notes
+## What the checks cover
 
-The modular check covers the core, bridge, selected axioms, seven document inputs and generated index. Lean 4.34.1 may report four deprecated uses of `if_neg` in [GatFormationPushErase](../TreeCalculus/GatFormationPushErase.lean). Each warning can appear again when the build reuses that module.
+| Evidence | What you can conclude |
+| --- | --- |
+| [Public source check](../scripts/check-release.py) | The source map, references, experiment hashes and document inputs agree. No Lean proofs run here. |
+| [Modular build](../scripts/check-all.sh) | Lean checks the imported library and seven lists of names used in the documents. The build prints selected assumptions and compares the regenerated index with the committed files. |
+| [Experiment replay](../experiments/README.md) | Only the selected files and audit belong to this run. The separate net audit for v0.1.0 produced 31 reports, using only `propext`, `Classical.choice` and `Quot.sound`. |
+| [Historical disp tests](../tests/README.md) | The vectors describe a particular evaluator revision and configuration. [Find the revision for each comparison](DISP.md). |
 
-The separate interaction-net audit was run with all 31 reports. Its selected dependencies were confined to `propext`, `Classical.choice` and `Quot.sound`. The other experimental groups remain outside this check. See [replay instructions](../experiments/README.md).
+The library has two entry points. The [core](../TreeCalculus.lean) defines the computation rules and develops programs. The [bridge](../mathlib/TreeCalculusMathlib.lean) connects to Mathlib for more mathematics. [Experiments](../experiments/README.md) sit outside both imports.
 
-## What to verify
+<details>
+<summary>Index coverage and reproducibility details for v0.1.0</summary>
 
-1. Start from the [core](../TreeCalculus.lean) and [bridge](../mathlib/TreeCalculusMathlib.lean) imports. The [source map](source-map.json) records file digests and lexical imports. It cannot establish elaboration.
-2. Inspect the theorem's assumptions and cost model. Proof size, search work, evaluation rules, compiler weight, serialized bytes, allocation and peak live space answer different questions. When composing results, follow the same program, inputs, certificate, returned state and budget.
-3. Inspect the [selected axiom audit](../mathlib/TreeCalculusMathlib/AxiomAudit.lean) and the [index exporter](../mathlib/ProofIndex/Export.lean). The exporter checks the library declarations it enumerates. The claims are a curated selection. Status labels belong to each statement, and the associated readings of disp are interpretations.
-4. Treat [experiments](../experiments/README.md) as research leads. They are outside the modular build, axiom selection and generated index. A compilation of one experiment leaves its mathematical review open.
+The [index](../index/README.md) lists 1,783 modules including the roots, 42,943 declarations and 24,704 theorems. The claims list selects examples from the full inventory. The [source map](source-map.json) gives file digests and imports. The [audit](../mathlib/TreeCalculusMathlib/AxiomAudit.lean) requests 8,049 reports for 8,047 distinct names. The [exporter](../mathlib/ProofIndex/Export.lean) produces the declaration index.
+
+Lean 4.34.1 may warn about four deprecated uses of `if_neg` in [GatFormationPushErase](../TreeCalculus/GatFormationPushErase.lean). Cached builds may repeat these warnings.
+
+</details>
 
 ## Manuscripts
 
-The manuscripts reflect the questions and evidence at the time of writing. The build checks cited names. It does not certify the prose, reproduce external experiments or typeset PDFs.
+For an overview, start with [Meaning and cost](out/synthesis/main.tex). It connects what a program denotes with the steps used to evaluate it. The links here open LaTeX sources. For prose you can read directly in the browser, try the [historical guide for disp readers](out/for-disp/tree-calculus-for-disp.md).
 
-- [Categorical semantics](out/preprint/main.tex)
-- [Scheduling and parallelism](out/preprint-scheduling/main.tex)
-- [Synthesis of the semantics and operational readings](out/synthesis/main.tex)
-- [Checking programs with symbolic values](out/checker/main.tex)
-- [Bounded Löb and proof budgets](out/preprint-lob/main.tex)
-- [Tree calculus on interaction nets](out/preprint-inets/main.tex)
+| Question | Manuscript |
+| --- | --- |
+| What mathematical structures interpret tree programs? | [Categorical semantics](out/preprint/main.tex) |
+| When can independent work run in parallel? | [Recursion, usage and scheduling](out/preprint-scheduling/main.tex) |
+| What if some input values are unknown? | [Symbolic evaluation](out/checker/main.tex) |
+| How do limits on proof size affect programs reasoning about one another? | [Bounded Löb and proof budgets](out/preprint-lob/main.tex) |
+| What changes when computation runs on a graph? | [Interaction nets, cost and causal time](out/preprint-inets/main.tex) |
 
-See the [disp snapshots](DISP.md) before applying any historical observation to another version.
+The manuscripts reflect their dates of writing. Checking the names cited in a manuscript leaves its prose, interpretation, external experiments and typesetting for separate review.

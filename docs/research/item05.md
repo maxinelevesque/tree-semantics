@@ -1,22 +1,31 @@
-# Item05 · Incremental proof search and retained work
+# When can a search reuse old work?
 
-[Research questions](README.md) · [Evidence and scope](../STATE.md)
+[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
-Avoid repeating already-paid certificate enumeration/checking, preserve exact answers under an explicit theory, and connect retained search to funded reasoning agents. The long-term goal includes persistent strategic use and honest implementation costs.
+A service answers a series of proof requests. It could start over each time or save earlier results. If the rules change between requests, which saved answers can it still trust?
 
-## What the evidence shows
+## What we know
 
-In one grade-five workload, retained search uses 374,339 evaluation rules and 17 root checks. Cold search uses 667,276 rules and 32 checks. The service passes returned state between queries, rechecks retained rows after a theory change and can suspend and resume first-order work.
+In one fixed workload at search grade five, starting fresh takes 667,276 evaluation rules and 32 root checks. Saving work between requests takes 374,339 rules and 17 checks. The service passes the state it returns to the next request, rechecks saved entries after a change of theory and can pause and resume a search.
 
-## Limits
+## Where the result stops
 
-The measured saving is for one workload with early stopping. The invalidation test concerns bounded syntactic provability. Conservation of compiler weight does not count individual tree steps or physical memory.
+These counts include early stopping on this workload. The invalidation test concerns what can be proved within a size bound in a particular formal system. A measure of compiled syntax alone tells us neither execution cost nor memory usage.
 
 ## Next question
 
-Compare cold and retained search on a growing stream with identical answers and initialization. Vary invalidation frequency and count the storage needed for the retained rows.
+How do the savings change as the request stream grows and the rules change more often? Compare identical answers and starting conditions, including the cost of keeping the saved entries.
 
-## Start in the library
+## Read the proof
+
+Start with [GatSearchPushService](../../TreeCalculus/GatSearchPushService.lean). Look for how one request hands state to the next. Then see [which entries become invalid](../../TreeCalculus/GatSearchPushInvalidate.lean).
+
+Related question · [Storage and sharing](item04.md)
+
+<details>
+<summary>Source files for Item05 · Incremental proof search and retained work</summary>
+
+**Library**
 
 - [GatSearchPushFamily](../../TreeCalculus/GatSearchPushFamily.lean)
 - [GatSearchPushGames](../../TreeCalculus/GatSearchPushGames.lean)
@@ -24,6 +33,8 @@ Compare cold and retained search on a growing stream with identical answers and 
 - [GatSearchPushResume](../../TreeCalculus/GatSearchPushResume.lean)
 - [GatSearchPushService](../../TreeCalculus/GatSearchPushService.lean)
 
-## Experiments outside the library
+**Experiments outside the library**
 
 - [GatSearch15Incremental](../../experiments/TreeCalculus/GatSearch15Incremental.lean)
+
+</details>

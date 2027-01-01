@@ -1,22 +1,31 @@
-# Item04 · Shared recursion and concrete heap resources
+# How much memory does sharing save?
 
-[Research questions](README.md) · [Evidence and scope](../STATE.md)
+[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
-Explain when shared recursion gives a real implementation benefit, with same-run accounting for evaluation, graph representation, allocation and peak storage. A graph-size theorem alone does not justify a runtime implementation.
+If a calculation uses the same result twice, it can keep one copy and refer to it twice. That can make the final answer small. How much storage was needed while building and checking it?
 
-## What the evidence shows
+## What we know
 
-The heap evaluator has a finite-fuel failure characterization. A bounded reader recognizes the wire syntax of foreign bits in at most their length plus three transitions. A separate validity check ensures accepted roots expand. The output layout has its own 8 + 8n bound.
+The evaluator stores linked values in a heap. A reader checks the format of incoming bits in at most their length plus three transitions. A separate validity test checks that accepted references can be expanded. For `n` output wires, the writer uses at most `8 + 8n` abstract words. It reaches that bound at completion. The evaluator also characterizes failure at a given fuel allowance.
 
-## Limits
+## Where the result stops
 
-Costs label transitions in an immutable heap model. Nothing is reclaimed, so peak equals initial storage plus allocation. The degree-five envelope uses one benchmark and a wrapper that builds fuel for its argument shape. Some well-formed inputs fall outside this wrapper.
+The model never reclaims storage, so the peak equals the initial footprint plus everything allocated. Transition costs are assigned in abstract units. The degree-five bound uses one benchmark whose wrapper chooses fuel for a specific input shape. The wrapper can reject well-formed inputs.
 
 ## Next question
 
-Charge validation and output readback on the same run. Then compare retained and cold search on a growing workload, counting live space under an explicit reclamation rule.
+Can we count validation and reading back the answer in the same run? Compare repeated and fresh searches under an explicit rule for releasing unused storage. [Open problem on GitHub](https://github.com/maxinelevesque/tree-semantics/issues/4)
 
-## Start in the library
+## Read the proof
+
+Start with [ReflHeapPushForeignBits](../../TreeCalculus/ReflHeapPushForeignBits.lean). Separate recognizing the input format from [reading back the result](../../TreeCalculus/ReflHeapPushReadback.lean).
+
+A workload to try · [Repeated proof search](item05.md)
+
+<details>
+<summary>Source files for Item04 · Shared recursion and concrete heap resources</summary>
+
+**Library**
 
 - [ReflHeapPushBinary](../../TreeCalculus/ReflHeapPushBinary.lean)
 - [ReflHeapPushBinaryExact](../../TreeCalculus/ReflHeapPushBinaryExact.lean)
@@ -55,7 +64,9 @@ Charge validation and output readback on the same run. Then compare retained and
 - [ReflHeapPushSourceTotal](../../TreeCalculus/ReflHeapPushSourceTotal.lean)
 - [ReflHeapPushStoreRoundtrip](../../TreeCalculus/ReflHeapPushStoreRoundtrip.lean)
 
-## Experiments outside the library
+**Experiments outside the library**
 
 - [ReflHeap15EvalCore](../../experiments/TreeCalculus/ReflHeap15EvalCore.lean)
 - [ReflHeap15EvalPrefix](../../experiments/TreeCalculus/ReflHeap15EvalPrefix.lean)
+
+</details>

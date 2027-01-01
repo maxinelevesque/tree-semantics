@@ -1,46 +1,40 @@
-# Research questions in tree calculus
+# Research by subject
 
-**[Start with five worked examples](EXAMPLES.md)** or pick a question below. Each topic describes the evidence, its limits and the next test.
+[Home](../../README.md) · [First tree program](../START.md) · [Five examples](EXAMPLES.md) · [Glossary](../GLOSSARY.md)
 
-This program studies how tree programs compute, reason about their own code and change through interaction. The questions below describe the research directions. Follow a topic to its library sources, scope, limitations and experimental continuations. See [how to read the evidence](../STATE.md) and the [machine-readable catalog](catalog.json).
+Choose a question. The pages introduce the problem before the formal terms. Where a result is available, follow the short reading guide or expand the full source list. The short codes in the [catalog](catalog.json) are stable references for people working with the source.
 
-A recurring distinction is between a mathematical description of what a program should do and the cost of a program that actually does it. For example, two computations can produce the same small tree while using very different amounts of temporary storage.
+## Programs, time and memory
 
-## Agents that check and change their own programs
+- [When is it worth replacing a program?](item06.md) Compare installation cost with savings on later queries.
+- [When can a search reuse old work?](item05.md) Keep useful proofs while the underlying assumptions change.
+- [How much memory does sharing save?](item04.md) Follow stored values from input to output and count what stays live.
+- [Can a program check its own resource bounds?](item11.md) Separate predicted growth from the work and space actually used.
+- [What changes when a program can ask an oracle?](item10.md) Compare the cost of a query with the cost of implementing the answer.
 
-- **[Item01](item01.md) · Delegation.** Which earlier checks can an agent reuse when it changes the procedure that will make future decisions?
-- **[Item02](item02.md) · Mutual change.** Can agents using different reasoning systems accept each other's evidence and still perform a shared task?
-- **[Item03](item03.md) · Proof budgets.** How does a fixed budget change the behavior of programs that search for proofs about one another?
-- **[Item04](item04.md) · Shared recursion.** When does sharing a repeated computation save work, and how much storage does the implementation need at its busiest point?
-- **[Item05](item05.md) · Incremental proof search.** Which search results can survive a change to the underlying theory, and which need to be checked again?
-- **[Item06](item06.md) · Programs that inspect their code.** When does the cost of transforming and installing a program pay for itself over repeated queries?
+## Proofs and decisions
 
-## Limits of checking and computation
+- [Can a program safely delegate a decision?](item01.md) Follow a commitment through several changes of procedure.
+- [What fits in a proof budget?](item03.md) See why one expensive proof can hide a cheaper alternative.
+- [What can a checker prove about itself?](item07.md) Distinguish an outside proof from one the system can express internally.
+- [How much evidence does a refusal need?](item09.md) Locate the first budget that permits a safety proof.
+- [How can a decision adapt to a reply?](item08.md) Compare a known answer with evidence learned during an exchange.
 
-- **[Item07](item07.md) · Internal checking.** What can a reasoning system prove about the particular checker it runs?
-- **[Item08](item08.md) · Adaptive decisions.** Where does simulation alone fail, and how does access to checked evidence or retained state change that boundary?
-- **[Item09](item09.md) · Safe refusal.** Can a program afford to certify a successor whose safety depends on rejecting a proposal?
-- **[Item10](item10.md) · Oracles.** Which computations can move between representations, and what changes when an oracle becomes available?
-- **[Item11](item11.md) · Reflective computation.** What time, output and memory bounds survive compilation when programs run certified code in their own language?
-- **[Item12](item12.md) · Quantum control.** How can branches with different evaluation times be synchronized without losing coherence?
+## Agents, messages and networks
 
-## Networks
+- [What counts as the same behavior?](N0.md) Choose what an observer can see before comparing two agents.
+- [Can local agreements conflict around a cycle?](N1.md) Try to satisfy three constraints at once.
+- [Can a network explain why a test stopped?](N2.md) Separate lack of credit from a failed condition.
+- [Can different proof systems cooperate?](item02.md) Trace a request through three participants who translate and check it.
+- [Can a proof survive a change of language?](N3.md) See why a rejected proof can still have a true conclusion.
+- [What does receiving a message establish?](N4.md) An open question about what evidence travels with a message.
+- [Can a message change what a receiver does?](N5.md) Install two different policies and compare their answers to the same call.
 
-- **[N0](N0.md) · Common definitions.** What counts as an agent, a message, an update and a resource charge?
-- **[N1](N1.md) · Local and global agreement.** If neighboring agents agree, what can still go wrong around a cycle?
-- **[N2](N2.md) · Constructive tests.** Can a finite network produce a compatible assignment or evidence that one cannot exist?
-- **[N3](N3.md) · Changing languages.** Which laws survive a change in the way agents express their reasoning?
-- **[N4](N4.md) · Communication.** What can a receiver establish from a delivered message?
-- **[N5](N5.md) · Learning from a message.** Can a receiver check, install and use a new operation within a stated budget?
+## Graphs and reversible computation
 
-## Interaction nets
+- [Can two rewrites be undone together?](IN.md) Compare two graphs with competing explanations for the last step.
+- [Can two transformations with identical probabilities be told apart?](item12.md) Recombine the outcomes before measuring.
 
-- **[IN](IN.md) · Evaluation on nets.** How do reduction order, sharing, parallel execution and reversibility affect the result and cost of evaluating a tree program?
+## Going deeper
 
-## Where to contribute
-
-A good first contribution starts from one of the following comparisons. Each topic page links the existing definitions and states the limit that a new result would move.
-
-- **Evidence and decisions.** Start with [two checked messages](N5.md). Can a receiver accept unfamiliar content without knowing the answer in advance [in an adaptive episode](item08.md)? Can it recognize a stale message after a second installation?
-- **Work and memory.** Use [incremental proof search](item05.md) as a workload for the [heap reader](item04.md). Keep the input stream and outputs fixed while comparing total work, allocation and live storage.
-- **Reversible computation.** Follow a single cell through the [two inverse peaks](IN.md), or follow a failure amplitude through [two coherent stages](item12.md). Specify which information the observer can still access.
+The [manuscripts](../STATE.md#manuscripts) develop the mathematical background, including models of computation and parallel scheduling. The [claims index](../../index/CLAIMS.md) leads to named formal statements. For new work, pick an [open problem](https://github.com/maxinelevesque/tree-semantics/issues) and read the [contributor guide](../../CONTRIBUTING.md).
