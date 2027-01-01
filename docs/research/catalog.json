@@ -450,7 +450,8 @@
       "experiments/TreeCalculus/IxRevSalNetCells.lean",
       "experiments/TreeCalculus/IxRevSalNetSquare.lean",
       "experiments/TreeCalculus/IxRevSalNetUniform.lean",
-      "experiments/TreeCalculus/IxRevSalNetWireValue.lean"
+      "experiments/TreeCalculus/IxRevSalNetWireValue.lean",
+      "experiments/TreeCalculus/IxRevSalNetMarks.lean"
     ]
   }
 ]
