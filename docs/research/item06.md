@@ -1,24 +1,31 @@
-# Item06 · Intensional recursion and source-faithful code change
+# When is it worth replacing a program?
 
-[Research questions](README.md) · [Evidence and scope](../STATE.md)
+[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
-Give programs that inspect their own code a precise source semantics, then justify open code transformation and actual installation. Binder-aware transformation is an intermediate milestone toward modular intensional recursion and a proof-based source agent.
+An upgrade costs more at installation but saves work on every later request. [Try the arithmetic](EXAMPLES.md#when-does-an-installation-pay-for-itself) before opening the proof.
 
-## What the evidence shows
+## What we know
 
-For the fixed zero-parameter benchmark, the preinstalled driver costs 157 + 688k rules. The original paid driver costs 120885 + 628k. Returning status and projecting the installed state costs 120920 + 628k. All three produce the same query observations. Both paid drivers first win at 2,013 queries.
+For `k` queries in the fixed zero-parameter example, keeping the installed program costs `157 + 688k` evaluation rules. Installing a replacement costs `120885 + 628k`. Asking the receiver to return a status alongside the state and then selecting the state costs `120920 + 628k`. The three answer lists agree. Both upgrades first save work at 2,013 queries.
 
-## Limits
+## Where the result stops
 
-The pair receiver adds 27 rules. Projecting the installed state and discarding status adds eight. At 2,013 queries the saving falls from 52 to 17 rules. The original numeric receiver already admits once. Savings against a different, double-checking status agent on a multi-update stream do not transfer here. The preinstalled state differs from the installed state. These are EvalC counts.
+Returning the pair adds 27 rules and selecting the state adds eight. The driver discards the status. At 2,013 queries the saving falls from 52 to 17 rules. The stored states differ. The original receiver already checks admission once, so savings from avoiding duplicate checks in another example do not apply. The counts use `EvalC`.
 
 ## Next question
 
-Keep the status observable across a sequence of updates. Prove agreement after a malformed request and recovery, including all preparation and the literal source visible under quotation.
+Can a sequence of updates keep the status visible and recover from a malformed request? Count all preparation and compare the actual source a program can inspect.
 
-The build labels at the top of Numeric and Pair date from their drafting. Both files are part of the modular check for this distribution.
+## Read the proof
 
-## Start in the library
+Start with [IntRecNextPairNumeric](../../TreeCalculus/IntRecNextPairNumeric.lean). Find `irnPairCrossover`. Compare the returned states before reading the final inequality. Older draft labels in Numeric and Pair predate their inclusion in the modular build.
+
+Related question · [Can code run its own certified programs?](item11.md)
+
+<details>
+<summary>Source files for Item06 · Intensional recursion and source-faithful code change</summary>
+
+**Library**
 
 - [IntRecNextPairNumeric](../../TreeCalculus/IntRecNextPairNumeric.lean)
 - [IntRecNextAgent](../../TreeCalculus/IntRecNextAgent.lean)
@@ -35,3 +42,5 @@ The build labels at the top of Numeric and Pair date from their drafting. Both f
 - [IntRecPushHorizon](../../TreeCalculus/IntRecPushHorizon.lean)
 - [IntRecPushResidual](../../TreeCalculus/IntRecPushResidual.lean)
 - [IntRecPushRuntime](../../TreeCalculus/IntRecPushRuntime.lean)
+
+</details>

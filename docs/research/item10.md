@@ -1,22 +1,31 @@
-# Item10 · Oracle computation and changes of computational universe
+# What changes when a program can ask an oracle?
 
-[Research questions](README.md) · [Evidence and scope](../STATE.md)
+[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
-Clarify when a computational universe is effectively equivalent to K1 and how access to an oracle changes it. The current push asks for operational representation changes with whole partial-result and resource boundaries.
+Suppose a program can ask a helper for the answer to a numerical question. In the source language, each call to this oracle is one abstract request. What does it take to run the same computation as a tree?
 
-## What the evidence shows
+## What we know
 
-A tree specialized to a computable oracle takes the program and input at runtime. Partial compilation requires a partial recursive oracle. Source runs determine their work and query trace.
+For a computable oracle, the compiler builds a tree specialized to that helper. The tree receives the program and input when it runs. The partial version allows a helper that may never return, provided it is partial recursive. For a given source execution the work and sequence of queries are determined.
 
-## Limits
+## Where the result stops
 
-The oracle is compiled into the tree. The backend gives an existential tree cost. Source queries cost zero work, and the separate producer and consumer runs are connected by an equation. The results do not install an arbitrary oracle on a tree.
+The helper is built into the tree. The result supplies no way to run an arbitrary noncomputable oracle. The source model charges zero work for a query. The tree result guarantees some evaluation cost without bounding it. In the producer and consumer example an equation connects two separate runs.
 
 ## Next question
 
-Cost a nonconstant oracle implementation on the same program, query sequence and input. Compare actual backend evaluations with the source ledger.
+How much does a nonconstant helper cost? Compare the same program, input and sequence of queries in both models.
 
-## Start in the library
+## Read the proof
+
+Start with [PcaOraclePushDynamic](../../mathlib/TreeCalculusMathlib/PcaOraclePushDynamic.lean). Check which arguments are supplied at runtime, then compare [the tree implementation](../../mathlib/TreeCalculusMathlib/PcaOraclePushTree.lean).
+
+Related question · [How compilation affects resource bounds](item11.md)
+
+<details>
+<summary>Source files for Item10 · Oracle computation and changes of computational universe</summary>
+
+**Library**
 
 - [PcaOracle15Collapse](../../mathlib/TreeCalculusMathlib/PcaOracle15Collapse.lean)
 - [PcaOracle15Extract](../../mathlib/TreeCalculusMathlib/PcaOracle15Extract.lean)
@@ -42,3 +51,5 @@ Cost a nonconstant oracle implementation on the same program, query sequence and
 - [PcaOraclePushTree](../../mathlib/TreeCalculusMathlib/PcaOraclePushTree.lean)
 - [PcaOraclePushUnique](../../mathlib/TreeCalculusMathlib/PcaOraclePushUnique.lean)
 - [PcaOraclePushWitness](../../mathlib/TreeCalculusMathlib/PcaOraclePushWitness.lean)
+
+</details>

@@ -1,24 +1,33 @@
-# Item12 · Coherent quantum control and synchronization
+# Can identical probabilities hide a difference?
 
-[Research questions](README.md) · [Evidence and scope](../STATE.md)
+[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
-Connect reversible tree syntax, quantum denotation, actual evaluation, finite registers and circuits. Finite constructive synchronization is the intermediate milestone toward reflective quantum computation. Contractions require explicit failure sectors.
+Two reversible transformations can give the same probabilities when measured immediately. A second operation can make their relative phases visible. [Try the calculation with two halves](EXAMPLES.md#which-experiment-can-detect-a-phase).
 
-## What the evidence shows
+## What we know
 
-Two unitary completions have identical success rows and entry probabilities. Apply the original adjoint after either completion and measure return to the clean input. The original returns with probability one. The alternative gives zero at ports 5 and 6 and one everywhere else.
+Two ways of completing the same success operation to a unitary matrix agree on the success rows and on every entry probability. Apply the inverse of the original matrix after each choice. The original always returns to its starting input. The alternative returns with probability zero at inputs 5 and 6 and one elsewhere.
 
-## Limits
+## Where the result stops
 
-This matrix calculation detects disagreement with a fixed reference. It uses coherent access to success and failure and equal half-intensities at the two valid ports. There is no tree implementation of this measurement. At malformed input 0 the sign is global. One clean use of the original completion does not justify iterating it on a dirty register. The separate two-stage construction uses fresh failure registers and a stipulated table.
+The measurement needs coherent access to both success and failure, a fixed reference and equal half-intensities at inputs 5 and 6. It is a matrix calculation. At input 0 the sign changes the whole state and is undetectable. The two-stage construction uses fresh failure registers and a specified table. Reusing a register that already records a failure would change the calculation.
 
-The circuit construction counts multi-controlled logical primitives and bits. Its clock is a syntactic upper bound.
+The separate circuit model counts bits and logical gates that may have several controls. Its clock is an upper bound computed from the syntax.
 
 ## Next question
 
-Carry the observation through the two-stage construction. Compare access to retained failure history with discarding that history before measurement.
+If the first stage records how it failed, which differences can an observer detect before and after that record is discarded? [Open problem on GitHub](https://github.com/maxinelevesque/tree-semantics/issues/5)
 
-## Start in the library
+## Read the proof
+
+Start with [QTreeSyncPushObservation](../../mathlib/TreeCalculusMathlib/QTreeSyncPushObservation.lean). Find `qspReturn_observation` and compare [the two-stage construction](../../mathlib/TreeCalculusMathlib/QTreeSyncPushTwoUnitary.lean).
+
+Another question about lost information · [Undoing graph rewrites](IN.md)
+
+<details>
+<summary>Source files for Item12 · Coherent quantum control and synchronization</summary>
+
+**Library**
 
 - [QTreeSyncPushObservation](../../mathlib/TreeCalculusMathlib/QTreeSyncPushObservation.lean)
 - [QTreeSync15Clock](../../TreeCalculus/QTreeSync15Clock.lean)
@@ -42,3 +51,5 @@ Carry the observation through the two-stage construction. Compare access to reta
 - [QTreeSyncPushRetime](../../mathlib/TreeCalculusMathlib/QTreeSyncPushRetime.lean)
 - [QTreeSyncPushTree](../../mathlib/TreeCalculusMathlib/QTreeSyncPushTree.lean)
 - [QTreeSyncPushTwoUnitary](../../mathlib/TreeCalculusMathlib/QTreeSyncPushTwoUnitary.lean)
+
+</details>
