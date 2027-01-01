@@ -1,6 +1,6 @@
 # Can different proof systems cooperate?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Proofs and checking](../learn/evidence.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 Imagine three programs passing a request around a loop. Each has its own language for describing acceptable requests. If one changes the rules, can the next still check the request and do the job?
 

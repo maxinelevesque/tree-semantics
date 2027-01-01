@@ -1,6 +1,6 @@
 # How can a decision adapt to a reply?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Proofs and checking](../learn/evidence.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 A program sends a probe and uses the reply to decide what to do. If it already has a trusted copy of the expected answer, how much has it actually learned?
 

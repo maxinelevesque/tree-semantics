@@ -1,6 +1,6 @@
 # Can identical probabilities hide a difference?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Phase and measurement](../learn/quantum.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 Two reversible transformations can give the same probabilities when measured immediately. A second operation can make their relative phases visible. [Try the calculation with two halves](EXAMPLES.md#which-experiment-can-detect-a-phase).
 

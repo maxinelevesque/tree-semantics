@@ -1,6 +1,6 @@
 # Can a program safely delegate a decision?
 
-[All topics](README.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
+[All topics](README.md) · [Proofs and checking](../learn/evidence.md) · [Glossary](../GLOSSARY.md) · [How to check a claim](../STATE.md)
 
 Suppose a service replaces the procedure that decides which requests to accept. The replacement can change some answers. Which promises made by the old service still hold, and how much evidence must it carry forward?
 

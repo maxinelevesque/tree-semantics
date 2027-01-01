@@ -2,6 +2,25 @@
 
 [First tree program](START.md) · [Research by subject](research/README.md) · [Evidence](STATE.md)
 
+## Where to learn the vocabulary
+
+| If you encounter… | Start with |
+| --- | --- |
+| Leaf, stem, fork, application, K, S, triage | [The rule card](learn/application.md) |
+| Set, relation, quantifier, induction, derivation | [Reading a mathematical claim](learn/proofs.md) |
+| Term, reduction, normal form, confluence, divergence | [Comparing evaluators](learn/evaluation.md) |
+| Numeral graph, closure, bracket abstraction, partial recursion | [Writing programs](learn/programs.md) |
+| Behaviour, intensional observation, context | [A probe that reads code](learn/equality.md) |
+| Partial equivalence relation (PER), code type, dependent function | [Types](learn/types.md) |
+| Fixed point, later, productivity | [Recursion](learn/recursion.md) |
+| Work, span, copying, usage, strictness | [Scheduling](learn/cost.md) |
+| Bottom, adequacy, tree algebra, theory | [Models](learn/models.md) |
+| Realizer, predicate, assembly, category, tripos, topos | [Computation as evidence](learn/realizability.md) |
+| Sealing, filling, symbolic execution | [Unknown inputs](learn/symbolic.md) |
+| Bounded provability, FairBot, Löb | [Proof budgets](learn/evidence.md) |
+| Active pair, principal port, causal order | [Graph execution](learn/nets.md) |
+| Amplitude, relative phase, adjoint | [Measurement](learn/quantum.md) |
+
 ## Programs and proofs
 
 **Tree calculus** uses trees for both instructions and values. **Application** runs one tree on another. **Evaluation** relates the program, input and result. [Try two rules](START.md#run-it-by-hand).
