@@ -17,7 +17,7 @@ The word “checked” has several meanings here. For example, Lean can prove th
 | --- | --- |
 | [Public source check](../scripts/check-release.py) | The source map, references, experiment hashes and document inputs agree. No Lean proofs run here. |
 | [Modular build](../scripts/check-all.sh) | Lean checks the imported library and seven lists of names used in the documents. The build prints selected assumptions and compares the regenerated index with the committed files. |
-| [Experiment replay](../experiments/README.md) | Only the selected files and audit belong to this run. The separate net audit for v0.1.0 produced 31 reports, using only `propext`, `Classical.choice` and `Quot.sound`. |
+| [Experiment replay](../experiments/README.md) | Only the selected files and audit belong to this run. The [net audit](../experiments/README.md) grew from 31 reports in v0.1.0 to 42 with the marked examples, using only `propext`, `Classical.choice` and `Quot.sound`. |
 | [Historical disp tests](../tests/README.md) | The vectors describe a particular evaluator revision and configuration. [Find the revision for each comparison](DISP.md). |
 
 The library has two entry points. The [core](../TreeCalculus.lean) defines the computation rules and develops programs. The [bridge](../mathlib/TreeCalculusMathlib.lean) connects to Mathlib for more mathematics. [Experiments](../experiments/README.md) sit outside both imports.

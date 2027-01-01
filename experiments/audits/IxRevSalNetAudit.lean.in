@@ -1,3 +1,4 @@
+import TreeCalculus.IxRevSalNetMarks
 import TreeCalculus.IxRevSalNetCells
 import TreeCalculus.IxRevSalNetSquare
 import TreeCalculus.IxRevSalNetAlphaControl
@@ -36,3 +37,14 @@ import TreeCalculus.IxRevSalNet
 #print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Square.net_square
 #print axioms TreeCalculus.Ix.Rev.Sal.Net.Cells.invariant
 #print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.peak_inventory
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Separate.square
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.originals
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.cap_stem_not_separate
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.cap_wires
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.square_wire
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.cap_marks
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.square_marks
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.square_separate
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.plain_outputs
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.marks_same_counts
+#print axioms TreeCalculus.Ix.Rev.Sal.Net.Overlap.Marks.cap_full_marks

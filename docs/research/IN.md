@@ -10,13 +10,15 @@ The library studies tree evaluation on nets, sharing, parallel schedules and rev
 
 Renaming internal wires or spelling out a wire connection leaves weighted cell counts unchanged. The two-rule example goes from zero to one cell of kind `f` on either branch. The single-rule example goes from one to two. These are counts for the displayed examples.
 
+[Follow the last cell through a wire](NET-MARKS.md). Coloring the newly produced cell distinguishes the histories in the single-rule example. In the two-rule example, both steps create the same `f`, but only one also creates the neighboring `e`. The single-rule outputs agree on every additive cell count even with the colors visible. A separate theorem checks a proposed common predecessor when a single presentation exposes the two complete outputs in separate positions.
+
 ## Where the result stops
 
 Counts lose the identity of individual cells. There is a second subtlety about what counts as the same graph. The predicate `QuotientNoClash` compares outputs up to changes of presentation but requires literally identical inputs. Renaming a bound wire can defeat that test. The experiment uses `IsolatedInverse` to compare both ends up to equivalence. Its conclusions concern this reading of the rules and leave other interpretations of Proposition 6 open.
 
 ## Next question
 
-Can we follow each new cell through changes in how the graph is written? If the two steps produced separate cells, must there be a shared predecessor? [Open problem on GitHub](https://github.com/maxinelevesque/tree-semantics/issues/1)
+For a literally reversible table with cell-producing rules, does disjointness of the two sets of new cells guarantee a joint presentation of both complete outputs? [Open problem on GitHub](https://github.com/maxinelevesque/tree-semantics/issues/1)
 
 ## Read the proof
 
@@ -47,6 +49,7 @@ Start with [IxRevSalNetSquare](../../experiments/TreeCalculus/IxRevSalNetSquare.
 
 **Experiments outside the library**
 
+- [IxRevSalNetMarks](../../experiments/TreeCalculus/IxRevSalNetMarks.lean)
 - [IxRevSalNetCells](../../experiments/TreeCalculus/IxRevSalNetCells.lean)
 - [IxRevSalNet](../../experiments/TreeCalculus/IxRevSalNet.lean)
 - [IxRevSalNetAlphaControl](../../experiments/TreeCalculus/IxRevSalNetAlphaControl.lean)
